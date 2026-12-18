@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline';
+import { getTimeline } from '../lib/data';
+const timeline = await getTimeline();
+---
+<Base title="Experience" description="Research roles, education and outreach.">
+  <section class="wrap pt-14 pb-24 md:pt-20">
+    <p class="eyebrow eyebrow-line fade-up" style="--i:-3">Experience &amp; education</p>
+    <h1 class="fade-up mt-3 text-4xl tracking-tight md:text-6xl" style="--i:-2">Timeline</h1>
+    <p class="fade-up mt-4 max-w-2xl text-lg text-ink-2" style="--i:-1">Switch between the scientific and the engineering side of each role.</p>
+    <div class="mt-12"><Timeline client:load entries={timeline} /></div>
+  </section>
+</Base>

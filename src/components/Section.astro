@@ -1,0 +1,12 @@
+---
+interface Props { id?: string; eyebrow: string; title: string; lede?: string; class?: string }
+const { id, eyebrow, title, lede, class: cls } = Astro.props;
+---
+<section id={id} class:list={['wrap scroll-mt-20 pt-24 md:pt-36', cls]}>
+  <div class="reveal">
+    <p class="eyebrow eyebrow-line">{eyebrow}</p>
+    <h2 class="mt-3 text-3xl tracking-tight md:text-5xl">{title}</h2>
+    {lede && <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">{lede}</p>}
+  </div>
+  <div class="reveal mt-12" style="--i:1"><slot /></div>
+</section>

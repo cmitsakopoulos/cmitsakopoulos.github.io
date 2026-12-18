@@ -1,0 +1,137 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectHeader from '../../components/ProjectHeader.astro';
+import RepoMeta from '../../components/RepoMeta.astro';
+import MaiAnSystem from '../../components/MaiAnSystem';
+import MaiAnSources from '../../components/MaiAnSources.astro';
+import MaiAnHousehold from '../../components/MaiAnHousehold';
+import MaiAnReel from '../../components/MaiAnReel';
+import MaiAnAutoplay from '../../components/MaiAnAutoplay';
+import MaiAnCatalogue from '../../components/MaiAnCatalogue.astro';
+import MaiAnCarousel from '../../components/MaiAnCarousel';
+import { maianDocs } from '../../lib/maianDocs';
+import { repoInfo } from '../../lib/data';
+import { fmtDate } from '../../lib/util';
+import m from '../../data/mirror/mai-an.json';
+
+const p = (await getEntry('projects', 'mai-an'))!;
+const r = repoInfo('Mai-An-Lab');
+const releases = [...(r?.releases ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+const t0 = releases.length ? Date.parse(releases[0].date) : 0;
+const t1 = releases.length ? Date.parse(releases[releases.length - 1].date) : 1;
+const ver = (tag: string) => tag.replace(/^v\.?/, '');
+const majorOf = (tag: string) => ver(tag).split('.')[0];
+// First release of each major version gets a label; the axis is ordinal because release cadence is very uneven.
+const monYr = (d: string) => fmtDate(d).split(' ').slice(1).join(' ');
+// Everything below the header is mirrored from Mai-An-Lab/docs/site.json by scripts/sync-github.mjs.
+const ERA = m.eras as Record<string, string>;
+const majors = [...new Set(releases.map((r) => majorOf(r.tag)))].map((m) => {
+  const rs = releases.filter((r) => majorOf(r.tag) === m);
+  const a = monYr(rs[0].date), b = monYr(rs[rs.length - 1].date);
+  return { m, rs, when: a === b ? a : `${a} – ${b}` };
+});
+
+const hero = m.screenshots.find((x) => x.role === 'hero')!;
+// The hero first, then the rest, as one carousel.
+const shots = [hero, ...m.screenshots.filter((x) => x !== hero)];
+const components = m.architecture.nodes.filter((n) => n.kind !== 'external').length;
+const num = (n: number) => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] ?? String(n);
+const names = m.collaborators.map((c) => c.name);
+// Optional sections of the site file: each renders only when present.
+const mm = m as typeof m & { sources?: any; catalogue?: any; network?: any; autoplay?: any; reel?: any };
+// Every demo section shares one rhythm: eyebrow, large heading, one paragraph, then the demo.
+const H2 = 'mt-3 max-w-4xl text-4xl tracking-tight md:text-6xl';
+const LEDE = 'mt-5 max-w-2xl text-ink-2 md:text-lg';
+const docs = await maianDocs();
+const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
+---
+<Base title="Mai An" description={p.data.tagline} image={p.data.image?.src}>
+  <div data-pagefind-body>
+  <ProjectHeader p={p} />
+  <div class="wrap mt-8 flex flex-wrap gap-2 fade-up" style="--i:0">
+    <a class="btn btn-primary" href={`${repoUrl}/releases/latest`} rel="noopener">Download{r?.latestRelease ? ` ${ver(r.latestRelease.tag)}` : ''}</a>
+    {docs.length > 0 && <a class="btn" href="/projects/mai-an/docs/">Docs</a>}
+    <a class="btn" href="/projects/mai-an/changelog/">Release notes</a>
+    <a class="btn" href={repoUrl} rel="noopener">Source on GitHub</a>
+  </div>
+  <p class="wrap mt-6 max-w-2xl text-sm text-ink-3 fade-up" style="--i:1">I'm a bioinformatician by training, not a professional software engineer. Mai An is a passion project; advice and contributions are welcome.</p>
+
+  <section class="reveal wrap mt-16" aria-label="Screenshots">
+    <MaiAnCarousel client:visible shots={shots} />
+  </section>
+
+  {mm.reel && (
+    <section class="wrap mt-12 fade-up" style="--i:2" aria-label={mm.reel.title}>
+      <MaiAnReel client:visible beats={mm.reel.beats} sources={(mm.sources?.items ?? []).map((x: { name: string }) => x.name)} />
+    </section>
+  )}
+
+
+
+  {mm.sources && <MaiAnSources title={mm.sources.title} body={mm.sources.body} items={mm.sources.items} notice={m.notice} search={docs.length > 0} />}
+
+
+
+  {mm.network && (
+    <section class="reveal wrap mt-32" aria-labelledby="net-h">
+      <p class="eyebrow eyebrow-line">The network</p>
+      <h2 id="net-h" class={H2}>{mm.network.title}</h2>
+      <p class={LEDE}>{mm.network.body}</p>
+      <div class="mt-12"><MaiAnHousehold client:visible paths={mm.network.paths} devices={mm.network.devices} scenarios={mm.network.scenarios ?? []}
+        sync={mm.network.sync} syncLine={mm.network.syncLine} music={mm.network.music} alone={mm.network.alone} aloneLine={mm.network.aloneLine}
+        shot={hero.src} /></div>
+    </section>
+  )}
+
+  {mm.autoplay && (
+    <section class="reveal wrap mt-32" aria-labelledby="ap-h">
+      <p class="eyebrow eyebrow-line">Auto-play</p>
+      <h2 id="ap-h" class={H2}>{mm.autoplay.title}</h2>
+      <p class={LEDE}>{mm.autoplay.body}</p>
+      <div class="mt-12"><MaiAnAutoplay client:visible rules={mm.autoplay.rules} queue={mm.autoplay.queue} note={mm.autoplay.note} /></div>
+    </section>
+  )}
+
+  {mm.catalogue && <MaiAnCatalogue c={mm.catalogue} />}
+
+  <section class="reveal wrap mt-32">
+    <p class="eyebrow eyebrow-line">Architecture</p>
+    <h2 class={H2}>{num(components)} components, {num(m.languages.length).toLowerCase()} languages, one catalogue</h2>
+    <p class={LEDE}>Select a component to see what it does and what it is built with.</p>
+    <div class="mt-12"><MaiAnSystem client:visible nodes={m.architecture.nodes as any} edges={m.architecture.edges} initial="p2p" /></div>
+  </section>
+
+
+
+  {releases.length > 0 && (
+    <section class="reveal wrap mt-24">
+      <p class="eyebrow eyebrow-line">Release history</p>
+      <h2 class="mt-3 text-3xl tracking-tight md:text-5xl">{releases.length} releases in {Math.max(1, Math.round((t1 - t0) / 2.63e9))} months</h2>
+      <p class="mt-3 max-w-2xl text-ink-2">{m.historyNote}</p>
+      <ol class="mt-10 divide-y divide-rule border-y border-rule">
+        {majors.map((g) => (
+          <li class="grid grid-cols-[3rem_1fr] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[3rem_14rem_1fr]">
+            <span class="font-serif text-3xl">{g.m}<span class="text-ink-3">.x</span></span>
+            <span class="text-sm"><span class="block text-ink">{ERA[g.m] ?? ''}</span><span class="font-mono text-xs text-ink-3">{g.when}</span></span>
+            <span class="col-span-2 flex flex-wrap gap-1.5 sm:col-span-1">
+              {g.rs.map((rel) => <span class="pill !text-[0.65rem]" title={fmtDate(rel.date)}>{ver(rel.tag)}</span>)}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-6"><a href="/projects/mai-an/changelog/" class="link">Read every release note →</a></p>
+    </section>
+  )}
+
+  <section class="reveal wrap mt-24 grid gap-10 md:grid-cols-2">
+    <div>
+      <p class="eyebrow eyebrow-line">Built with</p>
+      <h2 class="mt-2 text-3xl">A collaborative project</h2>
+      <p class="mt-3 text-ink-2">Mai An is open to contributions.{names.length > 0 && ` Contributors: ${m.collaborators.map((c) => `${c.name} (${c.role})`).join('; ')}.`}</p>
+      <p class="mt-3 text-sm text-ink-3">{m.notice}</p>
+    </div>
+    <div><RepoMeta repo="Mai-An-Lab" languages={m.languages.join(', ')} /></div>
+  </section>
+  </div>
+</Base>

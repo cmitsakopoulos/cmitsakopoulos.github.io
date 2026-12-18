@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5ec4c2"/></marker>
+<pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#22383b"/></pattern></defs>
+<rect width="1200" height="630" fill="#0f1a1c"/><rect width="1200" height="630" fill="url(#g)"/>
+<g stroke="#5ec4c2" stroke-width="2" fill="none" marker-end="url(#a)">
+<path d="M330 205 H430"/><path d="M640 205 H740"/><path d="M845 300 V378"/><path d="M640 445 C560 445 560 445 520 445" stroke="#e2a65a" marker-end="none"/></g>
+<g font-size="15">
+<rect x="90" y="140" width="240" height="130" rx="14" fill="#152427" stroke="#2e4a4e"/>
+<text x="112" y="178" fill="#5ec4c2" font-size="13" letter-spacing="2">PROJECT</text><text x="112" y="208" fill="#e8f1f0" font-size="20" font-family="Georgia, serif">Research question</text><text x="112" y="244" fill="#7d9a9c">project_id · PK</text>
+<rect x="430" y="140" width="210" height="130" rx="14" fill="#152427" stroke="#2e4a4e"/>
+<text x="452" y="178" fill="#5ec4c2" font-size="13" letter-spacing="2">ANALYSIS</text><text x="452" y="208" fill="#e8f1f0" font-size="20" font-family="Georgia, serif">Run · method</text><text x="452" y="234" fill="#7d9a9c">analysis_id · PK</text><text x="452" y="254" fill="#e2a65a">project_id · FK</text>
+<rect x="740" y="140" width="370" height="160" rx="14" fill="#152427" stroke="#2e4a4e"/>
+<text x="762" y="178" fill="#5ec4c2" font-size="13" letter-spacing="2">OBSERVATION</text><text x="762" y="208" fill="#e8f1f0" font-size="20" font-family="Georgia, serif">Sightings · statistics · figures</text><text x="762" y="242" fill="#e2a65a">analysis_id · FK</text><text x="762" y="266" fill="#e2a65a">entity_id · FK</text>
+<rect x="640" y="378" width="470" height="135" rx="14" fill="#18302f" stroke="#5ec4c2" stroke-opacity=".6"/>
+<text x="662" y="416" fill="#5ec4c2" font-size="13" letter-spacing="2">ENTITY</text><text x="662" y="446" fill="#e8f1f0" font-size="20" font-family="Georgia, serif">Donor · receptor · gene</text><text x="662" y="480" fill="#bff0ee">stored once, linked everywhere</text>
+<rect x="90" y="378" width="430" height="135" rx="14" fill="none" stroke="#2e4a4e" stroke-dasharray="5 6"/>
+<text x="112" y="416" fill="#e2a65a" font-size="13" letter-spacing="2">COMPUTE WORKER</text><text x="112" y="446" fill="#e8f1f0" font-size="20" font-family="Georgia, serif">Canonical Python and R</text><text x="112" y="480" fill="#7d9a9c">stateless · versions logged</text>
+</g>
+<text x="90" y="575" fill="#7d9a9c" font-size="14">Schematic of the data model. No data.</text>
+</svg>

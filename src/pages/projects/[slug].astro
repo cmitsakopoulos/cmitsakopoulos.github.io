@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectHeader from '../../components/ProjectHeader.astro';
+import Highlights from '../../components/Highlights.astro';
+import Notes from '../../components/Notes.astro';
+import RepoMeta from '../../components/RepoMeta.astro';
+import { getProjects } from '../../lib/data';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.filter((p) => !p.data.customPage).map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+<Base title={p.data.title} description={p.data.tagline} image={p.data.image?.src}>
+  <ProjectHeader p={p} />
+  {p.data.image && (
+    <figure class="wrap mt-12 fade-up" style="--i:3">
+      <img src={p.data.image.src} alt={p.data.image.alt} class="w-full rounded-xl border border-rule bg-white" />
+      <figcaption class="mt-2 text-sm text-ink-3">{p.data.image.alt}</figcaption>
+    </figure>
+  )}
+  <div class="wrap mt-12 grid gap-12 lg:grid-cols-[1fr_18rem]">
+    <div>
+      <div class="prose-site max-w-3xl"><Content /></div>
+      {p.data.highlights.length > 0 && <div class="mt-10"><Highlights items={p.data.highlights} /></div>}
+      <div class="mt-12"><Notes project={p.id} /></div>
+    </div>
+    <aside class="space-y-8 lg:sticky lg:top-24 lg:self-start">
+      <RepoMeta repo={p.data.repo} />
+      <div>
+        <p class="eyebrow mb-2">Skills</p>
+        <div class="flex flex-wrap gap-1">{p.data.skills.map((s) => <a class="pill hover:border-accent" href={`/projects/#skill=${encodeURIComponent(s)}`}>{s}</a>)}</div>
+      </div>
+      {p.data.collaborators.length > 0 && (
+        <div><p class="eyebrow mb-2">With</p><ul class="text-sm text-ink-2">{p.data.collaborators.map((c) => <li>{c}</li>)}</ul></div>
+      )}
+    </aside>
+  </div>
+</Base>

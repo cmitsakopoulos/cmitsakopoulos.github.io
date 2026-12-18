@@ -1,0 +1,23 @@
+---
+import { repoInfo, ghSyncedAt } from '../lib/data';
+import { fmtDate } from '../lib/util';
+import ActivityStrip from './ActivityStrip.astro';
+import LangBar from './LangBar.astro';
+interface Props { repo?: string; languages?: string }
+const r = repoInfo(Astro.props.repo);
+const langs = Astro.props.languages ?? r?.languages.map((l) => l.name).join(', ');
+const label = { active: 'Active', maintained: 'Maintained', completed: 'Completed' } as Record<string, string>;
+---
+{r && (
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+    <div><dt class="eyebrow">Status</dt><dd class="mt-1">{label[r.activityStatus] ?? r.activityStatus}</dd></div>
+    <div><dt class="eyebrow">Last push</dt><dd class="mt-1"><time datetime={r.pushedAt} data-rel>{fmtDate(r.pushedAt)}</time></dd></div>
+    <div><dt class="eyebrow">Languages</dt><dd class="mt-1">{langs}</dd></div>
+    <div><dt class="eyebrow">Licence</dt><dd class="mt-1">{r.licence ?? 'None'}</dd></div>
+  </dl>
+  <div class="mt-5 grid gap-5 no-print">
+    <LangBar languages={r.languages} />
+    <ActivityStrip weekly={r.weekly} syncedAt={ghSyncedAt} />
+  </div>
+  <a href={r.url} class="btn mt-5 no-print" rel="noopener">View on GitHub ↗</a>
+)}

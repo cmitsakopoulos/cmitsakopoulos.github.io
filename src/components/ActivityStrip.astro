@@ -1,0 +1,31 @@
+---
+// 52 weekly commit totals from GitHub (oldest first), drawn as thin bars on a baseline.
+// Renders nothing when there were no commits in the year.
+interface Props { weekly?: number[] | null; syncedAt?: string; class?: string; label?: boolean }
+const { weekly, syncedAt, label = true } = Astro.props;
+const w = weekly ?? [];
+const total = w.reduce((a, b) => a + b, 0);
+const max = Math.max(1, ...w);
+const end = syncedAt ? Date.parse(syncedAt) : Date.now();
+const weekOf = (i: number) => new Date(end - (w.length - 1 - i) * 7 * 86_400_000)
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const W = 6, GAP = 2, H = 36; // bar width, 2px gap, plot height
+---
+{total > 0 && (
+  <figure class:list={['m-0', Astro.props.class]}>
+    {label && <figcaption class="eyebrow mb-2">{total.toLocaleString('en-GB')} commits in the past year, by week</figcaption>}
+    <svg viewBox={`0 0 ${w.length * (W + GAP) - GAP} ${H + 1}`} preserveAspectRatio="none" class="block h-9 w-full"
+      role="img" aria-label={`${total} commits in the last 52 weeks; busiest week ${max}.`}>
+      <line x1="0" x2={w.length * (W + GAP)} y1={H + 0.5} y2={H + 0.5} stroke="var(--color-rule)" stroke-width="1" />
+      {w.map((n, i) => {
+        const h = n ? Math.max(2, (n / max) * H) : 0;
+        return (
+          <g>
+            <rect x={i * (W + GAP)} y="0" width={W} height={H} fill="transparent"><title>{`Week of ${weekOf(i)}: ${n} commit${n === 1 ? '' : 's'}`}</title></rect>
+            {h > 0 && <rect x={i * (W + GAP)} y={H - h} width={W} height={h} rx="1.5" fill="var(--color-accent)" pointer-events="none" />}
+          </g>
+        );
+      })}
+    </svg>
+  </figure>
+)}

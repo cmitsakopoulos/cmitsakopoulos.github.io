@@ -1,0 +1,174 @@
+---
+title: "Overview and install"
+summary: "What Mai An does, and how to install it on Android, the Mac and an iPhone preview."
+order: 0
+path: "README.md"
+ref: "v5.2.2-ios.41"
+source: "https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/README.md"
+---
+
+A music player for Android that learns how your library *sounds*. It
+analyses every track on the phone and builds playlists and stations from
+acoustic similarity. It downloads from Qobuz, Deezer and Soulseek, and has
+an AI assistant, Jarvis, that knows your music. A companion app for the Mac
+pairs with it over Wi-Fi or a USB cable.
+
+![Mai An Companion for the Mac, showing what's playing on the phone](/mirror/mai-an/hero.jpg)
+
+> **Note.**
+> I'm a bioinformatician by training, not a professional software engineer.
+> This is a passion project; advice and contributions are welcome.
+
+## What's new in 3.0
+
+Mai An has been rewritten from scratch in Dart and Flutter, replacing the
+Python app. It starts faster, scrolls smoothly, and runs on more phones.
+
+- **Mai An Companion for the Mac**, with a page for your phone's library,
+  playlists, transfers, health and now playing.
+- **A USB cable link** to the Mac that works without USB debugging, for
+  networks that keep devices apart.
+- **Soulseek**, built in as a full client, behind a mandatory VPN.
+- **A 10-band equaliser**, and **Punch** (experimental).
+- **Smart playlists**, seed walks and M3U import and export.
+
+## Features
+
+**Library and playlists.** Browse by song, album, artist or genre, with play
+counts that only count real listens. Playlists can be smart (rules) or seed
+walks (start from a track and follow the sound). M3U import and export is
+included.
+
+**The acoustic network.** Every track is analysed on the phone, or by the Mac
+for speed. The analysis measures tempo, key, energy and timbre. Your library
+becomes a map of how it sounds. **Auto-play** and **stations** keep playing
+similar music from your own collection once your queue runs out.
+
+**Search and downloads.** Each search covers your library and the source you
+pick: Qobuz, Deezer or Soulseek. You choose the quality for each download, and downloads arrive
+tagged, with artwork. Qobuz and Deezer need **your own subscription**, and
+Mai An signs in with your account.
+
+**Soulseek.** This is optional, and it is careful by design:
+- **VPN only.** Mai An won't connect without a VPN that carries all your
+  traffic. If the VPN drops, Soulseek drops at the same moment.
+- **Offline by default.** Nothing connects until you start a session, and
+  it logs out once your downloads finish.
+- **Always visible.** A notification and a banner stay up for every second
+  it's online.
+
+Soulseek runs in a small separate app, the Soulseek engine, which you
+install alongside Mai An. As the network's rules require, you share a folder
+back. Chat, rooms and the wishlist are all in Mai An.
+
+**Jarvis.** An assistant for your library, by text or voice. It can play
+music by name, mood or sound, save the queue as a playlist, look things up
+online, and research and fix artist metadata. It uses your own
+Google Gemini key, or a local model through Ollama or LM Studio.
+
+**Metadata workbench.** Find and fix missing or wrong tags using
+MusicBrainz, Qobuz and AI lookups.
+
+**Audio.**
+- **The 10-band equaliser** needs Android 9 or later; older phones get the
+  stock equaliser.
+- **Punch** is **experimental**: a band-split transient shaper that makes
+  drums hit harder. It's off by default, and its sound and controls may
+  change.
+
+**Mai An Companion (Mac).** It analyses music for the phone with ffmpeg and
+sends tracks both ways. It edits playlists, controls playback, keeps a backup
+of the phone's state, and offers app updates. The phone finds it on Wi-Fi or
+on a phone hotspot, or over a USB cable without developer options.
+[More about the companion →](/projects/mai-an/docs/companion/)
+
+## Install
+
+### iPhone and iPad developer preview
+
+The Flutter project includes an iOS target for local music playback, playlists,
+acoustic analysis, EQ and Punch. The optional Rust framework adds remote
+Companion pairing. Build the preview from source with Xcode for iOS 17 or
+later. See the [iOS build and test instructions](https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/mai_an_flutter/README.md#ios).
+
+### Android phone
+
+1. Download `Mai-An-<version>-android-arm64.apk` from the
+   [latest release](https://github.com/cmitsakopoulos/Mai-An-Lab/releases/latest).
+   Open it on the phone and allow your browser or file manager to install
+   apps when asked.
+2. Open Mai An and follow the set-up. It asks for access to your music
+   files, which it needs to play from `Music/`, and for notifications.
+3. Soulseek is optional. To use it, install the engine from **Settings →
+   Updates → Install Soulseek engine** (or download
+   `Mai-An-Soulseek-Engine-<version>-android-arm64.apk` yourself).
+
+You need Android 7.0 or later on a 64-bit ARM phone. The Soulseek engine
+needs Android 10 or later. Mai An isn't on Google Play, because Play doesn't
+allow its all-files access.
+
+**Updates** don't need the Mac. Once a day the app asks GitHub for the
+newest release and offers it in **Settings → Updates**; nothing downloads
+until you tap Update. The Soulseek engine updates along with it. Each
+download is checked against the release's checksum and must be signed with
+the same key as the installed app. Updates install over the top and keep
+your data. The daily check can be turned off; Check now always works.
+
+### Mac (Mai An Companion)
+
+Paste this into Terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/cmitsakopoulos/Mai-An-Lab/master/mai_an_mac/install.sh | bash
+```
+
+It downloads the latest release, checks its checksum, and installs **Mai An
+Companion** to `~/Applications`. It offers to install ffmpeg, then opens the
+app. The Companion then updates itself: **Settings → This Mac → Companion
+updates** checks GitHub daily and offers **Update & restart**. Running the
+same line again also updates it.
+
+- You need an Apple-silicon Mac (M1 or later) on macOS 11 or later.
+- The app isn't signed with an Apple Developer ID. If you download the zip
+  from the Releases page instead, macOS blocks the first open: go to
+  **System Settings → Privacy & Security → Open Anyway**.
+- All of the source is here to read.
+
+Then on the phone, open **Settings → Companion & Sync** and pair with the PIN
+shown on the Mac.
+
+### Moving to a new phone
+
+Android backup is off on purpose, because your settings hold passwords and
+tokens. To move, use **Settings → Advanced → Export State** on the old
+phone, then import the file on the new one. It carries your library,
+playlists, play counts, settings and pairing. If you use the Mac companion,
+it keeps a copy too.
+
+## Documentation
+
+The technical side is all written down: how each part is built, the design
+decisions, and the plans they came from. Start at
+**[docs/README.md](https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/docs/README.md)**. What changed in each release is in
+[CHANGELOG.md](https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/CHANGELOG.md).
+
+| Part | Folder |
+|---|---|
+| The Android app (Flutter) | [`mai_an_flutter/`](https://github.com/cmitsakopoulos/Mai-An-Lab/tree/v5.2.2-ios.41/mai_an_flutter) |
+| Mai An Companion for the Mac (Dart) | [`mai_an_mac/`](https://github.com/cmitsakopoulos/Mai-An-Lab/tree/v5.2.2-ios.41/mai_an_mac) |
+| The Soulseek engine (C#, .NET for Android) | [`soulseek_engine/`](https://github.com/cmitsakopoulos/Mai-An-Lab/tree/v5.2.2-ios.41/soulseek_engine) |
+
+## History
+
+Before 3.0, Mai-An Lab was a Python app built with
+[Flet](https://flet.dev). Its code and releases (`v.1.0.0` to `v.2.0.0`) are
+on the [`flet`](https://github.com/cmitsakopoulos/Mai-An-Lab/tree/flet) branch.
+
+## License
+
+GPL-3.0; see [LICENSE](https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/LICENSE). The Soulseek engine is GPL-3.0 with
+Soulseek.NET's Additional Terms ([soulseek_engine/LICENSE](https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/soulseek_engine/LICENSE)).
+Third-party notices are in [THIRD_PARTY.md](https://github.com/cmitsakopoulos/Mai-An-Lab/blob/v5.2.2-ios.41/mai_an_flutter/docs/THIRD_PARTY.md).
+
+Mai An isn't affiliated with Qobuz, Deezer, Soulseek or Soulseek.NET. Use it
+within your subscriptions' terms and the law where you live.

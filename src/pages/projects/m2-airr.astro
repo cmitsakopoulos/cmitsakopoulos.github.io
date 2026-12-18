@@ -1,0 +1,76 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectHeader from '../../components/ProjectHeader.astro';
+import Notes from '../../components/Notes.astro';
+
+const p = (await getEntry('projects', 'm2-airr'))!;
+const { Content } = await render(p);
+
+// Architecture only. No data, results, figures or identifiers from the thesis appear on this page.
+const phases = [
+  {
+    k: 'Phase I', t: 'Predictive framework',
+    steps: ['Four-layer OOP design: domain, translation, analysis, presentation', 'Immutable clonotype dataclasses; injected alignment and logo dependencies', 'CLR transform → nested stability selection → bottlenecked autoencoder', 'Snakemake with per-rule Conda environments'],
+  },
+  {
+    k: 'Diagnosis', t: 'Is the question answerable?',
+    steps: ['Permutation tests rerun the whole selection on shuffled labels', 'Structural p ≫ n compositional collinearity identified', 'Decision: stop tuning, change the question'],
+    pivot: true,
+  },
+  {
+    k: 'Phase II', t: 'A question the data can answer',
+    steps: ['Stateless, checkpointed work units on SLURM', 'Dense → sparse switching and chunked parallel computation at scale', 'A statistical test in place of prediction', 'Visitor-pattern HTML reports with manifest-linked figures'],
+  },
+];
+---
+<Base title="AIRR biomarker-discovery pipeline" description={p.data.tagline}>
+  <ProjectHeader p={p} />
+  <figure class="wrap mt-12 fade-up" style="--i:3">
+    <img style="view-transition-name: m2-img" src={p.data.image!.src} alt={p.data.image!.alt} class="aspect-[21/9] w-full rounded-xl border border-rule object-cover" />
+    <figcaption class="mt-2 text-sm text-ink-3">Illustration only: random values, not thesis data.</figcaption>
+  </figure>
+
+  <section class="reveal wrap mt-12">
+    <div class="prose-site max-w-3xl text-lg"><Content /></div>
+    <p class="mt-6 max-w-3xl rounded-lg border border-rule bg-paper-2 p-4 text-sm text-ink-2">
+      This work is unpublished. This page describes the engineering and the reasoning only: no data, results or biological findings are shown.
+    </p>
+  </section>
+
+  <section class="reveal wrap mt-20">
+    <p class="eyebrow eyebrow-line">Architecture</p>
+    <h2 class="mt-3 text-3xl tracking-tight md:text-5xl">Two phases and the decision between them</h2>
+    <ol class="mt-10 grid gap-4 lg:grid-cols-3">
+      {phases.map((ph, i) => (
+        <li class:list={['card relative p-6', ph.pivot && 'border-accent-2/60 bg-paper-2']}>
+          <p class:list={['font-mono text-xs uppercase tracking-wider', ph.pivot ? 'text-accent-2' : 'text-accent']}>{i + 1} · {ph.k}</p>
+          <h3 class="mt-2 text-xl">{ph.t}</h3>
+          <ul class="mt-4 space-y-2 text-sm leading-relaxed text-ink-2">
+            {ph.steps.map((s) => <li class="flex gap-2.5"><span class="mt-2 size-1 shrink-0 rounded-full bg-ink-3" aria-hidden="true"></span><span>{s}</span></li>)}
+          </ul>
+          {i < phases.length - 1 && <span class="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-rule bg-paper px-1.5 font-mono text-ink-3 lg:block" aria-hidden="true">→</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+
+  <section class="reveal wrap mt-20">
+    <p class="eyebrow eyebrow-line">Design notes</p>
+    <h2 class="mt-3 mb-8 text-3xl tracking-tight md:text-5xl">The reasoning behind it</h2>
+    <Notes project="m2-airr" openFirst />
+  </section>
+
+  <section class="reveal wrap mt-20">
+    <div class="card max-w-3xl p-6 md:p-8">
+      <p class="eyebrow eyebrow-line">What came next</p>
+      <p class="mt-4 leading-relaxed text-ink-2">I stayed at the i3 Laboratory after the M2 to develop a receptor discovery method and LabWeb, the lab's results platform. Both are unpublished, so they are only outlined <a class="text-accent underline underline-offset-2" href="/">on the home page</a>.</p>
+    </div>
+  </section>
+
+  <section class="reveal wrap mt-20">
+    <p class="eyebrow mb-3">Skills</p>
+    <div class="flex flex-wrap gap-1">{p.data.skills.map((s) => <a class="pill hover:border-accent" href={`/projects/#skill=${encodeURIComponent(s)}`}>{s}</a>)}</div>
+  </section>
+</Base>

@@ -1,0 +1,237 @@
+[
+  {
+    "id": "i3-now",
+    "kind": "research",
+    "title": "Computational immunology & research software engineering",
+    "org": "i3 Laboratory · INSERM UMRS 959 / Sorbonne Université",
+    "place": "Pitié-Salpêtrière Hospital, Paris",
+    "start": "2026-07",
+    "display": "2026 – present",
+    "summary": "Continuing at the i3 Laboratory with Pr David Klatzmann and Pr Encarnita Mariotti-Ferrandiz: an unpublished receptor discovery method focused on MHC class II, and LabWeb, the lab's self-hosted results platform.",
+    "bullets": [],
+    "skills": [
+      "Immune repertoire analysis",
+      "Python",
+      "HPC & parallel computing",
+      "Databases"
+    ],
+    "links": [
+      {
+        "label": "LabWeb",
+        "href": "/projects/labweb/"
+      }
+    ],
+    "source": "gate-1 (user, 2026-12-12: supervisors; thesis extension disclosed only as 'unsupervised TCR discovery, MHC class II focus'); LabWeb deck; role title pending confirmation"
+  },
+  {
+    "id": "m2-thesis",
+    "kind": "research",
+    "title": "M2 thesis: AIRR biomarker-discovery pipeline",
+    "org": "i3 Laboratory · INSERM UMRS 959 / Sorbonne Université",
+    "place": "Pitié-Salpêtrière Hospital, Paris",
+    "start": "2026-01",
+    "display": "2026 · 6 months",
+    "summary": "Engineered a two-phase analytics framework for adaptive immune receptor repertoires in a Type 1 Diabetes context, comparing effector and regulatory T-cell compartments.",
+    "bullets": [
+      {
+        "text": "Snakemake and SLURM framework with per-rule Conda environments, checkpointed so every step can resume and every figure records how it was made.",
+        "lens": "engineering"
+      },
+      {
+        "text": "Showed with permutation tests that the first, predictive design could not answer the question, and redesigned the analysis around that diagnosis.",
+        "lens": "research"
+      }
+    ],
+    "skills": [
+      "Immune repertoire analysis",
+      "Reproducible workflows",
+      "HPC & parallel computing",
+      "Statistical modelling",
+      "Machine & deep learning",
+      "Software design & testing",
+      "Python"
+    ],
+    "links": [
+      {
+        "label": "Case study",
+        "href": "/projects/m2-airr/"
+      }
+    ],
+    "source": "plan v1 §2A (allowed public facts); months pending gate-1; Université Évry Paris-Saclay transcript (Notes et résultats 2025/26, issued 16/07/2026) (internship mark)",
+    "grade": "15.5/20"
+  },
+  {
+    "id": "m2",
+    "kind": "education",
+    "title": "M2 Bioinformatics, GENIOMHE track",
+    "org": "Université Évry Paris-Saclay",
+    "place": "Évry, France",
+    "start": "2025-09",
+    "end": "2026-07",
+    "summary": "Second year of the master's in Genomics, Informatics and Mathematics for Health and Environment: systems and structural bioinformatics, AI and statistical learning, big data, combinatorial optimisation, then the research internship at i3.",
+    "bullets": [
+      {
+        "text": "Strongest modules: bioinformatics of RNA and the non-coding world 18/20, conferences and entrepreneurship 18/20, data integration and big data 17.3/20, transversal projects 17/20, computational systems biology and network medicine 16/20, metagenomics and multiomics 15.33/20.",
+        "lens": "both"
+      }
+    ],
+    "skills": [
+      "Big data",
+      "Databases",
+      "Metagenomics & proteomics",
+      "Optimisation",
+      "Genomics & statistical genetics",
+      "C"
+    ],
+    "links": [
+      {
+        "label": "M2 coursework",
+        "href": "/coursework/#m2"
+      }
+    ],
+    "source": "Université Évry Paris-Saclay transcript (Notes et résultats 2025/26, issued 16/07/2026); RESUME.pdf; gate-1 (dates)",
+    "grade": "Mention Bien"
+  },
+  {
+    "id": "pasteur",
+    "kind": "research",
+    "title": "M1 internship: natural-antibody clustering platform",
+    "org": "Hellenic Pasteur Institute · Immunology Laboratory",
+    "place": "Athens, Greece",
+    "start": "2025-04",
+    "display": "2025 · 3 months",
+    "summary": "Studied the mechanisms behind natural-antibody polyreactivity by building NAb Clusterer, a GUI and CLI platform that groups antibodies by sequence and biophysical descriptors.",
+    "bullets": [
+      {
+        "text": "Fused CTD-descriptor and BLOSUM45 similarity with Similarity Network Fusion before HDBSCAN and spectral clustering.",
+        "lens": "research"
+      },
+      {
+        "text": "Multiprocessing step pipeline with idempotent parsing feeding a PostgreSQL staging → database → training-table schema.",
+        "lens": "engineering"
+      }
+    ],
+    "skills": [
+      "Immune repertoire analysis",
+      "Unsupervised learning",
+      "Databases",
+      "HPC & parallel computing",
+      "GUI & CLI tools",
+      "Python"
+    ],
+    "links": [
+      {
+        "label": "Case study",
+        "href": "/projects/nab-clusterer/"
+      }
+    ],
+    "source": "RESUME.pdf (Christos's CV, 2026-12-12); Pasteur_Internship/README.md",
+    "grade": "16.4/20 (très bien)"
+  },
+  {
+    "id": "m1",
+    "kind": "education",
+    "title": "M1, GENIOMHE",
+    "org": "Université Évry Paris-Saclay",
+    "place": "Évry, France",
+    "start": "2024-09",
+    "end": "2025-07",
+    "summary": "First year of the master's in Genomics, Informatics and Mathematics for Health and Environment: object-oriented programming, gene annotation, proteomics, genome assembly, graph theory, multivariate and Bayesian statistics, machine and deep learning, SQL and NoSQL databases.",
+    "bullets": [],
+    "skills": [
+      "Software design & testing",
+      "Genomics & statistical genetics",
+      "Metagenomics & proteomics",
+      "Statistical modelling",
+      "Machine & deep learning",
+      "Databases"
+    ],
+    "links": [
+      {
+        "label": "M1 coursework",
+        "href": "/coursework/#m1"
+      }
+    ],
+    "source": "RESUME.pdf (Christos's CV, 2026-12-12); gate-1 (dates); Novel-AI-Library-Project/README.md"
+  },
+  {
+    "id": "bsc",
+    "kind": "education",
+    "title": "BSc Biological Sciences: Molecular Biology & Genetics",
+    "org": "University of Exeter",
+    "place": "Exeter, UK",
+    "start": "2021-09",
+    "display": "2021 – 2024",
+    "summary": "Dissertation: the Type III secretion-system effector repertoire of Xanthomonas euvesicatoria, analysed with PROBE, a platform I wrote with self-taught Python.",
+    "bullets": [
+      {
+        "text": "Mapped how effector repertoires are distributed across strains.",
+        "lens": "research"
+      },
+      {
+        "text": "Traced the evolutionary adaptation of those repertoires.",
+        "lens": "research"
+      },
+      {
+        "text": "Detected coding-sequence truncations and mutations automatically.",
+        "lens": "engineering"
+      }
+    ],
+    "skills": [
+      "Python",
+      "Sequence analysis & phylogenetics",
+      "Scientific writing"
+    ],
+    "links": [
+      {
+        "label": "PROBE",
+        "href": "/projects/probe/"
+      }
+    ],
+    "source": "RESUME.pdf (Christos's CV, 2026-12-12)",
+    "end": "2024-07",
+    "grade": "2:1 Honours"
+  },
+  {
+    "id": "igem",
+    "kind": "outreach",
+    "title": "Volunteer, iGEM Grand Jamboree",
+    "org": "iGEM Foundation",
+    "place": "Paris Convention Centre",
+    "start": "2024-10",
+    "display": "2024",
+    "summary": "Supported university teams presenting in the iGEM Village and helped the Greek teams settle into the competition.",
+    "skills": [
+      "Science communication"
+    ],
+    "source": "RESUME.pdf (Christos's CV, 2026-12-12)"
+  },
+  {
+    "id": "marshal",
+    "kind": "outreach",
+    "title": "Student Marshal",
+    "org": "University of Exeter",
+    "place": "Exeter, UK",
+    "start": "2022-06",
+    "display": "2022 – 2024",
+    "summary": "Represented the university at Open Days and Offer Holder Days, talking prospective students through the degree.",
+    "skills": [
+      "Science communication"
+    ],
+    "source": "RESUME.pdf (Christos's CV, 2026-12-12)"
+  },
+  {
+    "id": "garden",
+    "kind": "outreach",
+    "title": "Volunteer, Exeter Community Garden",
+    "org": "University of Exeter",
+    "place": "Exeter, UK",
+    "start": "2021-10",
+    "display": "2021 – 2024",
+    "summary": "Arranged press coverage with Devon Live for the garden's committee; the publicity brought in a £500 donation from Marks & Spencer.",
+    "skills": [
+      "Science communication"
+    ],
+    "source": "RESUME.pdf (Christos's CV, 2026-12-12)"
+  }
+]

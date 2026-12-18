@@ -1,0 +1,13 @@
+---
+import type { Lens } from '../lib/types';
+interface Props { items: { text: string; lens: Lens }[] }
+const label = { research: 'Science', engineering: 'Engineering', both: 'Science + engineering' };
+---
+<ul class="grid gap-4 md:grid-cols-2">
+  {Astro.props.items.map((h, i) => (
+    <li class="card reveal p-5" style={`--i:${i % 2}`}>
+      <p class:list={['font-mono text-[0.68rem] uppercase tracking-wider', h.lens === 'engineering' ? 'text-accent-2' : 'text-accent']}>{label[h.lens]}</p>
+      <p class="mt-2 leading-relaxed text-ink-2">{h.text}</p>
+    </li>
+  ))}
+</ul>

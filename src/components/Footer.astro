@@ -1,0 +1,11 @@
+---
+import gh from '../data/github.generated.json';
+import { profile } from '../data/profile';
+import { fmtDate } from '../lib/util';
+---
+<footer data-site class="no-print mt-24 border-t border-rule">
+  <div class="wrap flex flex-col gap-3 py-8 text-sm text-ink-3 md:flex-row md:items-center md:justify-between">
+    <p>© {new Date().getFullYear()} {profile.name} · Built with Astro · No cookies, no tracking.</p>
+    <p class="font-mono text-xs">GitHub data synchronised {fmtDate(gh.syncedAt)}</p>
+  </div>
+</footer>

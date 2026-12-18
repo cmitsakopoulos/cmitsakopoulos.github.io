@@ -1,0 +1,26 @@
+{
+  "$comment": "Repos listed here are synced even without a portfolio-* topic. Site copy lives in src/content/; GitHub descriptions are never shown. 'mirror' names a file the repo keeps for this page; it is read at the latest release tag, else the default branch.",
+  "include": [
+    "Mai-An-Lab",
+    "Pasteur_Internship",
+    "archivesys",
+    "GPhotos_Organiser",
+    "LaTeX-For-Education",
+    "PROBE",
+    "Novel-AI-Library-Project",
+    "Delaplace_coursework",
+    "BFD_Report_3",
+    "Metagenomics_Report_1",
+    "Region6_annotation",
+    "Complex_Diseases_Proj."
+  ],
+  "releases": [
+    "Mai-An-Lab"
+  ],
+  "mirror": {
+    "Mai-An-Lab": {
+      "file": "docs/site.json",
+      "slug": "mai-an"
+    }
+  }
+}

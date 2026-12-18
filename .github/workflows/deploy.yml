@@ -1,0 +1,58 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [mai-an-release] # sent by Mai-An-Lab's notify-site workflow when a release is published
+  schedule:
+    - cron: '0 4 * * 1,4' # Mondays and Thursdays: refresh GitHub data (releases, activity)
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REDACTION_DENYLIST: ${{ secrets.REDACTION_DENYLIST }}
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Fail fast if the denylist secret is missing
+        run: test -n "$REDACTION_DENYLIST" || (echo "REDACTION_DENYLIST secret is not set" && exit 1)
+      - name: Sync, type-check, build, audit
+        run: npm run build
+      - name: Render CV PDF
+        run: |
+          npx playwright install --with-deps chromium
+          npx astro preview --port 4321 &
+          for i in $(seq 30); do curl -sf http://localhost:4321/cv/ >/dev/null && break; sleep 1; done
+          npm run pdf
+          node scripts/audit.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import { getNotes } from '../lib/data';
+interface Props { project: string; openFirst?: boolean; exclude?: string[] }
+const { project, openFirst = false, exclude = [] } = Astro.props;
+const notes = (await getNotes(project)).filter((n) => !exclude.includes(n.id));
+const rendered = await Promise.all(notes.map(async (n) => ({ n, C: (await render(n)).Content })));
+---
+{rendered.length > 0 && (
+  <div class="divide-y divide-rule border-y border-rule">
+    {rendered.map(({ n, C }, i) => (
+      <details class="group py-1" open={openFirst && i === 0}>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-serif [&::-webkit-details-marker]:hidden">
+          <span>{n.data.title}</span>
+          <span class="font-mono text-ink-3 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <div class="prose-site max-w-3xl pb-5"><C /></div>
+      </details>
+    ))}
+  </div>
+)}

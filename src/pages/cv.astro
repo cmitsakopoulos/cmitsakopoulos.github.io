@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../data/profile';
+import { pillars, tools } from '../data/skills';
+import { getProjects, getCoursework, getTimeline, repoInfo, gradeLabel } from '../lib/data';
+
+const [projects, coursework, timeline] = await Promise.all([getProjects(), getCoursework(), getTimeline()]);
+const roles = timeline.filter((t) => t.kind === 'research' || t.kind === 'project');
+const outreach = timeline.filter((t) => t.kind === 'outreach');
+const edu = timeline.filter((t) => t.kind === 'education');
+// Projects already described by a role (M2 thesis, internship) are not repeated.
+const linked = new Set(timeline.flatMap((t) => t.links.map((l) => l.href)));
+const selected = projects.filter((p) => (p.data.tier === 'flagship' || p.data.tier === 'featured') && !linked.has(`/projects/${p.id}/`));
+const site = 'cmitsakopoulos.github.io';
+---
+<Base title="CV" description={`One-page CV of ${profile.name}.`}>
+  <div class="wrap max-w-4xl py-10 print:max-w-none print:p-0">
+    <div class="no-print mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rule bg-paper-2 p-4 text-sm text-ink-2">
+      <span>The printable version of this site, regenerated with every update.</span>
+      <span class="flex gap-2"><a class="btn" href="/cv.pdf" download>Download PDF</a><button type="button" class="btn btn-primary" onclick="window.print()">Print</button></span>
+    </div>
+
+    <header class="border-b border-rule pb-5 print:pb-3">
+      <h1 class="text-4xl print:text-[22pt]">{profile.name}</h1>
+      <p class="mt-1 font-mono text-sm text-accent print:text-[9pt]">{profile.headline.join(' · ')}</p>
+      <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2 print:text-[8.5pt]">
+        <span>{profile.location}</span>
+        {profile.emails.map((e) => <a href={`mailto:${e.address}`}>{e.address}</a>)}
+        <a href={profile.github}>{profile.github.replace('https://', '')}</a>
+        <a href={`https://${site}`}>{site}</a>
+        {profile.linkedin && <a href={profile.linkedin}>LinkedIn</a>}
+      </p>
+    </header>
+
+    <section class="mt-6 print:mt-4">
+      <h2 class="eyebrow mb-3 !text-ink">Research experience</h2>
+      {roles.map((r) => (
+        <article class="print-break-avoid mb-4 grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:mb-2.5 print:grid-cols-[28mm_1fr]">
+          <p class="font-mono text-xs text-ink-3 print:text-[8pt]">{r.when}</p>
+          <div>
+            <h3 class="font-sans text-base font-semibold print:text-[10pt]">{r.title}{r.grade && <span class="font-normal text-accent"> · {r.grade}</span>}</h3>
+            <p class="text-sm text-ink-2 print:text-[8.5pt]">{r.org}{r.place ? `, ${r.place}` : ''}</p>
+            <ul class="mt-1 list-disc pl-4 text-sm leading-snug text-ink-2 print:text-[8.5pt]">
+              {(r.bullets.length ? r.bullets.slice(0, 3).map((b) => b.text) : [r.summary]).map((t) => <li>{t}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="mt-5 print:mt-3">
+      <h2 class="eyebrow mb-3 !text-ink">Education</h2>
+      {edu.map((r) => (
+        <article class="print-break-avoid mb-3 grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:mb-2 print:grid-cols-[28mm_1fr]">
+          <p class="font-mono text-xs text-ink-3 print:text-[8pt]">{r.when}</p>
+          <div>
+            <h3 class="font-sans text-base font-semibold print:text-[10pt]">{r.title} · <span class="font-normal">{r.org}</span>{r.grade && <span class="font-normal text-accent"> · {r.grade}</span>}</h3>
+            <p class="text-sm text-ink-2 print:text-[8.5pt]">{r.summary}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="mt-5 print:mt-3">
+      <h2 class="eyebrow mb-3 !text-ink">Selected projects</h2>
+      {selected.map((p) => {
+        const r = repoInfo(p.data.repo);
+        return (
+          <article class="print-break-avoid mb-4 grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:mb-2.5 print:grid-cols-[28mm_1fr]">
+            <p class="font-mono text-xs text-ink-3 print:text-[8pt]">{p.data.period}</p>
+            <div>
+              <h3 class="font-sans text-base font-semibold print:text-[10pt]">{p.data.title} <span class="font-normal text-ink-2">· {p.data.context}</span></h3>
+              <ul class="mt-1 list-disc pl-4 text-sm leading-snug text-ink-2 print:text-[8.5pt]">
+                {p.data.highlights.slice(0, 2).map((h) => <li>{h.text}</li>)}
+              </ul>
+              <p class="mt-0.5 text-xs text-ink-3 print:text-[7.5pt]">{p.data.skills.slice(0, 8).join(' · ')}{r ? ` · ${r.url.replace('https://', '')}` : ''}</p>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <section class="mt-5 print:mt-3 print-break-avoid">
+      <h2 class="eyebrow mb-3 !text-ink">Master's coursework</h2>
+      <ul class="grid gap-x-6 gap-y-1 text-sm text-ink-2 sm:grid-cols-2 print:text-[8.5pt]">
+        {coursework.map((c) => <li><span class="text-ink">{c.data.title}</span> · {c.data.programme}{c.data.grade ? ` · ${gradeLabel(c)?.toLowerCase()}` : ''}</li>)}
+      </ul>
+    </section>
+
+    <section class="mt-5 print:mt-3 print-break-avoid">
+      <h2 class="eyebrow mb-3 !text-ink">Skills</h2>
+      <dl class="grid gap-2 text-sm print:text-[8.5pt]">
+        {pillars.map((p) => <div class="grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:grid-cols-[28mm_1fr]"><dt class="text-ink-3">{p.title.split(' & ')[0].replace('Computational ', '')}</dt><dd class="text-ink-2">{p.skills.map((s, i) => <>{i > 0 && ', '}{s}{tools[s] && <span class="text-ink-3"> ({tools[s]})</span>}</>)}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="mt-5 print:mt-3 print-break-avoid">
+      <h2 class="eyebrow mb-3 !text-ink">Outreach &amp; volunteering</h2>
+      <ul class="grid gap-1 text-sm text-ink-2 print:text-[8.5pt]">
+        {outreach.map((o) => <li><span class="text-ink">{o.title}</span>, {o.org} · {o.when}. {o.summary}</li>)}
+      </ul>
+    </section>
+
+    <p class="mt-6 text-xs text-ink-3 print:text-[7.5pt]">Full detail, design notes and source links: {site}</p>
+  </div>
+</Base>

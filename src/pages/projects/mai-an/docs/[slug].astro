@@ -1,0 +1,47 @@
+---
+// One mirrored Mai An doc, with the other docs and this doc's sections alongside.
+import { render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import SiteSearch from '../../../../components/SiteSearch.astro';
+import { maianDocs } from '../../../../lib/maianDocs';
+
+export async function getStaticPaths() {
+  const docs = await maianDocs();
+  return docs.map((d) => ({ params: { slug: d.slug }, props: { slug: d.slug } }));
+}
+const docs = await maianDocs();
+const doc = docs.find((d) => d.slug === Astro.props.slug)!;
+const { Content, headings } = await render(doc);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${doc.data.title} · Mai An docs`} description={doc.data.summary || `Mai An documentation: ${doc.data.title}.`}>
+  <div class="wrap pt-16 md:pt-24">
+    <a href="/projects/mai-an/docs/" class="text-sm text-ink-3 hover:text-ink">← Mai An docs</a>
+  </div>
+  <div class="wrap mt-8 grid gap-10 lg:grid-cols-[14rem_1fr]">
+    <aside class="hidden lg:block">
+      <div class="sticky top-24 space-y-8">
+        <nav aria-label="Docs">
+          <p class="eyebrow">Docs</p>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            {docs.map((d) => <li><a href={`/projects/mai-an/docs/${d.slug}/`} class={d.slug === doc.slug ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink'} aria-current={d.slug === doc.slug ? 'page' : undefined}>{d.data.title}</a></li>)}
+            <li><a href="/projects/mai-an/changelog/" class="text-ink-3 hover:text-ink">Release notes</a></li>
+          </ul>
+        </nav>
+        {toc.length > 1 && (
+          <nav aria-label="On this page">
+            <p class="eyebrow">On this page</p>
+            <ul class="mt-3 space-y-1.5 text-sm">{toc.map((h) => <li><a href={`#${h.slug}`} class="text-ink-3 hover:text-ink">{h.text}</a></li>)}</ul>
+          </nav>
+        )}
+      </div>
+    </aside>
+    <article class="min-w-0" data-pagefind-body>
+      <p class="eyebrow eyebrow-line">Documentation</p>
+      <h1 class="mt-3 text-4xl tracking-tight md:text-5xl">{doc.data.title}</h1>
+      <p class="mt-3 font-mono text-xs text-ink-3">Mirrored from <a class="link" href={doc.data.source} rel="noopener">{doc.data.path}</a></p>
+      <SiteSearch class="mt-6 max-w-2xl"/>
+      <div class="prose-site prose-docs mt-8 max-w-3xl"><Content /></div>
+    </article>
+  </div>
+</Base>

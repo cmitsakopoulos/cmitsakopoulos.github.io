@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Explorer from '../../components/Explorer';
+import { getProjects, getCoursework, getPillars, projectCard, courseworkCard } from '../../lib/data';
+const [projects, coursework, pillars] = await Promise.all([getProjects(), getCoursework(), getPillars()]);
+const cards = [...projects.map(projectCard), ...coursework.map(courseworkCard)];
+---
+<Base title="Projects" description="Every project and skill, each skill linked to the work that shows it.">
+  <section class="wrap pt-14 pb-24 md:pt-20">
+    <p class="eyebrow eyebrow-line fade-up" style="--i:-3">Work</p>
+    <h1 class="fade-up mt-3 max-w-3xl text-4xl tracking-tight md:text-6xl" style="--i:-2">Projects and skills</h1>
+    <p class="fade-up mt-4 max-w-2xl text-lg text-ink-2" style="--i:-1">Each skill links to the projects, roles and coursework where I used it. Select one to filter.</p>
+    <div id="work" class="mt-12 scroll-mt-24"><Explorer client:load pillars={pillars} cards={cards} /></div>
+  </section>
+</Base>

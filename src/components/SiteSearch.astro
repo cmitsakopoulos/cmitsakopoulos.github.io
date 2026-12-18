@@ -1,0 +1,28 @@
+---
+// Pagefind search over the pages marked data-pagefind-body (the Mai An section). The index is built after
+// `astro build` (see package.json), so in `astro dev` the box explains that instead of failing.
+interface Props { placeholder?: string; class?: string }
+const { placeholder = 'Search Mai An', class: cls = '' } = Astro.props;
+---
+<div class:list={['site-search', cls]} data-placeholder={placeholder}>
+  <noscript><p class="text-sm text-ink-3">Search needs JavaScript.</p></noscript>
+</div>
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline>
+  (() => {
+    const boxes = document.querySelectorAll('.site-search:not([data-ready])');
+    if (!boxes.length) return;
+    const start = () => boxes.forEach((el) => {
+      el.dataset.ready = '1';
+      // eslint-disable-next-line no-undef
+      new PagefindUI({ element: el, showSubResults: true, showImages: false, resetStyles: false,
+        translations: { placeholder: el.dataset.placeholder, zero_results: 'Nothing found for [SEARCH_TERM]' } });
+    });
+    if (window.PagefindUI) return start();
+    const s = document.createElement('script');
+    s.src = '/pagefind/pagefind-ui.js';
+    s.onload = start;
+    s.onerror = () => boxes.forEach((el) => { el.innerHTML = '<p class="text-sm text-ink-3">Search is built with the site; it is not available in this preview.</p>'; });
+    document.head.append(s);
+  })();
+</script>
