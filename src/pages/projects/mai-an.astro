@@ -4,10 +4,8 @@ import Base from '../../layouts/Base.astro';
 import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
 import MaiAnSystem from '../../components/MaiAnSystem';
-import MaiAnSources from '../../components/MaiAnSources.astro';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
-import MaiAnAutoplay from '../../components/MaiAnAutoplay';
 import MaiAnCatalogue from '../../components/MaiAnCatalogue.astro';
 import MaiAnCarousel from '../../components/MaiAnCarousel';
 import { maianDocs } from '../../lib/maianDocs';
@@ -39,12 +37,14 @@ const components = m.architecture.nodes.filter((n) => n.kind !== 'external').len
 const num = (n: number) => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] ?? String(n);
 const names = m.collaborators.map((c) => c.name);
 // Optional sections of the site file: each renders only when present.
-const mm = m as typeof m & { sources?: any; catalogue?: any; network?: any; autoplay?: any; reel?: any };
+const mm = m as typeof m & { catalogue?: any; network?: any };
 // Every demo section shares one rhythm: eyebrow, large heading, one paragraph, then the demo.
 const H2 = 'mt-3 max-w-4xl text-4xl tracking-tight md:text-6xl';
 const LEDE = 'mt-5 max-w-2xl text-ink-2 md:text-lg';
 const docs = await maianDocs();
 const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
+// The site's own, shorter lede for the network section (the app's site file has the long one).
+const NET_LEDE = 'Devices pair once with a PIN, and each has its own key. Between two devices there is one link that moves between cable, Wi-Fi and the internet as the network changes, so a stream or download carries on instead of failing.';
 ---
 <Base title="Mai An" description={p.data.tagline} image={p.data.image?.src}>
   <div data-pagefind-body>
@@ -61,35 +61,18 @@ const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
     <MaiAnCarousel client:visible shots={shots} />
   </section>
 
-  {mm.reel && (
-    <section class="wrap mt-12 fade-up" style="--i:2" aria-label={mm.reel.title}>
-      <MaiAnReel client:visible beats={mm.reel.beats} sources={(mm.sources?.items ?? []).map((x: { name: string }) => x.name)} />
-    </section>
-  )}
-
-
-
-  {mm.sources && <MaiAnSources title={mm.sources.title} body={mm.sources.body} items={mm.sources.items} notice={m.notice} search={docs.length > 0} />}
-
-
+  <section class="wrap mt-12 fade-up" style="--i:2" aria-label="What the app does">
+    <MaiAnReel client:visible />
+  </section>
 
   {mm.network && (
     <section class="reveal wrap mt-32" aria-labelledby="net-h">
       <p class="eyebrow eyebrow-line">The network</p>
       <h2 id="net-h" class={H2}>{mm.network.title}</h2>
-      <p class={LEDE}>{mm.network.body}</p>
+      <p class={LEDE}>{NET_LEDE}</p>
       <div class="mt-12"><MaiAnHousehold client:visible paths={mm.network.paths} devices={mm.network.devices} scenarios={mm.network.scenarios ?? []}
         sync={mm.network.sync} syncLine={mm.network.syncLine} music={mm.network.music} alone={mm.network.alone} aloneLine={mm.network.aloneLine}
         shot={hero.src} /></div>
-    </section>
-  )}
-
-  {mm.autoplay && (
-    <section class="reveal wrap mt-32" aria-labelledby="ap-h">
-      <p class="eyebrow eyebrow-line">Auto-play</p>
-      <h2 id="ap-h" class={H2}>{mm.autoplay.title}</h2>
-      <p class={LEDE}>{mm.autoplay.body}</p>
-      <div class="mt-12"><MaiAnAutoplay client:visible rules={mm.autoplay.rules} queue={mm.autoplay.queue} note={mm.autoplay.note} /></div>
     </section>
   )}
 

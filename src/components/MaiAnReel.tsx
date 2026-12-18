@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 
-// The opening reel: search, keep, play, listen, auto-play and the roadmap, on a loop. The phone is drawn in the app's
-// own look (dark, the Cyan accent, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: the Search tab with one
-// source chip and "In your library" above the results; the Select Quality sheet (downloads/quality_selector.dart);
-// Now Playing; the library's activity pill while it is "Analysing library" (ui/activity_pill.dart); the queue sheet's
-// List ("Playing Next") and Roadmap ("Queue Roadmap") modes, with the queue reading playing, your picks, auto-play
-// (player/ui/queue_sheet.dart, queue_roadmap.dart). Songs are shapes rather than names. Copy comes from
-// Mai-An-Lab/docs/site.json (reel); the beats are drawn in that order.
-type Beat = { line: string; sub?: string };
-type Props = { beats: Beat[]; sources: string[] };
+// The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
+// (dark, the Cyan accent, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with one source chip and
+// "In your library" first; the Select Quality sheet; the Library's "Analysing library" pill; Now Playing with the
+// queue sheet's List and Roadmap; the Hub tab's Network card and "Playing now"; the Party page. Songs are shapes,
+// not names. The copy is the site's own (it is tied to these drawings); facts are checked against the app.
+type Beat = { id: string; line: string; sub: string; ms: number };
+const BEATS: Beat[] = [
+  { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and one source at a time: Qobuz, Deezer or Soulseek. Songs you already own come first.' },
+  { id: 'keep', ms: 3600, line: 'Download', sub: 'Choose the quality for each download. It arrives tagged, with artwork, and joins the library on every device.' },
+  { id: 'listen', ms: 3600, line: 'Analyse', sub: 'The phone measures tempo, key and timbre for every song and maps the library by how it sounds.' },
+  { id: 'auto', ms: 6400, line: 'Auto-play', sub: 'Start from any song and auto-play continues within its genre. Your own picks stay first, and the Roadmap shows the path ahead.' },
+  { id: 'devices', ms: 5400, line: 'Devices', sub: 'A song that isn’t on the phone streams from a computer that has it, over Wi-Fi or across the internet, and the link moves as the network does.' },
+  { id: 'friends', ms: 5000, line: 'Friends', sub: 'See what friends are playing and listen along, each on your own copy. Send them songs and playlists.' },
+  { id: 'party', ms: 5000, line: 'Party', sub: 'Guests on the same Wi-Fi open a link, add songs to the queue and vote to skip.' },
+];
 
-const BEAT = 3600, QUERY = 'late night';
+const QUERY = 'late night';
 const CYAN = '#64D2FF';
-const S = { SEARCH: 0, KEEP: 1, PLAY: 2, LISTEN: 3, AUTO: 4, MAP: 5 };
+const S = { SEARCH: 0, KEEP: 1, LISTEN: 2, AUTO: 3, DEVICES: 4, FRIENDS: 5, PARTY: 6 };
 
 // Covers drawn as soft fields of colour on a dark base.
 const cover = (h: number) => ({
@@ -48,9 +54,9 @@ const levels = (t: number, hs: number[]) => (
     {hs.map((h, k) => <span key={k} class="w-0.5 rounded-sm" style={{ height: `${h + Math.round(Math.sin(t * 20 + k) * 1.5)}px`, background: CYAN }} />)}
   </span>
 );
-const tabs = (on: 'Search' | 'Library') => (
+const tabs = (on: 'Hub' | 'Search' | 'Library') => (
   <div class="absolute inset-x-2.5 bottom-3 flex items-center rounded-full border border-white/15 bg-white/[0.06] p-1 text-center text-[0.62rem] backdrop-blur">
-    {(['Search', 'Library'] as const).map((l) => (
+    {(['Hub', 'Search', 'Library'] as const).map((l) => (
       <span key={l} class={`flex-1 rounded-full py-1.5 ${l === on ? 'border font-semibold' : 'border border-transparent text-white/45'}`}
         style={l === on ? { borderColor: `${CYAN}55`, background: `${CYAN}22` } : undefined}>{l}</span>
     ))}
@@ -58,13 +64,15 @@ const tabs = (on: 'Search' | 'Library') => (
 );
 const sheetHandle = <span class="mx-auto block h-1 w-8 rounded-full bg-white/25" />;
 
-export default function MaiAnReel({ beats }: Props) {
+export default function MaiAnReel() {
+  const beats = BEATS;
   const root = useRef<HTMLDivElement>(null);
-  const [beat, setBeat] = useState(beats.length - 1); // static last frame until it runs
-  const [t, setT] = useState(1); // 0..1 progress through the current beat
+  const [beat, setBeat] = useState(0); // a still of the first beat until it runs
+  const [t, setT] = useState(0.999); // 0..1 progress through the current beat
   const [live, setLive] = useState(false);
   const [held, setHeld] = useState(false);
   const stop = useRef(false); // set by a click, before the next frame can move the reel on
+  const fresh = useRef(true); // the first run starts from the top
 
   // Runs only while on screen, and never for reduced motion; a click on a line holds that beat.
   useEffect(() => {
@@ -76,11 +84,11 @@ export default function MaiAnReel({ beats }: Props) {
   useEffect(() => {
     if (!live || held) return;
     stop.current = false;
-    let start = performance.now() - t * BEAT, b = beat, raf = 0;
-    if (t >= 1) { b = (beat + 1) % beats.length; start = performance.now(); setBeat(b); }
+    let b = beat, start = performance.now() - t * beats[b].ms, raf = 0;
+    if (fresh.current || t >= 0.999) { b = fresh.current ? 0 : (beat + 1) % beats.length; fresh.current = false; start = performance.now(); setBeat(b); }
     const tick = (now: number) => {
       if (stop.current) return;
-      let p = (now - start) / BEAT;
+      let p = (now - start) / beats[b].ms;
       if (p >= 1) { b = (b + 1) % beats.length; setBeat(b); start = now; p = 0; }
       setT(p); raf = requestAnimationFrame(tick);
     };
@@ -192,9 +200,10 @@ export default function MaiAnReel({ beats }: Props) {
     </div>
   );
 
-  // ── Play it: Now Playing; the queue sheet rises over it for the last two beats ──
-  const auto = beat >= S.AUTO;
-  const prog = beat === S.PLAY ? 0.04 + t * 0.3 : beat === S.AUTO ? 0.98 : 0.06 + t * 0.05;
+  // ── Auto-play: Now Playing switches auto-play on, then the queue sheet rises: List, then Roadmap ──
+  const auto = beat === S.AUTO && t > 0.06;
+  const sheet = beat === S.AUTO && t > 0.18;
+  const prog = 0.42 + t * 0.06;
   const nowPlaying = (
     <div class="absolute inset-0 px-4 pt-7" style={{ background: `linear-gradient(180deg, hsl(${HUES[1]} 45% 13%), #050608 75%)` }}>
       <div class="flex items-center justify-between">
@@ -226,9 +235,9 @@ export default function MaiAnReel({ beats }: Props) {
   );
 
   // ── The queue sheet: List (playing, your picks, then auto-play), then Roadmap ──
-  const map = beat === S.MAP;
-  const next = beat === S.AUTO ? Math.max(0, Math.min(4, Math.floor((t - 0.25) * 7))) : 4;
-  const walk = map ? clamp((t - 0.15) / 0.6) : 0;
+  const map = t > 0.58;
+  const next = Math.max(0, Math.min(4, Math.floor((t - 0.26) * 16)));
+  const walk = map ? clamp((t - 0.62) / 0.3) : 0;
   const row = (h: number, w: number) => (
     <div class="flex items-center gap-2 px-1.5">
       <span class="size-6 flex-none rounded" style={cover(h)} />
@@ -236,7 +245,7 @@ export default function MaiAnReel({ beats }: Props) {
     </div>
   );
   const queueSheet = (
-    <div class={`absolute inset-x-0 bottom-0 h-[78%] rounded-t-[1.5rem] border-t border-white/12 bg-[#101316]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-700 ${auto ? 'translate-y-0' : 'translate-y-full'}`}>
+    <div class={`absolute inset-x-0 bottom-0 h-[78%] rounded-t-[1.5rem] border-t border-white/12 bg-[#101316]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-700 ${sheet ? 'translate-y-0' : 'translate-y-full'}`}>
       {sheetHandle}
       <p class="mt-2 text-[0.8rem] font-bold">{map ? 'Queue Roadmap' : 'Playing Next'}</p>
       <p class="text-[0.5rem] text-white/45">5 tracks remaining</p>
@@ -281,12 +290,151 @@ export default function MaiAnReel({ beats }: Props) {
     </div>
   );
 
-  // Search and Keep share one screen, as do the three Now Playing beats, so only real screen changes fade.
-  const screen = beat <= S.KEEP ? 'search' : beat === S.LISTEN ? 'library' : 'np';
+  // ── Devices: the Hub's Network card. A song streams from the server; the phone leaves home and the same link
+  // moves from Wi-Fi to a direct route across the internet, then through a relay. Colours follow the app's legend. ──
+  const phase = beat === S.DEVICES ? (t < 0.36 ? 0 : t < 0.7 ? 1 : 2) : 0;
+  const PATHS = [
+    { word: 'Wi-Fi', ms: '12 ms', c: '#30D158', dash: '1.6 3' },
+    { word: 'Internet · direct', ms: '48 ms', c: '#0A84FF', dash: '6 3' },
+    { word: 'Relay · Europe', ms: '91 ms', c: '#BF5AF2', dash: '1 2.6' },
+  ];
+  const P = PATHS[phase];
+  const N = { server: [105, 24], mac: [178, 92], phone: [32, 92] } as const;
+  const along = (f: number) => [N.server[0] + (N.phone[0] - N.server[0]) * f, N.server[1] + (N.phone[1] - N.server[1]) * f];
+  const node = (x: number, y: number, name: string, sub: string, on: boolean, glyph: string) => (
+    <g>
+      <circle cx={x} cy={y} r="12" fill={on ? `${CYAN}22` : '#15181c'} stroke={on ? CYAN : 'rgba(255,255,255,.3)'} stroke-width="1.2" />
+      <path d={glyph} transform={`translate(${x - 6} ${y - 6}) scale(.75)`} fill="none" stroke={on ? CYAN : 'rgba(255,255,255,.7)'} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <text x={x} y={y + 22} text-anchor="middle" font-size="7.5" font-weight="600" fill="#fff">{name}</text>
+      <text x={x} y={y + 31} text-anchor="middle" font-size="6" fill="rgba(255,255,255,.5)">{sub}</text>
+    </g>
+  );
+  const devices = (
+    <div class="px-3.5 pt-7">
+      <p class="text-xl font-bold tracking-tight">Hub</p>
+      <div class="mt-3 rounded-2xl border border-white/12 bg-white/[0.04] p-2.5">
+        <p class="flex items-center justify-between text-[0.62rem] font-semibold">Network<span class="text-[0.5rem] font-normal text-white/45">Devices &amp; Sync ›</span></p>
+        <svg viewBox="0 0 210 132" class="mt-1 w-full">
+          <line x1={N.server[0]} y1={N.server[1]} x2={N.mac[0]} y2={N.mac[1]} stroke="rgba(255,255,255,.22)" stroke-width="1.2" />
+          <line x1={N.phone[0]} y1={N.phone[1]} x2={N.mac[0]} y2={N.mac[1]} stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="2 3" />
+          <line x1={N.server[0]} y1={N.server[1]} x2={N.phone[0]} y2={N.phone[1]} stroke={P.c} stroke-width="2" stroke-dasharray={P.dash} stroke-linecap="round" style={{ transition: 'stroke .4s' }} />
+          {phase === 2 && <circle cx={(N.server[0] + N.phone[0]) / 2} cy={(N.server[1] + N.phone[1]) / 2} r="3.2" fill="#101316" stroke={P.c} stroke-width="1.2" />}
+          {[0, 1, 2].map((k) => { const [x, y] = along((t * 2.6 + k / 3) % 1); return <circle key={k} cx={x} cy={y} r="1.9" fill={CYAN} />; })}
+          {node(N.server[0], N.server[1], 'Server', 'always on', false, 'M3 2h10v4H3zM3 10h10v4H3zM5 4h.01M5 12h.01')}
+          {node(N.mac[0], N.mac[1], 'Companion', 'Mac', false, 'M3 3h10v7H3zM1 13h14')}
+          {node(N.phone[0], N.phone[1], 'This phone', phase ? 'away' : 'home', true, 'M5 1h6v14H5zM7.5 12.5h1')}
+        </svg>
+        <p class="mt-1 flex items-center gap-1.5 text-[0.52rem] text-white/70">
+          <span class="size-1.5 flex-none rounded-full" style={{ background: P.c, transition: 'background .4s' }} />
+          Server · Online · {P.word} · {P.ms}
+        </p>
+      </div>
+      <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Streaming now</p>
+      <div class="mt-1.5 flex items-center gap-2">
+        <span class="size-7 flex-none rounded-md" style={cover(HUES[4])} />
+        <span class="flex-1 space-y-1">{bar(66, 'bg-white/80')}{bar(42)}</span>
+        {levels(t, [3, 7, 5, 8])}
+      </div>
+      <p class="mt-1 text-[0.48rem] text-white/45">Original quality, from the server</p>
+      {tabs('Hub')}
+    </div>
+  );
+
+  // ── Friends: the Hub's "Playing now"; Listen along is tapped and the row becomes "Listening along" ──
+  const along2 = beat === S.FRIENDS && t > 0.42;
+  const tapped = beat === S.FRIENDS && t > 0.34 && t < 0.46;
+  const card = beat === S.FRIENDS && t > 0.66;
+  const av = (l: string, h: number) => <span class="grid size-7 flex-none place-items-center rounded-full text-[0.6rem] font-bold" style={{ background: `hsl(${h} 60% 45% / .35)`, color: `hsl(${h} 80% 80%)` }}>{l}</span>;
+  const friends = (
+    <div class="px-3.5 pt-7">
+      <p class="text-xl font-bold tracking-tight">Hub</p>
+      <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Playing now</p>
+      <div class="mt-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-2">
+        <div class="flex items-center gap-2">
+          {av('S', 20)}
+          <span class="flex-1 leading-tight">
+            <span class="block text-[0.6rem] font-semibold">{along2 ? 'Listening along with Sam' : 'Sam is playing'}</span>
+            <span class="mt-1 block w-20">{bar(100, 'bg-white/60', 'h-1')}</span>
+          </span>
+          {along2 ? levels(t, [4, 8, 5]) : null}
+        </div>
+        <div class="mt-2 flex items-center justify-between">
+          <span class="rounded-full border border-emerald-300/40 px-1.5 py-px text-[0.45rem] font-semibold text-emerald-300">You have this</span>
+          <span class="rounded-full border px-2 py-0.5 text-[0.5rem] font-semibold transition-colors duration-200"
+            style={tapped ? { background: `${CYAN}44`, borderColor: CYAN } : { borderColor: `${CYAN}55`, color: CYAN }}>{along2 ? 'Leave' : 'Listen along'}</span>
+        </div>
+      </div>
+      <p class="mt-4 text-[0.55rem] font-semibold text-white/55">Messages</p>
+      <div class="mt-1.5 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="grid size-7 flex-none place-items-center rounded-full text-[0.6rem] font-bold" style={{ background: `${CYAN}22`, color: CYAN }}>J</span>
+          <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">Jarvis</span><span class="block text-[0.48rem] text-white/45">Your library assistant</span></span>
+        </div>
+        <div class="flex items-center gap-2">
+          {av('A', 300)}
+          <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">Alex</span>
+            <span class="block text-[0.48rem] text-white/45">{card ? 'Sent you a song' : 'You: that one’s great'}</span></span>
+          {card && <span class="size-1.5 rounded-full" style={{ background: CYAN }} />}
+        </div>
+        <div class={`ml-9 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] p-1.5 transition-all duration-500 ${card ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'}`}>
+          <span class="size-6 flex-none rounded" style={cover(HUES[2])} />
+          <span class="flex-1 space-y-1">{bar(70, 'bg-white/80')}{bar(44)}</span>
+          {icon(NOTE, 'size-3 text-white/60', true)}
+        </div>
+      </div>
+      {tabs('Hub')}
+    </div>
+  );
+
+  // ── Party: the Party page while it is on; guests join and add songs ──
+  const guests = beat === S.PARTY ? Math.max(0, Math.min(2, Math.floor((t - 0.15) * 5))) : 2;
+  const added = beat === S.PARTY ? Math.max(0, Math.min(3, Math.floor((t - 0.3) * 6))) : 3;
+  const QR = Array.from({ length: 49 }, (_, i) => ((i * 7 + (i >> 3) * 5 + i * i) % 3) === 0);
+  const party = (
+    <div class="px-3.5 pt-7">
+      <p class="flex items-center gap-1.5">{icon('M10 3 5 8l5 5', 'size-3.5 text-white/60')}<span class="text-xl font-bold tracking-tight">Party</span></p>
+      <div class="mt-3 flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] p-2.5">
+        <span class="grid size-14 flex-none grid-cols-7 gap-px rounded-md bg-white p-1">
+          {QR.map((on, i) => <span key={i} class={on ? 'bg-black' : ''} />)}
+        </span>
+        <span class="flex-1 leading-tight">
+          <span class="block text-[0.62rem] font-semibold">The party is on</span>
+          <span class="block text-[0.48rem] text-white/50">Guests on the same Wi-Fi scan the code or open the link.</span>
+          <span class="mt-1.5 inline-block rounded-full border border-white/20 px-2 py-0.5 text-[0.48rem]">Copy link</span>
+        </span>
+      </div>
+      <p class="mt-3 flex gap-1.5 text-[0.48rem]">
+        {['Add songs', 'Vote to skip'].map((x) => <span key={x} class="rounded-full px-2 py-0.5 font-semibold" style={{ background: `${CYAN}1f`, color: CYAN }}>✓ {x}</span>)}
+      </p>
+      <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Guests</p>
+      <div class="mt-1.5 space-y-2">
+        {[['M', 40, 'Mia', 'Added 2 songs'], ['L', 190, 'Leo', 'Added 1 song']].map(([l, h, n, sub], i) => (
+          <div key={i} class={`flex items-center gap-2 transition-all duration-500 ${i < guests ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'}`}>
+            {av(l as string, h as number)}
+            <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">{n}</span><span class="block text-[0.48rem] text-white/45">{sub}</span></span>
+          </div>
+        ))}
+      </div>
+      <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Added by guests</p>
+      <div class="mt-1.5 space-y-2">
+        {[HUES[3], HUES[5], HUES[0]].map((h, i) => (
+          <div key={i} class={`transition-all duration-500 ${i < added ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            <div class="flex items-center gap-2"><span class="size-6 flex-none rounded" style={cover(h)} /><span class="flex-1 space-y-1">{bar(64 - i * 8, 'bg-white/80')}{bar(40 - i * 4)}</span></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  // Search and Download share one screen, so only real screen changes fade.
+  const screen = beats[beat].id === 'keep' ? 'search' : beats[beat].id;
   const scenes: Record<string, JSX.Element> = {
     search: <>{search}{keep}</>,
-    library: listen,
-    np: <>{nowPlaying}{queueSheet}</>,
+    listen,
+    auto: <>{nowPlaying}{queueSheet}</>,
+    devices,
+    friends,
+    party,
   };
 
   return (
