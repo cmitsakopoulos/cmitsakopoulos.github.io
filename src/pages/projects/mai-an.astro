@@ -30,9 +30,15 @@ const majors = [...new Set(releases.map((r) => majorOf(r.tag)))].map((m) => {
   return { m, rs, when: a === b ? a : `${a} – ${b}` };
 });
 
-const hero = m.screenshots.find((x) => x.role === 'hero')!;
-// The hero first, then the rest, as one carousel.
-const shots = [hero, ...m.screenshots.filter((x) => x !== hero)];
+// Live Companion screenshots, owned by the site (the app's site file still carries the older demo shots).
+const SHOT = (src: string, alt: string, caption: string) => ({ src: `/img/mai-an/${src}.jpg`, alt, caption, width: 2000, height: 1285 });
+const shots = [
+  SHOT('home', 'The Companion home page: new releases from followed artists, playlists and recently added songs, with the phone connected over the internet', 'Home, with the phone connected over the internet.'),
+  SHOT('library', 'The Companion library overview: tracks, genres, albums, artists and playlists, with song counts on the phone and the computer', 'The library, on the phone and the computer at once.'),
+  SHOT('tools', 'The Companion metadata tools: an album list with missing genres and years flagged, and a tag editor with cover art', 'Tools: fix tags, artwork and lyrics in bulk.'),
+  SHOT('sound', 'The Companion sound page: a 10-band equaliser curve that applies live on the phone', 'Sound: the equaliser runs live on the phone.'),
+];
+const hero = shots[0];
 const components = m.architecture.nodes.filter((n) => n.kind !== 'external').length;
 const num = (n: number) => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] ?? String(n);
 const names = m.collaborators.map((c) => c.name);

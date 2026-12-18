@@ -15,7 +15,7 @@ highlights:
   - { text: "Auto-play walks outward from an anchor track inside its genre umbrella; an earlier Python version used Louvain communities and PageRank-style walks.", lens: research }
   - { text: "Ported from Python to Dart bit for bit, down to numpy's float32 summation order, with golden tests against the original.", lens: engineering }
 collaborators: ["Raul Duran de Alba (iOS integration, CI)"]
-image: { src: /mirror/mai-an/hero.jpg, alt: "Mai An Companion for the Mac showing a connected phone, library statistics and the play queue (demo data)" }
+image: { src: /img/mai-an/home.jpg, alt: "Mai An Companion for the Mac: the home page, with the phone connected" }
 status: v5.1.1 · server role and iOS preview in development
 customPage: true
 source: _context/PROJECT_MANIFEST.json (Mai-An-Lab)
