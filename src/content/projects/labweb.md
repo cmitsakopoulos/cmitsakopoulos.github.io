@@ -9,19 +9,18 @@ status: In development
 categories: [HPC & Workflows, Research software]
 skills: [Databases, Reproducible workflows, Immune repertoire analysis, Python, R, Go, Applied AI, GUI & CLI tools, Unsupervised learning]
 highlights:
-  - { text: "Signatures compare across runs by design: a receptor or gene flagged in one analysis is the same record in every other, so a finding at the bench is linked to a colleague's work as soon as both are deposited.", lens: research }
-  - { text: "A normalised PostgreSQL model (project → analysis → entity → observation): each donor, sample, receptor or gene is stored once and every result references it, so nothing is retyped and every linked row and chart stays consistent.", lens: engineering }
-  - { text: "Links work both ways (receptor → donors, donor → receptors), and exact and near-match sequence search run on PostgreSQL's own B-tree and trigram indexes, with no separate search server.", lens: engineering }
-  - { text: "Zero-code tables, live charts, anchored notes and shareable query links for PIs and wet-lab colleagues, plus one-click frozen CSV, XLSX or SVG snapshots for papers.", lens: both }
-  - { text: "Statistics are never reimplemented: a stateless worker calls canonical Python and R packages and logs their exact versions.", lens: research }
-  - { text: "AIRR v2.0 export and an MCP server for agent-driven queries, on a fully open-source, self-hosted stack.", lens: engineering }
+  - { text: "Signatures compare across runs by design: a receptor or gene found in one analysis is the same record in every other, so findings link to colleagues' work automatically.", lens: research }
+  - { text: "A normalised PostgreSQL model (project → analysis → entity → observation): each entity is stored once and referenced everywhere.", lens: engineering }
+  - { text: "Zero-code tables, live charts, notes and shareable links, with frozen CSV, XLSX or SVG snapshots for papers.", lens: both }
+  - { text: "Statistics are never reimplemented: canonical Python and R packages run them, with exact versions logged.", lens: research }
+  - { text: "AIRR v2.0 export and an MCP server for agent queries, on a fully open-source, self-hosted stack.", lens: engineering }
 image: { src: /assets/labweb/model.svg, alt: "LabWeb's relational model: projects, analyses, biological entities stored once, and the observations that link them. Schematic, no data." }
 source: LabWeb presentation deck, architecture sections only (Dec 2026); no lab data, results or server details
 ---
-In most labs, results live in spreadsheets copied between drives and email threads. The same donor's metadata is retyped on every row, versions drift, and asking for one extra column starts the loop again.
+Lab results usually live in spreadsheets copied between drives: metadata retyped on every row, versions drifting, and every new column another round of emails.
 
-LabWeb is the curated results layer that sits between the analysis code and the people who need the answers. Bioinformaticians keep working in R, Python and SQL and deposit finished tables. Everyone else filters, inspects linked records, annotates and shares a single link that always reflects the current data. Raw sequencing archives stay where they belong, on the cluster.
+LabWeb is the curated layer between the analysis code and the people who need the answers. Bioinformaticians deposit finished tables from R, Python or SQL; everyone else filters, annotates and shares one link that always shows the current data. Raw sequencing data stays on the cluster.
 
-The strength is in the model. Biological data is relational by nature: donors give samples, samples yield receptors and expression profiles, and the same receptor or gene turns up in many experiments. LabWeb stores each of these once, under a stable key, and every result points to it instead of copying it. A signature found in one analytical run is therefore the same record when it appears in another run, another project or a colleague's experiment. Comparing runs becomes a query rather than an afternoon of matching spreadsheets, and opening any record shows everywhere it has been seen and by whom. Foreign keys and constraints reject orphaned or duplicated rows on entry, row-level permissions decide who sees what, and every live table traces back to the file it came from by its SHA-256 checksum.
+Biological data is relational: donors give samples, samples yield receptors, and the same receptor or gene recurs across experiments. LabWeb stores each once and every result points to it, so a signature from one run is the same record in the next run or in a colleague's project. Comparing runs is a query, not a spreadsheet match. Links work both ways, constraints reject duplicates and orphans on entry, and every table traces back to its source file by checksum.
 
-It is built from permissively licensed open-source parts: PostgreSQL for integrity and role-based access, a fork of pgweb in Go, Tabulator for the grid, CodeMirror, KaTeX and Yjs for notes, PDF.js for an inline presenter and d3-force for networks. It has been stress-tested to tens of millions of rows on a single laptop, using a public dataset, and is awaiting deployment on the lab's own server.
+It is built on open-source parts (PostgreSQL, a Go fork of pgweb, Tabulator, CodeMirror, Yjs and d3-force), has been stress-tested to tens of millions of rows on a laptop using a public dataset, and awaits deployment on the lab's server.
