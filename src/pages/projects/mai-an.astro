@@ -3,11 +3,10 @@ import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
-import MaiAnSystem from '../../components/MaiAnSystem';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
-import MaiAnCatalogue from '../../components/MaiAnCatalogue.astro';
-import MaiAnCarousel from '../../components/MaiAnCarousel';
+import MaiAnCatalogue from '../../components/MaiAnCatalogue';
+import MaiAnDesk from '../../components/MaiAnDesk';
 import { maianDocs } from '../../lib/maianDocs';
 import { repoInfo } from '../../lib/data';
 import { fmtDate } from '../../lib/util';
@@ -31,20 +30,21 @@ const majors = [...new Set(releases.map((r) => majorOf(r.tag)))].map((m) => {
 });
 
 // Live Companion screenshots, owned by the site (the app's site file still carries the older demo shots).
-const SHOT = (src: string, alt: string, caption: string) => ({ src: `/img/mai-an/${src}.jpg`, alt, caption, width: 2000, height: 1285 });
-const shots = [
-  SHOT('home', 'The Companion home page: new releases from followed artists, playlists and recently added songs, with the phone connected over the internet', 'Home, with the phone connected over the internet.'),
-  SHOT('library', 'The Companion library overview: tracks, genres, albums, artists and playlists, with song counts on the phone and the computer', 'The library, on the phone and the computer at once.'),
-  SHOT('tools', 'The Companion metadata tools: an album list with missing genres and years flagged, and a tag editor with cover art', 'Tools: fix tags, artwork and lyrics in bulk.'),
-  SHOT('sound', 'The Companion sound page: a 10-band equaliser curve that applies live on the phone', 'Sound: the equaliser runs live on the phone.'),
-  SHOT('settings', 'The Companion settings: the library folders on the phone, this computer and a second phone, grouped by what each setting applies to', 'Settings for the phone and the computer, in one place.'),
+const SHOTS: [string, string][] = [
+  ['home', 'The Companion home page: new releases from followed artists, playlists and recently added songs, with the phone connected over the internet'],
+  ['hub', 'The Companion hub: a graph of the household, with the phone linked directly at 87 ms, and the phone’s battery, storage and app version'],
+  ['hub-music', 'The hub’s Music view: the phone and the computer share 409 songs, and 829 are only on the phone'],
+  ['library', 'The Companion library overview: tracks, genres, albums, artists and playlists, with song counts on the phone and the computer'],
+  ['lib-genres', 'The library by genre, with track counts, total time and plays for each'],
+  ['tools', 'The Companion metadata tools: an album list with missing genres and years flagged, and a tag editor with cover art'],
+  ['tools-jarvis', 'Jarvis, the music assistant: suggestions such as Play something chill and Library stats'],
+  ['sound', 'The Companion sound page: a 10-band equaliser curve that applies live on the phone'],
+  ['settings', 'The Companion settings: the library folders on the phone, this computer and a second phone, grouped by what each setting applies to'],
 ];
-const hero = shots[0];
-const components = m.architecture.nodes.filter((n) => n.kind !== 'external').length;
-const num = (n: number) => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] ?? String(n);
+const shots = Object.fromEntries(SHOTS.map(([id, alt]) => [id, { src: `/img/mai-an/${id}.jpg`, alt, width: 2000, height: 1285 }]));
 const names = m.collaborators.map((c) => c.name);
 // Optional sections of the site file: each renders only when present.
-const mm = m as typeof m & { catalogue?: any; network?: any };
+const mm = m as typeof m & { network?: any };
 // Every demo section shares one rhythm: eyebrow, large heading, one paragraph, then the demo.
 const H2 = 'mt-3 max-w-4xl text-4xl tracking-tight md:text-6xl';
 const LEDE = 'mt-5 max-w-2xl text-ink-2 md:text-lg';
@@ -64,12 +64,15 @@ const NET_LEDE = 'Devices pair once with a PIN, and each has its own key. Betwee
   </div>
   <p class="wrap mt-6 max-w-2xl text-sm text-ink-3 fade-up" style="--i:1">I'm a bioinformatician by training, not a professional software engineer. Mai An is a passion project; advice and contributions are welcome.</p>
 
-  <section class="reveal wrap mt-16" aria-label="Screenshots">
-    <MaiAnCarousel client:visible shots={shots} />
+  <section class="wrap mt-16 fade-up" style="--i:2" aria-label="What the app does">
+    <MaiAnReel client:visible />
   </section>
 
-  <section class="wrap mt-12 fade-up" style="--i:2" aria-label="What the app does">
-    <MaiAnReel client:visible />
+  <section class="reveal wrap mt-32" aria-labelledby="desk-h">
+    <p class="eyebrow eyebrow-line">The Companion</p>
+    <h2 id="desk-h" class={H2}>The same library, on the computer</h2>
+    <p class={LEDE}>A Mac app that runs the phone from a bigger screen: browse and play, fix tags in bulk, send music either way, and see every device in the household.</p>
+    <div class="mt-12"><MaiAnDesk client:visible shots={shots} /></div>
   </section>
 
   {mm.network && (
@@ -79,20 +82,16 @@ const NET_LEDE = 'Devices pair once with a PIN, and each has its own key. Betwee
       <p class={LEDE}>{NET_LEDE}</p>
       <div class="mt-12"><MaiAnHousehold client:visible paths={mm.network.paths} devices={mm.network.devices} scenarios={mm.network.scenarios ?? []}
         sync={mm.network.sync} syncLine={mm.network.syncLine} music={mm.network.music} alone={mm.network.alone} aloneLine={mm.network.aloneLine}
-        shot={hero.src} /></div>
+        shot={shots.home.src} /></div>
     </section>
   )}
 
-  {mm.catalogue && <MaiAnCatalogue c={mm.catalogue} />}
-
-  <section class="reveal wrap mt-32">
-    <p class="eyebrow eyebrow-line">Architecture</p>
-    <h2 class={H2}>{num(components)} components, {num(m.languages.length).toLowerCase()} languages, one catalogue</h2>
-    <p class={LEDE}>Select a component to see what it does and what it is built with.</p>
-    <div class="mt-12"><MaiAnSystem client:visible nodes={m.architecture.nodes as any} edges={m.architecture.edges} initial="p2p" /></div>
+  <section class="reveal wrap mt-32" aria-labelledby="cat-h">
+    <p class="eyebrow eyebrow-line">The catalogue</p>
+    <h2 id="cat-h" class={H2}>One catalogue, on every device</h2>
+    <p class={LEDE}>Every device knows every song, wherever its file lives. Edits merge field by field, and nothing needs a central server.</p>
+    <div class="mt-12"><MaiAnCatalogue client:visible /></div>
   </section>
-
-
 
   {releases.length > 0 && (
     <section class="reveal wrap mt-24">

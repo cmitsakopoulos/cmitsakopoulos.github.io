@@ -266,17 +266,18 @@ a.tile:hover { border-color: var(--color-ink-3); }
   .glide { transition: none; }
 }
 
-/* Screenshot carousel (MaiAnCarousel): no scrollbar, the slide in view settles in from a slight zoom, the tab bar fills. */
-.carousel-track { scrollbar-width: none; scroll-behavior: smooth; }
-.carousel-track::-webkit-scrollbar { display: none; }
-.carousel-img { transform: scale(1.035); opacity: .55; transition: transform 1.1s cubic-bezier(.2,.7,.2,1), opacity .6s ease; }
-.carousel-img.is-on { transform: none; opacity: 1; }
-.carousel-arrow { transition: transform .2s, background-color .2s, opacity .2s; opacity: .85; }
-.carousel:hover .carousel-arrow { opacity: 1; }
-.carousel-arrow:hover { transform: translateY(-50%) scale(1.06); }
-.carousel-fill { width: 0; animation: carousel-fill linear forwards; }
-@keyframes carousel-fill { to { width: 100%; } }
+/* The Companion's laptop reel (MaiAnDesk): the lid opens once on view; a pointer with a click ring. */
+.desk { perspective: 1600px; }
+.desk-lid { transform-origin: 50% 100%; transform: rotateX(-62deg); opacity: .4; transition: transform 1.3s cubic-bezier(.2,.75,.2,1), opacity .9s ease; }
+.desk-lid.is-open { transform: none; opacity: 1; }
+.desk-cursor { position: absolute; z-index: 2; pointer-events: none; transition: opacity .3s ease; }
+.desk-click { position: absolute; left: -9px; top: -9px; width: 20px; height: 20px; border-radius: 9999px; border: 2px solid rgb(234 179 8 / .9); animation: desk-click .5s ease-out forwards; }
+@keyframes desk-click { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+/* The catalogue picture (MaiAnCatalogue): the stream's dashes flow, a playing song's bars bounce. */
+@keyframes cat-flow { to { stroke-dashoffset: -20; } }
+.cat-eq { height: 40%; animation: cat-eq .7s ease-in-out infinite alternate; }
+@keyframes cat-eq { to { height: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .carousel-track { scroll-behavior: auto; }
-  .carousel-img, .carousel-img.is-on { transform: none; opacity: 1; transition: none; }
+  .cat-eq { animation: none; height: 70%; }
+  .desk-lid { transform: none; opacity: 1; transition: none; }
 }
