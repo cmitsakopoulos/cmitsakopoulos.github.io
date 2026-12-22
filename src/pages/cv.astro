@@ -155,7 +155,7 @@ const site = 'cmitsakopoulos.github.io';
         {assessedCoursework.map((c) => (
           <li>
             <a href={`/university/#${c.id}`} class="text-ink hover:underline print:no-underline">{c.data.title}</a>
-            <span class="text-ink-3"> · {c.data.programme}{c.data.grade ? ` · ${gradeLabel(c)?.toLowerCase()}` : ''}</span>
+            <span class="text-ink-3"> · {c.data.programme}{c.data.grade ? ` · ${gradeLabel(c)}` : ''}</span>
           </li>
         ))}
       </ul>

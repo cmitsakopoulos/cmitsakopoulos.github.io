@@ -21,13 +21,39 @@ export async function getCoursework() {
   return all.sort((a, b) => a.data.programme.localeCompare(b.data.programme) || a.data.title.localeCompare(b.data.title));
 }
 
+/** Format a French /20 score or mention as "Mention (≈ UK equivalent)", leaving 20/20 and UK grades untouched. */
+export function formatGrade(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const s = raw.trim();
+  const num = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*20\b/);
+  if (num) {
+    const score = parseFloat(num[1]);
+    if (score >= 20) return '20/20';
+    if (score >= 16) return 'Très Bien (≈ Distinction)';
+    if (score >= 14) return 'Bien (≈ Merit)';
+    if (score >= 12) return 'Assez Bien';
+    return s;
+  }
+  if (/^mention\s+tr[eè]s\s+bien$/i.test(s)) return 'Très Bien (≈ Distinction)';
+  if (/^mention\s+bien$/i.test(s)) return 'Mention Bien (≈ Merit)';
+  return s;
+}
+
+/** Hover tooltip showing the exact official /20 mark when a grade is converted to a mention. */
+export function gradeTitle(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  return /\d+(?:\.\d+)?\s*\/\s*20\b/.test(raw) && !/^20\/20$/.test(raw.trim())
+    ? `Official mark: ${raw.trim()} (French /20 scale)`
+    : undefined;
+}
+
 export async function getTimeline(): Promise<TimelineData[]> {
   const all = await getCollection('timeline');
   return all
     .map((e) => e.data)
     .sort((a, b) => b.start.localeCompare(a.start))
     .map((d) => ({
-      id: d.id, kind: d.kind, grade: d.grade, title: d.title, org: d.org, place: d.place, when: period(d),
+      id: d.id, kind: d.kind, grade: formatGrade(d.grade), title: d.title, org: d.org, place: d.place, when: period(d),
       summary: d.summary, bullets: d.bullets, skills: d.skills, links: d.links,
     }));
 }
@@ -48,9 +74,12 @@ export function projectCard(p: CollectionEntry<'projects'>): CardData {
   };
 }
 
-/** A coursework grade with what it grades: 'Project 20/20' or 'Module 17.3/20'. */
-export const gradeLabel = (c: CollectionEntry<'coursework'>) =>
-  c.data.grade ? `${c.data.gradeOf === 'module' ? 'Module' : 'Project'} ${c.data.grade}` : undefined;
+/** A coursework grade with what it grades: 'Project 20/20' or 'Module · Très Bien (≈ Distinction)'. */
+export const gradeLabel = (c: CollectionEntry<'coursework'>) => {
+  if (!c.data.grade) return undefined;
+  const formatted = formatGrade(c.data.grade);
+  return c.data.gradeOf === 'module' ? `Module · ${formatted}` : `Project ${formatted}`;
+};
 
 export function courseworkCard(c: CollectionEntry<'coursework'>): CardData {
   return {

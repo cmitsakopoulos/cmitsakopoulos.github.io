@@ -1,9 +1,13 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { getCoursework, getProjects, getTimeline, repoInfo, gradeLabel, projectHref } from '../lib/data';
+import { getCoursework, getProjects, getTimeline, repoInfo, gradeLabel, gradeTitle, projectHref } from '../lib/data';
+import { getCollection } from 'astro:content';
 
-const [allCoursework, allProjects, timeline] = await Promise.all([getCoursework(), getProjects(), getTimeline()]);
+const [allCoursework, allProjects, timeline, rawTimeline] = await Promise.all([
+  getCoursework(), getProjects(), getTimeline(), getCollection('timeline'),
+]);
+const rawGrade = (id: string) => rawTimeline.find((x) => x.data.id === id)?.data.grade;
 const items = await Promise.all(allCoursework.map(async (c) => ({ c, C: (await render(c)).Content })));
 
 const thesisMap = [
@@ -14,7 +18,7 @@ const thesisMap = [
 const theses = thesisMap.flatMap((ref) => {
   const p = allProjects.find((x) => x.id === ref.slug);
   const t = timeline.find((x) => x.id === ref.timelineId);
-  return p ? [{ p, label: ref.label, grade: t?.grade, org: t?.org ?? p.data.context }] : [];
+  return p ? [{ p, label: ref.label, grade: t?.grade, gradeTip: gradeTitle(rawGrade(ref.timelineId)), org: t?.org ?? p.data.context }] : [];
 });
 
 const groups = [
@@ -37,12 +41,12 @@ const groups = [
 ];
 
 const m2Highlights = [
-  { name: 'Bioinformatics of RNA & non-coding world', grade: '18/20' },
-  { name: 'Conferences & entrepreneurship', grade: '18/20' },
-  { name: 'Data integration & big data', grade: '17.3/20' },
-  { name: 'Transversal projects', grade: '17/20' },
-  { name: 'Systems biology & network medicine', grade: '16/20' },
-  { name: 'Metagenomics & multiomics', grade: '15.33/20' },
+  { name: 'Bioinformatics of RNA & non-coding world', mention: 'Très Bien (≈ Distinction)', raw: '18/20' },
+  { name: 'Conferences & entrepreneurship', mention: 'Très Bien (≈ Distinction)', raw: '18/20' },
+  { name: 'Data integration & big data', mention: 'Très Bien (≈ Distinction)', raw: '17.3/20' },
+  { name: 'Transversal projects', mention: 'Très Bien (≈ Distinction)', raw: '17/20' },
+  { name: 'Systems biology & network medicine', mention: 'Très Bien (≈ Distinction)', raw: '16/20' },
+  { name: 'Metagenomics & multiomics', mention: 'Bien (≈ Merit)', raw: '15.33/20' },
 ];
 
 const typeMeta = {
@@ -89,12 +93,12 @@ const counts = {
       <span class="font-mono text-xs text-ink-3">Full case studies in Projects</span>
     </div>
     <ul class="mt-5 grid gap-4 md:grid-cols-3">
-      {theses.map(({ p, label, grade, org }, i) => (
+      {theses.map(({ p, label, grade, gradeTip, org }, i) => (
         <li class="reveal" style={`--i:${i}`}>
           <a href={projectHref(p)} class="card group flex h-full flex-col p-5 hover:border-ink-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="eyebrow">{label}</span>
-              {grade && <span class="grade">{grade}</span>}
+              {grade && <span class="grade" title={gradeTip}>{grade}</span>}
             </div>
             <h3 class="mt-2.5 text-xl leading-snug">{p.data.title}</h3>
             <p class="mt-1.5 text-sm leading-relaxed text-ink-2">{p.data.tagline}</p>
@@ -120,14 +124,19 @@ const counts = {
       </div>
 
       {g.id === 'm2' && (
-        <dl class="mt-5 grid gap-x-8 gap-y-2 border-b border-rule/70 pb-5 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          {m2Highlights.map((m) => (
-            <div class="flex items-baseline justify-between gap-3">
-              <dt class="text-ink-2">{m.name}</dt>
-              <dd class="shrink-0 font-mono text-xs text-accent">{m.grade}</dd>
-            </div>
-          ))}
-        </dl>
+        <div class="mt-5 border-b border-rule/70 pb-5">
+          <dl class="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2">
+            {m2Highlights.map((m) => (
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-ink-2">{m.name}</dt>
+                <dd class="shrink-0 font-mono text-[0.68rem] text-accent" title={`Official mark: ${m.raw} (French /20 scale)`}>{m.mention}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-3 font-mono text-[0.66rem] text-ink-3">
+            French Master's scale (/20): Très Bien ≥ 16 (≈ UK Distinction / First) · Bien ≥ 14 (≈ UK Merit / Upper Second). Hover any badge for the exact mark.
+          </p>
+        </div>
       )}
 
       <ul class="mt-6 grid gap-5 md:grid-cols-2">
@@ -152,7 +161,7 @@ const counts = {
                 <span class={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[0.65rem] leading-tight ${tMeta.cls}`}>
                   {tMeta.label}
                 </span>
-                {c.data.grade && <span class="grade">{gradeLabel(c)}</span>}
+                {c.data.grade && <span class="grade" title={gradeTitle(c.data.grade)}>{gradeLabel(c)}</span>}
                 {isPrivate && (
                   <span class="inline-flex items-center rounded-full border border-rule px-2 py-0.5 font-mono text-[0.65rem] leading-tight text-ink-3">
                     Private repo
