@@ -4,6 +4,8 @@ module: Algorithmic and Combinatorial Optimisation
 programme: M2
 year: 2025–26
 team: [Christos Mitsakopoulos]
+gradeOf: project
+grade: 16/20
 outcome: "At p = 0.15, Tabu Search (0.10 broken edges) and GA (0.13) strongly outperformed SA (1.73; p < 0.0001, Cohen's d = 2.62 and 2.52). Switching GA from swap to 2-opt eliminated early stagnation."
 methods: ["Simulated annealing", "Tabu search (k = 50)", "Genetic algorithm (swap vs 2-opt, adaptive mutation)", "Erdős–Rényi graphs", "Phase transition (Komlós–Szemerédi)", "Kruskal–Wallis", "Wilcoxon / Mann–Whitney", "Cohen's d"]
 skills: [Optimisation, Statistical modelling, Python]
@@ -38,7 +40,7 @@ breakdown:
           genome[i:j+1] = genome[i:j+1][::-1]
           return genome
   takeaway: "Reversing a sub-segment (2-opt) modifies only 2 boundary edges while keeping internal adjacency intact, whereas swapping two nodes disrupts up to 4 edges — explaining why 2-opt GA converges smoothly where swap GA plateaus in local optima."
-source: Delaplace_coursework/report.tex, main.py, stats_N50_p0.15_summary.csv, statistical_results.txt
+source: Delaplace_coursework/report.tex, main.py, stats_N50_p0.15_summary.csv, statistical_results.txt; project grade confirmed by Christos (2026-12-22)
 ---
 
 Benchmarks three metaheuristics on random graphs (`n = 50`, `p = 0.05–0.30`, 30 stochastic runs each) motivated by *de novo* genome assembly, analysing solution quality versus complexity from a single CLI runner.
