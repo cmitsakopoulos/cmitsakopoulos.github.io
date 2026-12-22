@@ -1,8 +1,8 @@
 ---
 import { render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { getCoursework, getProjects, getTimeline, repoInfo, gradeLabel, gradeTitle, projectHref } from '../lib/data';
-import { getCollection } from 'astro:content';
 
 const [allCoursework, allProjects, timeline, rawTimeline] = await Promise.all([
   getCoursework(), getProjects(), getTimeline(), getCollection('timeline'),
@@ -67,7 +67,7 @@ const counts = {
     <p class="eyebrow eyebrow-line fade-up" style="--i:-2">Academic record</p>
     <h1 class="fade-up mt-3 text-4xl tracking-tight md:text-6xl" style="--i:-1">University</h1>
     <p class="fade-up mt-4 max-w-2xl text-lg leading-relaxed text-ink-2" style="--i:0">
-      Theses, assessed master's projects, engineering labs, and course syntheses across Université Paris-Saclay / Évry and the University of Exeter.
+      Theses, assessed master's projects, engineering labs, and course syntheses across Université Paris-Saclay / Évry and the University of Exeter. Expand any deep-dive card for real metrics, diagrams, and code excerpts.
     </p>
 
     <div class="fade-up mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-3.5 no-print" style="--i:1">
@@ -118,7 +118,7 @@ const counts = {
       <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
         <div class="flex flex-wrap items-baseline gap-3">
           <h2 class="text-2xl tracking-tight md:text-3xl">{g.label}</h2>
-          {g.grade && <span class="grade">{g.grade}</span>}
+          {g.grade && <span class="grade" title={g.id === 'm2' ? 'Official average: 14.56/20 (French /20 scale)' : undefined}>{g.grade}</span>}
         </div>
         <span class="font-mono text-xs text-ink-3">{g.school} · {g.years}</span>
       </div>
@@ -145,12 +145,13 @@ const counts = {
           const r = !isPrivate ? repoInfo(c.data.repo) : undefined;
           const repoUrl = !isPrivate && c.data.repo ? (r?.url ?? `https://github.com/cmitsakopoulos/${c.data.repo}`) : undefined;
           const tMeta = typeMeta[c.data.entryType];
+          const bd = c.data.breakdown;
           return (
             <li
               id={c.id}
               data-entry-type={c.data.entryType}
               style={`--i:${i % 2}`}
-              class="card reveal scroll-mt-24 flex flex-col p-6 target:ring-2 target:ring-accent"
+              class="uni-card card reveal scroll-mt-24 flex flex-col p-6 target:ring-2 target:ring-accent"
             >
               <div class="flex items-baseline justify-between gap-3">
                 <p class="eyebrow">{c.data.module}</p>
@@ -184,13 +185,88 @@ const counts = {
                 </figure>
               )}
 
+              {bd && (
+                <details class="uni-details mt-4 rounded-xl border border-rule bg-paper-2/40 transition-colors open:bg-paper-2/65" data-uni-details>
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 font-mono text-[0.72rem] uppercase tracking-wider text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+                    <span class="flex items-center gap-2">
+                      <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                      Technical breakdown
+                    </span>
+                    <svg class="uni-caret size-3.5 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                  </summary>
+                  <div class="uni-panel space-y-4 border-t border-rule/80 px-4 py-4">
+                    {bd.metrics.length > 0 && (
+                      <dl class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                        {bd.metrics.map((m) => (
+                          <div class="rounded-lg border border-rule/80 bg-paper px-3 py-2">
+                            <dt class="font-mono text-[0.62rem] uppercase tracking-wider text-ink-3">{m.label}</dt>
+                            <dd class="mt-0.5 font-mono text-sm font-semibold text-ink">{m.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+
+                    <p class="text-sm leading-relaxed text-ink-2">{bd.design}</p>
+
+                    {bd.figure && (
+                      <figure class="overflow-hidden rounded-lg border border-rule bg-white">
+                        <img src={bd.figure.src} alt={bd.figure.alt} loading="lazy" decoding="async" class="w-full object-contain p-2 sm:p-3" />
+                      </figure>
+                    )}
+
+                    {bd.table && (
+                      <div class="overflow-x-auto rounded-lg border border-rule bg-paper">
+                        {bd.table.caption && <p class="border-b border-rule/70 px-3 py-1.5 font-mono text-[0.66rem] text-ink-3">{bd.table.caption}</p>}
+                        <table class="w-full border-collapse text-left text-xs">
+                          <thead>
+                            <tr class="border-b border-rule bg-paper-2/60">
+                              {bd.table.headers.map((h) => (
+                                <th class="whitespace-nowrap px-3 py-2 font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-ink-3">{h}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {bd.table.rows.map((row) => (
+                              <tr class="border-b border-rule/50 last:border-b-0">
+                                {row.map((cell, ci) => (
+                                  <td class:list={['px-3 py-1.5', ci === 0 ? 'font-medium text-ink' : 'font-mono text-[0.72rem] text-ink-2']}>{cell}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {bd.snippet && (
+                      <div class="overflow-hidden rounded-lg border border-rule bg-paper">
+                        <div class="flex items-center justify-between border-b border-rule/70 bg-paper-2/70 px-3 py-1.5 font-mono text-[0.66rem] text-ink-3">
+                          <span>{bd.snippet.label}</span>
+                          <span class="uppercase">{bd.snippet.lang}</span>
+                        </div>
+                        <pre class="overflow-x-auto p-3 font-mono text-[0.74rem] leading-relaxed text-ink"><code>{bd.snippet.code}</code></pre>
+                      </div>
+                    )}
+
+                    {bd.takeaway && (
+                      <p class="border-l-2 border-accent-2/70 pl-3 text-sm leading-relaxed text-ink-2">
+                        <span class="font-mono text-[0.66rem] uppercase tracking-wider text-accent-2">Takeaway · </span>
+                        {bd.takeaway}
+                      </p>
+                    )}
+                  </div>
+                </details>
+              )}
+
               <dl class="mt-4 space-y-1.5 border-t border-rule/70 pt-3.5 text-sm text-ink-2">
                 <div class="flex gap-2.5">
-                  <dt class="w-16 shrink-0 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3 pt-0.5">Methods</dt>
+                  <dt class="w-16 shrink-0 pt-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3">Methods</dt>
                   <dd class="leading-snug">{c.data.methods.join(' · ')}</dd>
                 </div>
                 <div class="flex gap-2.5">
-                  <dt class="w-16 shrink-0 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3 pt-0.5">Team</dt>
+                  <dt class="w-16 shrink-0 pt-0.5 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3">Team</dt>
                   <dd class="leading-snug">{c.data.team.join(', ')}</dd>
                 </div>
               </dl>
@@ -216,6 +292,18 @@ const counts = {
       <p class="mt-6 hidden text-sm text-ink-3" data-uni-empty>No entries of this type in {g.label}.</p>
     </section>
   ))}
+
+  <style>
+    .uni-details[open] .uni-caret { transform: rotate(180deg); }
+    .uni-details[open] .uni-panel { animation: uni-open 0.22s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes uni-open { from { opacity: 0; transform: translateY(-4px); } }
+    @media (min-width: 768px) {
+      .uni-card:has(.uni-details[open]) { grid-column: span 2 / span 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .uni-details[open] .uni-panel { animation: none; }
+    }
+  </style>
 
   <script>
     const buttons = document.querySelectorAll<HTMLButtonElement>('[data-uni-filters] [data-filter]');

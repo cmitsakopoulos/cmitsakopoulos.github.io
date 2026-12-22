@@ -50,6 +50,23 @@ const coursework = defineCollection({
     report: z.string().optional(),
     // A figure taken from the project's own repository.
     figure: z.object({ src: z.string(), alt: z.string() }).optional(),
+    // Optional expandable deep-dive shown inside the card on /university/.
+    breakdown: z.object({
+      design: z.string(),
+      figure: z.object({ src: z.string(), alt: z.string() }).optional(),
+      metrics: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+      table: z.object({
+        caption: z.string().optional(),
+        headers: z.array(z.string()),
+        rows: z.array(z.array(z.string())),
+      }).optional(),
+      snippet: z.object({
+        label: z.string(),
+        lang: z.string().default('python'),
+        code: z.string(),
+      }).optional(),
+      takeaway: z.string().optional(),
+    }).optional(),
     source,
   }),
 });

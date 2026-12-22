@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 205" width="640" height="205" role="img" aria-label="Dual-mode comparative genomics pipeline for tomato gene duplication classification, Ka/Ks selection pressure, GO enrichment, and TE proximity">
+  <defs>
+    <marker id="tom-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#0b6b6b"/>
+    </marker>
+    <marker id="tom-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect width="640" height="205" fill="#ffffff"/>
+  <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">SOLANUM LYCOPERSICUM (SL3) · DUAL-MODE DUPLICATION PIPELINE</text>
+
+  <!-- Step 1 -->
+  <rect x="20" y="64" width="122" height="72" rx="8" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+  <text x="81" y="88" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#16181d">1. Homology</text>
+  <text x="81" y="105" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5" fill="#4a4f59">DIAMOND / BLASTP</text>
+  <text x="81" y="119" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#6b7180">cutoff e ≤ 1e−10</text>
+  <text x="81" y="130" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#6b7180">GFF3 ID norm.</text>
+
+  <!-- Step 2: Dual-mode Classifier -->
+  <rect x="172" y="42" width="186" height="116" rx="9" fill="#dcefee" stroke="#0b6b6b" stroke-width="1.4"/>
+  <text x="265" y="61" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0b6b6b">2. 4.classify_duplicated_genes.py</text>
+  <rect x="184" y="70" width="162" height="34" rx="6" fill="#ffffff" stroke="#9ad0cc" stroke-width="1"/>
+  <text x="265" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#16181d">Mode A · MCScanX-only</text>
+  <text x="265" y="96" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.8" fill="#6b7180">collinearity + .gene_type</text>
+  <rect x="184" y="112" width="162" height="36" rx="6" fill="#ffffff" stroke="#9ad0cc" stroke-width="1"/>
+  <text x="265" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#0b6b6b">Mode B · Hybrid rank-distance</text>
+  <text x="265" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" fill="#4a4f59">WGD &gt; Tandem (Δ=1) &gt; Prox (2–10) &gt; Disp</text>
+
+  <!-- Step 3: Downstream trio -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="394" y="42" width="226" height="34" rx="7" fill="#fdf2ee" stroke="#e5b8a4" stroke-width="1.2"/>
+    <text x="406" y="57" font-size="9" font-weight="700" fill="#b4532a">Ka/Ks selection profiling</text>
+    <text x="406" y="69" font-size="7.8" fill="#4a4f59">purifying &lt;0.5 · neutral 0.8–1.2 · pos &gt;1.0</text>
+
+    <rect x="394" y="83" width="226" height="34" rx="7" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+    <text x="406" y="98" font-size="9" font-weight="700" fill="#16181d">7.GO_analysis.py</text>
+    <text x="406" y="110" font-size="7.8" fill="#4a4f59">Ensembl GO · Fisher exact + Jaccard MDS</text>
+
+    <rect x="394" y="124" width="226" height="34" rx="7" fill="#dcefee" stroke="#9ad0cc" stroke-width="1.2"/>
+    <text x="406" y="139" font-size="9" font-weight="700" fill="#0b6b6b">6.transposable_elements.py</text>
+    <text x="406" y="151" font-size="7.8" fill="#4a4f59">strand-aware 2kb / 5kb flanks · log2 FC</text>
+  </g>
+
+  <!-- Arrows -->
+  <g fill="none" stroke-width="1.5">
+    <line x1="142" y1="100" x2="170" y2="100" stroke="#0b6b6b" marker-end="url(#tom-t)"/>
+    <path d="M358,86 C376,86 376,59 392,59" stroke="#b4532a" marker-end="url(#tom-w)"/>
+    <line x1="358" y1="100" x2="392" y2="100" stroke="#0b6b6b" marker-end="url(#tom-t)"/>
+    <path d="M358,114 C376,114 376,141 392,141" stroke="#0b6b6b" marker-end="url(#tom-t)"/>
+  </g>
+
+  <text x="20" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#4a4f59">Key safeguard: version-aware Gene.Version ID matching + sorted tuple deduplication eliminated double-counted pairs.</text>
+  <text x="20" y="195" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.3" fill="#6b7180">Source: LOG_FILE/Log_file.tex · Comparative Genomics (M2, private repository)</text>
+</svg>

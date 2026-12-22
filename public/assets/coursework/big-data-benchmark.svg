@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="640" height="230" role="img" aria-label="Execution time benchmark comparing MongoDB, Hadoop Streaming, and PySpark across three ECDC COVID-19 aggregations">
+  <rect width="640" height="230" fill="#ffffff"/>
+  <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">ECDC COVID-19 BENCHMARK · 61,900 RECORDS · LOWER IS FASTER</text>
+
+  <!-- Legend -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#4a4f59">
+    <rect x="405" y="13" width="9" height="9" rx="2" fill="#0b6b6b"/>
+    <text x="419" y="21">MongoDB</text>
+    <rect x="478" y="13" width="9" height="9" rx="2" fill="#b4532a"/>
+    <text x="492" y="21">Hadoop</text>
+    <rect x="544" y="13" width="9" height="9" rx="2" fill="#6b7180"/>
+    <text x="558" y="21">Spark</text>
+  </g>
+
+  <!-- Grid lines (0 to 6s: x=175 to x=595, width=420px => 70px/s) -->
+  <g stroke="#e8e6df" stroke-width="1">
+    <line x1="175" y1="42" x2="175" y2="192"/>
+    <line x1="245" y1="42" x2="245" y2="192"/>
+    <line x1="315" y1="42" x2="315" y2="192"/>
+    <line x1="385" y1="42" x2="385" y2="192"/>
+    <line x1="455" y1="42" x2="455" y2="192"/>
+    <line x1="525" y1="42" x2="525" y2="192"/>
+    <line x1="595" y1="42" x2="595" y2="192"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6b7180" text-anchor="middle">
+    <text x="175" y="206">0s</text>
+    <text x="245" y="206">1s</text>
+    <text x="315" y="206">2s</text>
+    <text x="385" y="206">3s</text>
+    <text x="455" y="206">4s</text>
+    <text x="525" y="206">5s</text>
+    <text x="595" y="206">6s</text>
+  </g>
+
+  <!-- Group 1: Per Country (38ms, 2.365s, 5.473s) -->
+  <text x="165" y="69" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="500" fill="#16181d">Totals &amp; CFR</text>
+  <text x="165" y="82" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#6b7180">per country</text>
+  <rect x="175" y="48" width="3.5" height="12" rx="2" fill="#0b6b6b"/>
+  <text x="184" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="#0b6b6b">38 ms</text>
+  <rect x="175" y="63" width="165.5" height="12" rx="2" fill="#b4532a"/>
+  <text x="346" y="73" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#b4532a">2.37 s</text>
+  <rect x="175" y="78" width="383.1" height="12" rx="2" fill="#6b7180"/>
+  <text x="564" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#4a4f59">5.47 s</text>
+
+  <!-- Group 2: Per Continent (34ms, 3.685s, 5.553s) -->
+  <text x="165" y="121" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="500" fill="#16181d">Totals &amp; CFR</text>
+  <text x="165" y="134" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#6b7180">per continent</text>
+  <rect x="175" y="100" width="3.5" height="12" rx="2" fill="#0b6b6b"/>
+  <text x="184" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="#0b6b6b">34 ms</text>
+  <rect x="175" y="115" width="258.0" height="12" rx="2" fill="#b4532a"/>
+  <text x="438" y="125" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#b4532a">3.69 s</text>
+  <rect x="175" y="130" width="388.7" height="12" rx="2" fill="#6b7180"/>
+  <text x="569" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#4a4f59">5.55 s</text>
+
+  <!-- Group 3: Global Daily (51ms, 2.344s, 5.607s) -->
+  <text x="165" y="172" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="500" fill="#16181d">Global daily</text>
+  <text x="165" y="185" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#6b7180">time series</text>
+  <rect x="175" y="152" width="4" height="12" rx="2" fill="#0b6b6b"/>
+  <text x="184" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="#0b6b6b">51 ms</text>
+  <rect x="175" y="167" width="164.1" height="12" rx="2" fill="#b4532a"/>
+  <text x="344" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#b4532a">2.34 s</text>
+  <rect x="175" y="182" width="392.5" height="12" rx="2" fill="#6b7180"/>
+  <text x="573" y="192" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#4a4f59">5.61 s</text>
+
+  <text x="20" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6b7180">Source: BFD_Report_3/report.tex · MongoDB via mongosh explain stats · Hadoop &amp; PySpark via shell wall time</text>
+</svg>

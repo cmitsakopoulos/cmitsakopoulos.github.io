@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" role="img" aria-label="Tara Oceans beta-diversity Jaccard dissimilarity and shared OTUs showing depth structuring over geography">
+  <rect width="640" height="220" fill="#ffffff"/>
+  <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">TARA OCEANS 16S/18S · JACCARD DISSIMILARITY (LOWER = MORE SIMILAR)</text>
+
+  <!-- Scale 0 to 0.55 => x=175 to x=450 (500px per 1.0) -->
+  <g stroke="#e8e6df" stroke-width="1">
+    <line x1="175" y1="42" x2="175" y2="178"/>
+    <line x1="225" y1="42" x2="225" y2="178"/>
+    <line x1="275" y1="42" x2="275" y2="178"/>
+    <line x1="325" y1="42" x2="325" y2="178"/>
+    <line x1="375" y1="42" x2="375" y2="178"/>
+    <line x1="425" y1="42" x2="425" y2="178"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6b7180" text-anchor="middle">
+    <text x="175" y="191">0.0</text>
+    <text x="225" y="191">0.1</text>
+    <text x="275" y="191">0.2</text>
+    <text x="325" y="191">0.3</text>
+    <text x="375" y="191">0.4</text>
+    <text x="425" y="191">0.5</text>
+  </g>
+
+  <!-- Same depth (teal) -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#16181d">
+    <text x="166" y="59" text-anchor="end" font-weight="600" fill="#0b6b6b">MES (IO) – MES (NAO)</text>
+    <rect x="175" y="47" width="147.5" height="16" rx="3" fill="#0b6b6b"/>
+    <text x="328" y="59" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="#0b6b6b">0.295</text>
+
+    <text x="166" y="83" text-anchor="end" font-weight="600" fill="#0b6b6b">SRF (IO) – SRF (NAO)</text>
+    <rect x="175" y="71" width="198.5" height="16" rx="3" fill="#0b6b6b" fill-opacity="0.72"/>
+    <text x="379" y="83" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="#0b6b6b">0.397</text>
+
+    <!-- Cross-depth (terracotta) -->
+    <text x="166" y="109" text-anchor="end" fill="#4a4f59">MES (IO) – SRF (IO)</text>
+    <rect x="175" y="97" width="224" height="16" rx="3" fill="#b4532a" fill-opacity="0.75"/>
+    <text x="404" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#b4532a">0.448</text>
+
+    <text x="166" y="131" text-anchor="end" fill="#4a4f59">MES (IO) – SRF (NAO)</text>
+    <rect x="175" y="119" width="239" height="16" rx="3" fill="#b4532a" fill-opacity="0.6"/>
+    <text x="419" y="131" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#b4532a">0.478</text>
+
+    <text x="166" y="153" text-anchor="end" fill="#4a4f59">SRF (IO) – MES (NAO)</text>
+    <rect x="175" y="141" width="246.5" height="16" rx="3" fill="#b4532a" fill-opacity="0.6"/>
+    <text x="427" y="153" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#b4532a">0.493</text>
+
+    <text x="166" y="175" text-anchor="end" fill="#4a4f59">MES (NAO) – SRF (NAO)</text>
+    <rect x="175" y="163" width="247" height="16" rx="3" fill="#b4532a"/>
+    <text x="427" y="175" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" fill="#b4532a">0.494</text>
+  </g>
+
+  <!-- Right summary cards -->
+  <line x1="470" y1="42" x2="470" y2="180" stroke="#dedcd4" stroke-width="1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="486" y="54" font-size="9" letter-spacing="0.6" fill="#6b7180">SHARED OTUS (21,376 TOTAL)</text>
+    <rect x="486" y="66" width="136" height="32" rx="6" fill="#dcefee" stroke="#9ad0cc" stroke-width="1"/>
+    <text x="496" y="81" font-size="11" font-weight="700" fill="#0b6b6b">2,035</text>
+    <text x="542" y="81" font-size="9" fill="#4a4f59">MES–MES</text>
+    <text x="496" y="92" font-size="8" fill="#6b7180">~31% of each sample</text>
+
+    <rect x="486" y="106" width="136" height="32" rx="6" fill="#dcefee" fill-opacity="0.55" stroke="#b9dedc" stroke-width="1"/>
+    <text x="496" y="121" font-size="11" font-weight="700" fill="#0b6b6b">1,611</text>
+    <text x="542" y="121" font-size="9" fill="#4a4f59">SRF–SRF</text>
+    <text x="496" y="132" font-size="8" fill="#6b7180">~23% of each sample</text>
+
+    <rect x="486" y="146" width="136" height="32" rx="6" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1"/>
+    <text x="496" y="161" font-size="11" font-weight="700" fill="#16181d">565</text>
+    <text x="542" y="161" font-size="9" fill="#4a4f59">all 4 sites</text>
+    <text x="496" y="172" font-size="8" fill="#6b7180">2.64% generalist core</text>
+  </g>
+
+  <text x="20" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6b7180">Source: Metagenomics_Report_1/metagenomics.tex · Good's coverage 82.05% · 15,157 OTUs unmatched to SILVA at 97% id (e ≤ 0.001)</text>
+</svg>

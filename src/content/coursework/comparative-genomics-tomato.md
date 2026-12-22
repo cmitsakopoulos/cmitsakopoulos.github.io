@@ -10,6 +10,17 @@ methods: ["DIAMOND / BLASTP", "MCScanX (collinearity & gene_type)", "Ka/Ks ratio
 skills: [Genomics & statistical genetics, Statistical modelling, Reproducible workflows, Python]
 repo: LOG_FILE
 visibility: private
+breakdown:
+  design: "Refactored fragmented group scripts into three reproducible entry points (`4.classify_duplicated_genes.py`, `6.transposable_elements.py`, `7.GO_analysis.py`) supporting both pure `MCScanX` (`.gene_type`) and a hybrid priority classifier (`WGD > Tandem (Δ=1) > Proximal (Δ=2–10) > Dispersed`). Kept version decimals during ID joining and deduplicated gene pairs with sorted tuples."
+  figure:
+    src: /assets/coursework/tomato-pipeline.svg
+    alt: Dual-mode Solanum lycopersicum duplication classification pipeline feeding Ka/Ks, GO enrichment, and strand-aware TE analysis
+  metrics:
+    - { label: "Genome", value: "SL3 (tomato)" }
+    - { label: "E-value", value: "≤ 1e−10" }
+    - { label: "TE windows", value: "2 kb / 5 kb" }
+    - { label: "GO stats", value: "Fisher + MDS" }
+  takeaway: "Replaced an inaccurate ORF-translation idea for transposable elements (frameshift-prone) with strand-aware flanking proximity enrichment (`log2 FC` vs genome background), while consolidating pure and hybrid duplication classifiers behind one reproducible interface so biological conclusions could be sensitivity-checked directly."
 source: LOG_FILE/Log_file.tex (module Comparative Genomics, supervised by Dr Carene Rizzon)
 ---
 

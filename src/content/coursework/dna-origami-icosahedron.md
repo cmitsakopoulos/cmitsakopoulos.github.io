@@ -11,6 +11,17 @@ methods: ["ENSnano", "m13 p4844 circular scaffold (5,547 nt)", "20-helix B-DNA c
 skills: [Scientific writing]
 repo: ENS_NANO
 visibility: private
+breakdown:
+  design: "Pivoted from an initial wireframe attempt (limited by ENSnano macOS copy/paste and rendering constraints) to a continuous planar-net architecture modelling a bacteriophage icosahedral capsid (20 equilateral triangular faces / 10 rhomboids). Built equilateral sub-scaffolds over a 20-helix Geary et al. (2014) B-DNA canvas, bridged them into one circularised `m13 p4844` loop, and constrained crossover staples to 30–60 nt."
+  figure:
+    src: /assets/coursework/dna-origami-spec.svg
+    alt: Schematic planar icosahedral DNA origami net with m13 p4844 scaffold, 20-helix canvas, staple lengths, and oxDNA check
+  metrics:
+    - { label: "Scaffold", value: "5,547 nt" }
+    - { label: "Canvas", value: "20 helices" }
+    - { label: "Staples", value: "30–60 nt" }
+    - { label: "oxDNA gap", value: "d = 1.9694" }
+  takeaway: "Deliberately leaving rhomboid perimeter edges staple-free keeps seams compliant enough for prospective 3-D folding without destabilising the planar net under ENSnano rigid-grid checks. Honest reporting of the oxDNA backbone violation (bonded neighbours 34–35) pinpoints exactly what would need fixing before wet-lab synthesis."
 source: ENS_NANO/report.tex (module Transversal Projects, supervised by Prof. Sergiu Ivanov & Prof. Damien Regnault); grade from Université Évry Paris-Saclay transcript (Notes et résultats 2025/26, issued 16/07/2026)
 ---
 
