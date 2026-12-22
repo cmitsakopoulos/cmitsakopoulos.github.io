@@ -160,6 +160,8 @@ a.card:hover, a > .card:hover { transform: translateY(-2px);
   background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--color-accent) 8%, transparent), transparent 60%);
   opacity: 0; transition: opacity .22s; }
 .card:hover::after { opacity: 1; }
+.card.no-spot::after { display: none; }
+.card.no-motion:hover { transform: none; }
 
 /* Arrow nudge on hover for links that end in an arrow. */
 .arr { display: inline-block; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
