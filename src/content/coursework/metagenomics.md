@@ -7,7 +7,7 @@ team: [Christos Mitsakopoulos, Salma Mbarki, Ammar Ali]
 gradeOf: module
 grade: 15.33/20
 outcome: "Oceanic depth structured communities more strongly than geography: mesopelagic sites shared 2,035 OTUs (Jaccard 0.295) vs 0.448–0.494 within-ocean SRF–MES pairs; 15,157 of 21,376 OTUs had no 97% SILVA hit."
-methods: [SortMeRNA, FastQC, sickle, Mothur OTUs (21,376), Good's coverage (82.05%), Chao1 / Shannon / Inverse Simpson, Rarefaction (Kruskal–Wallis), Jaccard / Sørensen, SILVA (97%, e ≤ 0.001), iTOL]
+methods: ["SortMeRNA", "FastQC", "sickle", "Mothur OTUs (21,376)", "Good's coverage (82.05%)", "Chao1 / Shannon / Inverse Simpson", "Rarefaction (Kruskal–Wallis)", "Jaccard / Sørensen", "SILVA (97%, e ≤ 0.001)", "iTOL"]
 skills: [Metagenomics & proteomics, Sequence analysis & phylogenetics, R]
 repo: Metagenomics_Report_1
 visibility: public

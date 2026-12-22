@@ -7,7 +7,7 @@ team: [Christos Mitsakopoulos, Salma Mbarki, Ammar Ali]
 gradeOf: module
 grade: 15.33/20
 outcome: "Extended initial Lokiactin 1 BLASTP probing (Yasminevirus hit) with custom HMM screening across NCLDV MAGs, inferring a maximum-likelihood phylogeny under LG+R7 with 1,000 bootstrap replicates."
-methods: [BLASTP, Anvi'o 7.1 (anvi-run-hmms), Custom HMM profiles, MAFFT, BMGE trimming, IQ-TREE (LG+R7, 1,000 bootstraps), iTOL]
+methods: ["BLASTP", "Anvi'o 7.1 (anvi-run-hmms)", "Custom HMM profiles", "MAFFT", "BMGE trimming", "IQ-TREE (LG+R7, 1,000 bootstraps)", "iTOL"]
 skills: [Metagenomics & proteomics, Sequence analysis & phylogenetics]
 repo: Metagenomics_Report_2
 visibility: private
