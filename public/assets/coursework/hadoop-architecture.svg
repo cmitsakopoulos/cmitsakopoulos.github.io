@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 205" width="640" height="205" role="img" aria-label="Pseudo-distributed Hadoop 3.4.2 architecture with HDFS, YARN, and Python streaming MapReduce">
+  <defs>
+    <marker id="had-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#0b6b6b"/>
+    </marker>
+    <marker id="had-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#6b7180"/>
+    </marker>
+  </defs>
+  <rect width="640" height="205" fill="#ffffff"/>
+  <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">HADOOP 3.4.2 · PSEUDO-DISTRIBUTED CLUSTER (ARM MACOS, NO DOCKER)</text>
+  <text x="620" y="22" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0b6b6b">Module · Très Bien</text>
+
+  <!-- HDFS Layer -->
+  <rect x="20" y="40" width="286" height="126" rx="9" fill="#dcefee" fill-opacity="0.45" stroke="#9ad0cc" stroke-width="1.2"/>
+  <text x="34" y="57" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.8" font-weight="700" letter-spacing="0.8" fill="#0b6b6b">HDFS STORAGE LAYER</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">
+    <rect x="34" y="67" width="122" height="40" rx="6" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.2"/>
+    <text x="95" y="84" text-anchor="middle" font-weight="700" fill="#16181d">NameNode</text>
+    <text x="95" y="97" text-anchor="middle" font-size="7.8" fill="#6b7180">namespace &amp; metadata</text>
+
+    <rect x="170" y="67" width="122" height="40" rx="6" fill="#ffffff" stroke="#9ad0cc" stroke-width="1.1"/>
+    <text x="231" y="84" text-anchor="middle" font-weight="600" fill="#16181d">SecondaryNN</text>
+    <text x="231" y="97" text-anchor="middle" font-size="7.8" fill="#6b7180">fsimage checkpoint</text>
+
+    <rect x="34" y="116" width="258" height="38" rx="6" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.2"/>
+    <text x="163" y="133" text-anchor="middle" font-weight="700" fill="#16181d">DataNode</text>
+    <text x="163" y="146" text-anchor="middle" font-size="7.8" fill="#6b7180">physical block storage · Moby-Dick &amp; purchases.txt</text>
+  </g>
+
+  <!-- YARN + MapReduce Layer -->
+  <rect x="328" y="40" width="292" height="126" rx="9" fill="#fdf2ee" fill-opacity="0.55" stroke="#e5b8a4" stroke-width="1.2"/>
+  <text x="342" y="57" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.8" font-weight="700" letter-spacing="0.8" fill="#b4532a">YARN &amp; MAPREDUCE PIPELINE</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">
+    <rect x="342" y="67" width="126" height="40" rx="6" fill="#ffffff" stroke="#b4532a" stroke-width="1.2"/>
+    <text x="405" y="84" text-anchor="middle" font-weight="700" fill="#16181d">ResourceManager</text>
+    <text x="405" y="97" text-anchor="middle" font-size="7.8" fill="#6b7180">CPU / RAM scheduling</text>
+
+    <rect x="480" y="67" width="126" height="40" rx="6" fill="#ffffff" stroke="#e5b8a4" stroke-width="1.1"/>
+    <text x="543" y="84" text-anchor="middle" font-weight="600" fill="#16181d">NodeManager</text>
+    <text x="543" y="97" text-anchor="middle" font-size="7.8" fill="#6b7180">task containers</text>
+
+    <rect x="342" y="116" width="76" height="38" rx="6" fill="#ffffff" stroke="#6b7180" stroke-width="1.1"/>
+    <text x="380" y="133" text-anchor="middle" font-weight="600" fill="#16181d">mapper.py</text>
+    <text x="380" y="145" text-anchor="middle" font-size="7.5" fill="#6b7180">stdin → k,v</text>
+
+    <rect x="436" y="116" width="76" height="38" rx="6" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.1"/>
+    <text x="474" y="133" text-anchor="middle" font-weight="600" fill="#4a4f59">Shuffle</text>
+    <text x="474" y="145" text-anchor="middle" font-size="7.5" fill="#6b7180">sort / group</text>
+
+    <rect x="530" y="116" width="76" height="38" rx="6" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.1"/>
+    <text x="568" y="133" text-anchor="middle" font-weight="600" fill="#0b6b6b">reducer.py</text>
+    <text x="568" y="145" text-anchor="middle" font-size="7.5" fill="#6b7180">agg → HDFS</text>
+  </g>
+  <line x1="418" y1="135" x2="434" y2="135" stroke="#6b7180" stroke-width="1.3" marker-end="url(#had-m)"/>
+  <line x1="512" y1="135" x2="528" y2="135" stroke="#0b6b6b" stroke-width="1.3" marker-end="url(#had-t)"/>
+  <line x1="292" y1="135" x2="340" y2="135" stroke="#0b6b6b" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#had-t)"/>
+
+  <text x="20" y="191" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.4" fill="#6b7180">Exercises 1.1–5.8 · Java MapReduce JAR → custom Python Streaming mappers &amp; reducers (source: BFD_Report_2_Hadoop)</text>
+</svg>

@@ -139,7 +139,7 @@ const counts = {
         </div>
       )}
 
-      <ul class="mt-6 grid gap-5 md:grid-cols-2">
+      <ul class="mt-6 grid gap-5 md:grid-cols-2 md:grid-flow-dense">
         {g.items.map(({ c, C }, i) => {
           const isPrivate = c.data.visibility === 'private';
           const r = !isPrivate ? repoInfo(c.data.repo) : undefined;
@@ -242,9 +242,12 @@ const counts = {
 
                     {bd.snippet && (
                       <div class="overflow-hidden rounded-lg border border-rule bg-paper">
-                        <div class="flex items-center justify-between border-b border-rule/70 bg-paper-2/70 px-3 py-1.5 font-mono text-[0.66rem] text-ink-3">
-                          <span>{bd.snippet.label}</span>
-                          <span class="uppercase">{bd.snippet.lang}</span>
+                        <div class="flex items-center justify-between gap-2 border-b border-rule/70 bg-paper-2/70 px-3 py-1.5 font-mono text-[0.66rem] text-ink-3">
+                          <span class="truncate">{bd.snippet.label}</span>
+                          <span class="flex shrink-0 items-center gap-2">
+                            <span class="uppercase">{bd.snippet.lang}</span>
+                            <button type="button" data-copy-btn class="rounded border border-rule bg-paper px-1.5 py-0.5 text-[0.62rem] text-ink-2 transition-colors hover:border-accent hover:text-ink">Copy</button>
+                          </span>
                         </div>
                         <pre class="overflow-x-auto p-3 font-mono text-[0.74rem] leading-relaxed text-ink"><code>{bd.snippet.code}</code></pre>
                       </div>
@@ -295,7 +298,11 @@ const counts = {
 
   <style>
     .uni-details[open] .uni-caret { transform: rotate(180deg); }
-    .uni-details[open] .uni-panel { animation: uni-open 0.22s cubic-bezier(.22,1,.36,1) both; }
+    .uni-details[open] .uni-panel { animation: uni-open 0.2s cubic-bezier(.22,1,.36,1) both; }
+    .uni-card:has(.uni-details[open]) {
+      border-color: color-mix(in oklab, var(--color-accent) 45%, var(--color-rule));
+      box-shadow: 0 1px 2px rgb(0 0 0 / .03), 0 10px 28px -16px rgb(0 0 0 / .16);
+    }
     @keyframes uni-open { from { opacity: 0; transform: translateY(-4px); } }
     @media (min-width: 768px) {
       .uni-card:has(.uni-details[open]) { grid-column: span 2 / span 2; }
@@ -314,6 +321,7 @@ const counts = {
         let visible = 0;
         g.querySelectorAll<HTMLElement>('[data-entry-type]').forEach((li) => {
           const show = filter === 'all' || li.dataset.entryType === filter;
+          if (!show) li.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
           li.hidden = !show;
           if (show) {
             visible++;
@@ -325,5 +333,19 @@ const counts = {
       });
     };
     buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'all')));
+
+    // Progressive one-click copy on breakdown code snippets.
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.closest('.overflow-hidden')?.querySelector('code')?.textContent ?? '';
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch {}
+      });
+    });
   </script>
 </Base>

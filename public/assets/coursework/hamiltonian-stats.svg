@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" role="img" aria-label="Statistical comparison of Simulated Annealing, Tabu Search, and Genetic Algorithm on Erdős-Rényi graphs (n=50, p=0.15)">
   <rect width="640" height="220" fill="#ffffff"/>
   <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">MEAN BROKEN EDGES (95% CI) · n = 50, p = 0.15 · 30 RUNS</text>
-  <text x="620" y="22" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0b6b6b">Kruskal–Wallis H = 64.51, p = 9.84e-15</text>
+  <text x="620" y="22" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0b6b6b">Project · Très Bien · H = 64.51</text>
 
   <!-- Left panel: Mean + 95% CI (0 to 2.2 => x=110 to x=350, ~109px/unit) -->
   <g stroke="#e8e6df" stroke-width="1">

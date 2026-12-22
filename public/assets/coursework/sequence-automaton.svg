@@ -44,17 +44,17 @@
   </g>
 
   <!-- Non-trivial fallback transitions -->
-  <!-- q3 --A--> q1 -->
+  <!-- q3 to q1 on A -->
   <path d="M312,92 C280,50 176,50 144,92" fill="none" stroke="#b4532a" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#dfa-warm)"/>
   <rect x="219" y="45" width="14" height="13" fill="#ffffff"/>
   <text x="226" y="55" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">A</text>
 
-  <!-- q6 --C--> q3 (re-match prefix AAC) -->
+  <!-- q6 to q3 on C (re-match prefix AAC) -->
   <path d="M574,90 C530,36 364,36 320,90" fill="none" stroke="#b4532a" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#dfa-warm)"/>
   <rect x="440" y="39" width="14" height="13" fill="#ffffff"/>
   <text x="447" y="49" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">C</text>
 
-  <!-- q6 --A--> q2 (re-match prefix AA) -->
+  <!-- q6 to q2 on A (re-match prefix AA) -->
   <path d="M574,138 C520,188 278,188 232,136" fill="none" stroke="#b4532a" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#dfa-warm)"/>
   <rect x="396" y="170" width="14" height="13" fill="#ffffff"/>
   <text x="403" y="180" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">A</text>

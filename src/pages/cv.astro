@@ -26,6 +26,7 @@ const site = 'cmitsakopoulos.github.io';
           <button type="button" class="pill" data-lens-btn="research" aria-pressed="false">Science</button>
           <button type="button" class="pill" data-lens-btn="engineering" aria-pressed="false">Engineering</button>
         </div>
+        <span data-cv-lens-status class="hidden font-mono text-[0.66rem] text-accent sm:inline" aria-live="polite"></span>
       </div>
       <div class="flex items-center gap-2">
         <a class="btn !py-1.5 !px-3" href="/cv.pdf" download>Download PDF</a>
@@ -205,10 +206,17 @@ const site = 'cmitsakopoulos.github.io';
   <script>
     const root = document.getElementById('cv-root');
     const btns = document.querySelectorAll<HTMLButtonElement>('[data-cv-lenses] [data-lens-btn]');
+    const status = document.querySelector<HTMLElement>('[data-cv-lens-status]');
+    const labels: Record<string, string> = {
+      both: '',
+      research: 'Showing Science focus',
+      engineering: 'Showing Engineering focus',
+    };
     const setLens = (lens: string) => {
       if (!root) return;
       root.dataset.lens = lens;
       btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lensBtn === lens)));
+      if (status) status.textContent = labels[lens] ?? '';
     };
     btns.forEach((b) => b.addEventListener('click', () => setLens(b.dataset.lensBtn ?? 'both')));
     const fromHash = new URLSearchParams(location.hash.slice(1)).get('lens');

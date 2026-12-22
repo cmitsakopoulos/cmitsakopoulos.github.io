@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" width="640" height="190" role="img" aria-label="Viractins profile-HMM discovery and maximum-likelihood phylogenomics pipeline across NCLDV MAGs">
+  <defs>
+    <marker id="vir-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#0b6b6b"/>
+    </marker>
+    <marker id="vir-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect width="640" height="190" fill="#ffffff"/>
+  <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">NCLDV VIRACTINS · HMM DISCOVERY &amp; PHYLOGENY PIPELINE</text>
+  <text x="620" y="22" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0b6b6b">Module · Bien</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <!-- 1 -->
+    <rect x="20" y="54" width="132" height="84" rx="8" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+    <text x="86" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#16181d">1. Initial Probe</text>
+    <text x="86" y="93" text-anchor="middle" font-size="8.2" fill="#4a4f59">BLASTP vs Viruses</text>
+    <text x="86" y="106" text-anchor="middle" font-size="8" fill="#6b7180">query: Lokiactin 1</text>
+    <text x="86" y="121" text-anchor="middle" font-size="8" font-weight="600" fill="#b4532a">→ Yasminevirus</text>
+
+    <!-- 2 -->
+    <rect x="176" y="54" width="136" height="84" rx="8" fill="#dcefee" stroke="#0b6b6b" stroke-width="1.4"/>
+    <text x="244" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b6b6b">2. Profile HMM</text>
+    <text x="244" y="93" text-anchor="middle" font-size="8.2" fill="#4a4f59">Anvi'o 7.1 screening</text>
+    <text x="244" y="106" text-anchor="middle" font-size="7.8" fill="#6b7180">anvi-run-hmms</text>
+    <text x="244" y="121" text-anchor="middle" font-size="8" fill="#0b6b6b">distant NCLDV MAGs</text>
+
+    <!-- 3 -->
+    <rect x="336" y="54" width="128" height="84" rx="8" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+    <text x="400" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#16181d">3. MSA &amp; Trim</text>
+    <text x="400" y="93" text-anchor="middle" font-size="8.2" fill="#4a4f59">MAFFT alignment</text>
+    <text x="400" y="106" text-anchor="middle" font-size="8" fill="#6b7180">+ BMGE entropy</text>
+    <text x="400" y="121" text-anchor="middle" font-size="7.8" fill="#6b7180">reference + hits</text>
+
+    <!-- 4 -->
+    <rect x="488" y="54" width="132" height="84" rx="8" fill="#fdf2ee" stroke="#b4532a" stroke-width="1.3"/>
+    <text x="554" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b4532a">4. ML Phylogeny</text>
+    <text x="554" y="93" text-anchor="middle" font-size="8.4" font-weight="600" fill="#16181d">IQ-TREE · LG+R7</text>
+    <text x="554" y="106" text-anchor="middle" font-size="8" fill="#4a4f59">1,000 bootstraps</text>
+    <text x="554" y="121" text-anchor="middle" font-size="8" fill="#b4532a">visualised in iTOL</text>
+  </g>
+
+  <line x1="152" y1="96" x2="174" y2="96" stroke="#0b6b6b" stroke-width="1.5" marker-end="url(#vir-t)"/>
+  <line x1="312" y1="96" x2="334" y2="96" stroke="#0b6b6b" stroke-width="1.5" marker-end="url(#vir-t)"/>
+  <line x1="464" y1="96" x2="486" y2="96" stroke="#b4532a" stroke-width="1.5" marker-end="url(#vir-w)"/>
+
+  <text x="20" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.4" fill="#6b7180">Source: Metagenomics_Report_2/metagenomics.tex · profile HMMs capture distant viral actin/ARP homologues missed by BLASTP</text>
+</svg>
