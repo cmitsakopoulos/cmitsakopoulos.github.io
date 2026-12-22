@@ -39,9 +39,12 @@ const coursework = defineCollection({
     grade: z.string().optional(),
     // Whether the grade is for this project or for the whole module it belongs to.
     gradeOf: z.enum(['project', 'module']).optional(),
+    // One concise line highlighting a key quantitative result or technical outcome.
+    outcome: z.string().optional(),
     methods: z.array(z.string()),
     skills: z.array(z.string()),
-    repo: z.string(),
+    repo: z.string().optional(),
+    visibility: z.enum(['public', 'private']).default('public'),
     report: z.string().optional(),
     // A figure taken from the project's own repository.
     figure: z.object({ src: z.string(), alt: z.string() }).optional(),

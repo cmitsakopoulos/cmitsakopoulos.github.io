@@ -113,28 +113,28 @@
    Everything here is progressive: no-JS, unsupported browsers and prefers-reduced-motion
    all get the static design. */
 
-/* Cross-document view transitions (Chrome, Edge, Safari 18.2+): pages cross-fade and slide. */
+/* Cross-document view transitions (Chrome, Edge, Safari 18.2+): pages cross-fade cleanly. */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: 220ms cubic-bezier(.4,0,1,1) both vt-out; }
-::view-transition-new(root) { animation: 380ms cubic-bezier(.2,.7,.2,1) both vt-in; }
-::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-old(root) { animation: 180ms cubic-bezier(.4,0,1,1) both vt-out; }
+::view-transition-new(root) { animation: 260ms cubic-bezier(.22,1,.36,1) both vt-in; }
+::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
 
-/* Scroll reveal: .reveal elements rise in when they enter the viewport; --i staggers siblings. */
+/* Scroll reveal: crisp opacity + rise without blur repaint jank; --i staggers siblings. */
 html.js .reveal {
-  opacity: 0; transform: translateY(18px); filter: blur(4px);
-  transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1), filter .8s;
-  transition-delay: calc(var(--i, 0) * 80ms);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1);
+  transition-delay: calc(var(--i, 0) * 55ms);
 }
-html.js .reveal.in { opacity: 1; transform: none; filter: none; }
+html.js .reveal.in { opacity: 1; transform: none; }
 
-/* Hero: words rise out of a mask, one after another. */
+/* Hero: words rise out of a mask, settling quickly on load. */
 .rise { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
-.rise > span { display: inline-block; animation: rise 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+.rise > span { display: inline-block; animation: rise .65s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 60ms + 40ms); }
 @keyframes rise { from { transform: translateY(105%); } }
-.fade-up { animation: fade-up .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms + 300ms); }
-@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
+.fade-up { animation: fade-up .55s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
 
 /* Hero backdrop: two slow-drifting colour fields over a dot grid, fading out downwards. */
 .aurora { position: absolute; inset: -10% 0 auto 0; height: 120%; pointer-events: none; overflow: hidden; z-index: -1;
@@ -150,15 +150,15 @@ html.js .reveal.in { opacity: 1; transform: none; filter: none; }
 @keyframes drift-a { to { transform: translate(-8rem, 5rem) scale(1.15); } }
 @keyframes drift-b { to { transform: translate(6rem, -3rem) scale(.9); } }
 
-/* Cards: lift, and a soft spotlight that follows the cursor (--mx/--my set by script). */
+/* Cards: subtle lift, and a soft spotlight that follows the cursor (--mx/--my set by script). */
 .card { position: relative; isolation: isolate;
-  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .2s; }
-a.card:hover, a > .card:hover { transform: translateY(-3px);
-  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 32px -12px rgb(0 0 0 / .18); }
-.dark a.card:hover { box-shadow: 0 12px 40px -12px rgb(0 0 0 / .7); }
+  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s, border-color .2s; }
+a.card:hover, a > .card:hover { transform: translateY(-2px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 10px 26px -12px rgb(0 0 0 / .16); }
+.dark a.card:hover { box-shadow: 0 10px 34px -12px rgb(0 0 0 / .65); }
 .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--color-accent) 11%, transparent), transparent 60%);
-  opacity: 0; transition: opacity .3s; }
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--color-accent) 8%, transparent), transparent 60%);
+  opacity: 0; transition: opacity .22s; }
 .card:hover::after { opacity: 1; }
 
 /* Arrow nudge on hover for links that end in an arrow. */
@@ -217,10 +217,8 @@ html[data-theme-vt]::view-transition-old(root), html[data-theme-vt]::view-transi
   background: linear-gradient(180deg, color-mix(in oklab, var(--color-paper-2) 70%, var(--color-paper)), var(--color-paper) 70%); }
 a.tile:hover { border-color: var(--color-ink-3); }
 
-/* Pinned project: the screenshot eases up and left on hover. */
-.pinned-shot { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-.group:hover .pinned-shot { transform: translate(-1.25rem, -0.75rem) rotate(-0.6deg); }
-@media (prefers-reduced-motion: reduce) { .group:hover .pinned-shot { transform: none; } }
+/* Pinned project screenshot stays anchored inside its card frame on hover. */
+.pinned-shot { transform: none; }
 
 /* Pagefind search box, in the site's tokens. */
 .site-search {

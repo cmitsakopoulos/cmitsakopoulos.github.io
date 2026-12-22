@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Boolean regulatory network diagram modelling cell-cycle arrest, geroconversion, and senescence">
+  <defs>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#0b6b6b"/>
+    </marker>
+    <marker id="arr-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#b4532a"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#6b7180"/>
+    </marker>
+  </defs>
+
+  <rect width="640" height="240" fill="#ffffff"/>
+
+  <!-- Column headers -->
+  <text x="82" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" letter-spacing="1.2" fill="#6b7180">INPUTS (0/1)</text>
+  <text x="275" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" letter-spacing="1.2" fill="#6b7180">BOOLEAN INTEGRATION</text>
+  <text x="530" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" letter-spacing="1.2" fill="#6b7180">ATTRACTORS</text>
+
+  <!-- Input nodes -->
+  <g font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#16181d">
+    <rect x="18" y="36" width="128" height="32" rx="7" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+    <text x="82" y="56" text-anchor="middle">Metabolic defect</text>
+
+    <rect x="18" y="80" width="128" height="32" rx="7" fill="#fdf2ee" stroke="#e5b8a4" stroke-width="1.2"/>
+    <text x="82" y="100" text-anchor="middle">DNA damage</text>
+
+    <rect x="18" y="124" width="128" height="32" rx="7" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+    <text x="82" y="144" text-anchor="middle">Telomere shortening</text>
+
+    <rect x="18" y="168" width="128" height="32" rx="7" fill="#dcefee" stroke="#9ad0cc" stroke-width="1.2"/>
+    <text x="82" y="188" text-anchor="middle">Epigenetic drift</text>
+  </g>
+
+  <!-- Edges: Inputs -> Cell-cycle effectors -->
+  <path d="M146,52 C180,52 180,82 206,82" fill="none" stroke="#6b7180" stroke-width="1.35" marker-end="url(#arr-muted)"/>
+  <path d="M146,96 L206,96" fill="none" stroke="#b4532a" stroke-width="1.5" marker-end="url(#arr-warm)"/>
+  <path d="M146,140 C180,140 180,110 206,110" fill="none" stroke="#6b7180" stroke-width="1.35" marker-end="url(#arr-muted)"/>
+  <!-- Epigenetic drift reinforces DNA damage -->
+  <path d="M82,168 L82,115" fill="none" stroke="#0b6b6b" stroke-width="1.2" stroke-dasharray="3,2.5" marker-end="url(#arr-teal)"/>
+  <path d="M146,184 C196,184 218,162 246,138" fill="none" stroke="#0b6b6b" stroke-width="1.3" marker-end="url(#arr-teal)"/>
+
+  <!-- Core Boolean integration node -->
+  <rect x="208" y="64" width="134" height="72" rx="10" fill="#0b6b6b" fill-opacity="0.08" stroke="#0b6b6b" stroke-width="1.6"/>
+  <text x="275" y="90" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0b6b6b">Cell-cycle effectors</text>
+  <text x="275" y="108" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#4a4f59">logic: OR / AND rules</text>
+  <text x="275" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#4a4f59">state update: s → s′</text>
+
+  <!-- Gate badge -->
+  <rect x="358" y="84" width="60" height="32" rx="16" fill="#f1f0eb" stroke="#dedcd4" stroke-width="1.2"/>
+  <text x="388" y="104" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#16181d">ARREST?</text>
+  <path d="M342,100 L356,100" fill="none" stroke="#0b6b6b" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- Branches to mutually exclusive attractors -->
+  <path d="M418,93 C442,93 438,68 458,68" fill="none" stroke="#b4532a" stroke-width="1.6" marker-end="url(#arr-warm)"/>
+  <text x="438" y="64" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#b4532a">1</text>
+
+  <path d="M418,107 C442,107 438,144 458,144" fill="none" stroke="#0b6b6b" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <text x="438" y="158" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#0b6b6b">0</text>
+
+  <!-- Attractor 1: Senescence -->
+  <rect x="460" y="42" width="160" height="52" rx="9" fill="#fdf2ee" stroke="#b4532a" stroke-width="1.5"/>
+  <text x="540" y="65" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#b4532a">Senescent arrest</text>
+  <text x="540" y="81" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#4a4f59">geroconversion · tissue ageing</text>
+
+  <!-- Attractor 2: Proliferation -->
+  <rect x="460" y="118" width="160" height="52" rx="9" fill="#dcefee" stroke="#0b6b6b" stroke-width="1.5"/>
+  <text x="540" y="141" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b6b6b">Unchecked division</text>
+  <text x="540" y="157" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#4a4f59">arrest bypass · cancer risk</text>
+
+  <!-- Reinforcing feedback loop -->
+  <path d="M540,42 C540,18 220,20 148,80" fill="none" stroke="#b4532a" stroke-width="1.15" stroke-dasharray="4,3" marker-end="url(#arr-warm)"/>
+  <rect x="292" y="25" width="128" height="16" rx="4" fill="#ffffff"/>
+  <text x="356" y="36" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#b4532a">reinforces DNA damage</text>
+
+  <!-- Footer caption -->
+  <line x1="18" y1="212" x2="620" y2="212" stroke="#dedcd4" stroke-width="0.9"/>
+  <text x="18" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#6b7180">Proposed Boolean abstraction · metabolic signalling + DNA damage &amp; epigenetic modifiers (dashed = feedback)</text>
+</svg>

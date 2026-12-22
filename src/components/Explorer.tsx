@@ -97,7 +97,7 @@ export default function Explorer({ pillars, cards }: Props) {
             <a href={c.href} class="card group flex h-full flex-col overflow-hidden hover:border-ink-3">
               {c.image && (
                 <div class="aspect-[16/9] overflow-hidden border-b border-rule bg-paper-2">
-                  <img src={c.image.src} alt={c.image.alt} loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]" />
+                  <img src={c.image.src} alt={c.image.alt} loading="lazy" decoding="async" class="h-full w-full object-cover object-top" />
                 </div>
               )}
               <div class="flex flex-1 flex-col p-5">

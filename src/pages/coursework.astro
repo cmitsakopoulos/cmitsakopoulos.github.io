@@ -6,40 +6,88 @@ import { getCoursework, repoInfo, gradeLabel } from '../lib/data';
 const all = await getCoursework();
 const items = await Promise.all(all.map(async (c) => ({ c, C: (await render(c)).Content })));
 const groups = [
-  { id: 'm1', label: 'M1 · GENIOMHE', years: '2024–25', items: items.filter((i) => i.c.data.programme === 'M1') },
   { id: 'm2', label: 'M2 · Genomics', years: '2025–26', items: items.filter((i) => i.c.data.programme === 'M2') },
+  { id: 'm1', label: 'M1 · GENIOMHE', years: '2024–25', items: items.filter((i) => i.c.data.programme === 'M1') },
 ];
+const totalCount = items.length;
+const publicCount = items.filter((i) => i.c.data.visibility !== 'private' && i.c.data.repo).length;
 ---
-<Base title="Coursework" description="Master's coursework projects: code and reports on GitHub.">
+<Base title="Coursework" description="Selected master's coursework across genomics, metagenomics, optimisation, distributed systems, and scientific software engineering.">
   <section class="wrap pt-16 md:pt-24">
     <p class="eyebrow">Coursework</p>
     <h1 class="fade-up mt-3 text-4xl tracking-tight md:text-7xl" style="--i:-2">Master's projects</h1>
-    <p class="mt-4 max-w-2xl text-lg text-ink-2">Selected master's projects. Each has public code and a written report, and team members are credited.</p>
-    <nav class="mt-6 flex gap-2 no-print" aria-label="Programme">
-      {groups.map((g) => <a href={`#${g.id}`} class="pill hover:border-accent">{g.label}</a>)}
+    <p class="mt-4 max-w-2xl text-lg text-ink-2">
+      {totalCount} assessed projects across M1 and M2 at Université Paris-Saclay / Évry. {publicCount} include public code and reports on GitHub; private repositories are noted and available on request.
+    </p>
+    <nav class="mt-6 flex flex-wrap gap-2 no-print" aria-label="Programme">
+      {groups.map((g) => (
+        <a href={`#${g.id}`} class="pill hover:border-accent">
+          {g.label} <span class="ml-1 font-mono text-xs text-ink-3">{g.items.length}</span>
+        </a>
+      ))}
     </nav>
   </section>
 
   {groups.map((g) => (
     <section id={g.id} class="wrap scroll-mt-20 pt-16">
       <div class="flex items-baseline justify-between border-b border-rule pb-3">
-        <h2 class="text-3xl">{g.label}</h2><span class="font-mono text-sm text-ink-3">{g.years}</span>
+        <h2 class="text-3xl">{g.label}</h2>
+        <span class="font-mono text-sm text-ink-3">{g.years} · {g.items.length} projects</span>
       </div>
       <ul class="mt-6 grid gap-5 md:grid-cols-2">
         {g.items.map(({ c, C }, i) => {
-          const r = repoInfo(c.data.repo);
+          const isPrivate = c.data.visibility === 'private';
+          const r = !isPrivate ? repoInfo(c.data.repo) : undefined;
+          const repoUrl = !isPrivate && c.data.repo ? (r?.url ?? `https://github.com/cmitsakopoulos/${c.data.repo}`) : undefined;
           return (
             <li id={c.id} style={`--i:${i % 2}`} class="card reveal scroll-mt-24 flex flex-col p-6 target:ring-2 target:ring-accent">
-              <p class="eyebrow">{c.data.module}</p>
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="eyebrow">{c.data.module}</p>
+                <span class="shrink-0 font-mono text-xs text-ink-3">{c.data.year}</span>
+              </div>
               <h3 class="mt-2 text-xl leading-snug">{c.data.title}</h3>
-              {c.data.grade && <p class="mt-2 inline-flex w-fit rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-xs text-accent">{gradeLabel(c)}</p>}
-              <div class="prose-site text-[0.95rem]"><C /></div>
-              {c.data.figure && <figure class="mt-4 overflow-hidden rounded-lg border border-rule bg-white"><img src={c.data.figure.src} alt={c.data.figure.alt} loading="lazy" class="h-44 w-full object-contain p-2" /></figure>}
-              <p class="mt-3 text-sm text-ink-2"><span class="text-ink-3">Methods:</span> {c.data.methods.join(' · ')}</p>
-              <p class="mt-1 text-sm text-ink-2"><span class="text-ink-3">Team:</span> {c.data.team.join(', ')}</p>
-              <div class="mt-auto flex flex-wrap gap-3 pt-5 text-sm no-print">
-                <a class="link" href={r?.url ?? `https://github.com/cmitsakopoulos/${c.data.repo}`} rel="noopener">Code ↗</a>
+              {(c.data.grade || isPrivate) && (
+                <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                  {c.data.grade && (
+                    <span class="inline-flex w-fit rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-xs text-accent">
+                      {gradeLabel(c)}
+                    </span>
+                  )}
+                  {isPrivate && (
+                    <span class="inline-flex w-fit rounded-full border border-rule px-2.5 py-0.5 font-mono text-xs text-ink-3">
+                      Private repo
+                    </span>
+                  )}
+                </div>
+              )}
+              <div class="prose-site mt-3 text-[0.95rem] leading-relaxed"><C /></div>
+              {c.data.outcome && (
+                <p class="mt-3.5 border-l-2 border-accent/60 pl-3 text-sm leading-snug text-ink">
+                  <span class="font-mono text-[0.7rem] uppercase tracking-wider text-ink-3">Key result · </span>
+                  {c.data.outcome}
+                </p>
+              )}
+              {c.data.figure && (
+                <figure class="mt-4 overflow-hidden rounded-lg border border-rule bg-white">
+                  <img src={c.data.figure.src} alt={c.data.figure.alt} loading="lazy" class="h-44 w-full object-contain p-2" />
+                </figure>
+              )}
+              <dl class="mt-4 space-y-1.5 border-t border-rule/70 pt-3.5 text-sm text-ink-2">
+                <div class="flex gap-2">
+                  <dt class="shrink-0 text-ink-3">Methods</dt>
+                  <dd>{c.data.methods.join(' · ')}</dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="shrink-0 text-ink-3">Team</dt>
+                  <dd>{c.data.team.join(', ')}</dd>
+                </div>
+              </dl>
+              <div class="mt-auto flex flex-wrap items-center gap-4 pt-5 text-sm no-print">
+                {repoUrl && <a class="link" href={repoUrl} rel="noopener">Code ↗</a>}
                 {c.data.report && <a class="link" href={c.data.report} rel="noopener">Report ↗</a>}
+                {!repoUrl && !c.data.report && (
+                  <span class="font-mono text-xs text-ink-3">Report &amp; code available on request</span>
+                )}
               </div>
             </li>
           );

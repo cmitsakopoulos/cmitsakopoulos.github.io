@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Deterministic finite automaton for motif search M = AACGAA over alphabet A, C, G">
+  <defs>
+    <marker id="dfa-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#0b6b6b"/>
+    </marker>
+    <marker id="dfa-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#b4532a"/>
+    </marker>
+    <marker id="dfa-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#6b7180"/>
+    </marker>
+  </defs>
+
+  <rect width="640" height="240" fill="#ffffff"/>
+
+  <!-- Header -->
+  <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="0.8" fill="#6b7180">DFA MOTIF SEARCH · M = AACGAA · Σ = {A, C, G}</text>
+  <text x="620" y="22" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#0b6b6b">O(n) scan</text>
+
+  <!-- Self loop on q0 (C,G) -->
+  <path d="M40,94 C26,64 70,64 56,94" fill="none" stroke="#6b7180" stroke-width="1.2" marker-end="url(#dfa-muted)"/>
+  <text x="48" y="64" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#6b7180">C,G</text>
+
+  <!-- Self loop on q2 (A) -->
+  <path d="M216,94 C202,64 246,64 232,94" fill="none" stroke="#b4532a" stroke-width="1.25" marker-end="url(#dfa-warm)"/>
+  <text x="224" y="64" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">A</text>
+
+  <!-- Forward backbone edges -->
+  <g stroke="#0b6b6b" stroke-width="1.8" fill="none">
+    <line x1="68" y1="114" x2="113" y2="114" marker-end="url(#dfa-teal)"/>
+    <line x1="156" y1="114" x2="201" y2="114" marker-end="url(#dfa-teal)"/>
+    <line x1="244" y1="114" x2="289" y2="114" marker-end="url(#dfa-teal)"/>
+    <line x1="332" y1="114" x2="377" y2="114" marker-end="url(#dfa-teal)"/>
+    <line x1="420" y1="114" x2="465" y2="114" marker-end="url(#dfa-teal)"/>
+    <line x1="508" y1="114" x2="551" y2="114" marker-end="url(#dfa-teal)"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#0b6b6b" text-anchor="middle">
+    <text x="90" y="106">A</text>
+    <text x="178" y="106">A</text>
+    <text x="266" y="106">C</text>
+    <text x="354" y="106">G</text>
+    <text x="442" y="106">A</text>
+    <text x="530" y="106">A</text>
+  </g>
+
+  <!-- Non-trivial fallback transitions -->
+  <!-- q3 --A--> q1 -->
+  <path d="M312,92 C280,50 176,50 144,92" fill="none" stroke="#b4532a" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#dfa-warm)"/>
+  <rect x="219" y="45" width="14" height="13" fill="#ffffff"/>
+  <text x="226" y="55" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">A</text>
+
+  <!-- q6 --C--> q3 (re-match prefix AAC) -->
+  <path d="M574,90 C530,36 364,36 320,90" fill="none" stroke="#b4532a" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#dfa-warm)"/>
+  <rect x="440" y="39" width="14" height="13" fill="#ffffff"/>
+  <text x="447" y="49" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">C</text>
+
+  <!-- q6 --A--> q2 (re-match prefix AA) -->
+  <path d="M574,138 C520,188 278,188 232,136" fill="none" stroke="#b4532a" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#dfa-warm)"/>
+  <rect x="396" y="170" width="14" height="13" fill="#ffffff"/>
+  <text x="403" y="180" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#b4532a">A</text>
+
+  <!-- Start arrow -->
+  <line x1="12" y1="114" x2="26" y2="114" stroke="#16181d" stroke-width="1.5" marker-end="url(#dfa-muted)"/>
+
+  <!-- States -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" text-anchor="middle">
+    <circle cx="48" cy="114" r="19" fill="#f1f0eb" stroke="#16181d" stroke-width="1.4"/>
+    <text x="48" y="118" fill="#16181d">q0</text>
+
+    <circle cx="136" cy="114" r="19" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.5"/>
+    <text x="136" y="118" fill="#16181d">q1</text>
+
+    <circle cx="224" cy="114" r="19" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.5"/>
+    <text x="224" y="118" fill="#16181d">q2</text>
+
+    <circle cx="312" cy="114" r="19" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.5"/>
+    <text x="312" y="118" fill="#16181d">q3</text>
+
+    <circle cx="400" cy="114" r="19" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.5"/>
+    <text x="400" y="118" fill="#16181d">q4</text>
+
+    <circle cx="488" cy="114" r="19" fill="#ffffff" stroke="#0b6b6b" stroke-width="1.5"/>
+    <text x="488" y="118" fill="#16181d">q5</text>
+
+    <!-- Accepting state q6 -->
+    <circle cx="576" cy="114" r="22" fill="#dcefee" stroke="#0b6b6b" stroke-width="1.8"/>
+    <circle cx="576" cy="114" r="17" fill="#dcefee" stroke="#0b6b6b" stroke-width="1.3"/>
+    <text x="576" y="118" fill="#0b6b6b">q6</text>
+  </g>
+
+  <!-- Prefix labels under states -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6b7180" text-anchor="middle">
+    <text x="48" y="148">ε</text>
+    <text x="136" y="148">A</text>
+    <text x="224" y="148">AA</text>
+    <text x="312" y="148">AAC</text>
+    <text x="400" y="148">AACG</text>
+    <text x="488" y="148">AACGA</text>
+    <text x="576" y="148" fill="#0b6b6b" font-weight="600">MATCH</text>
+  </g>
+
+  <!-- Complexity strip -->
+  <line x1="18" y1="202" x2="622" y2="202" stroke="#dedcd4" stroke-width="0.9"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#4a4f59">
+    <text x="18" y="218">Complexity:</text>
+    <text x="92" y="218" fill="#6b7180">Naive O(n·m)</text>
+    <text x="184" y="218" fill="#6b7180">· Dot-matrix repeats / palindromes O(n²)</text>
+    <text x="442" y="218" fill="#0b6b6b" font-weight="600">· DFA O(n) / Suffix O(m)</text>
+  </g>
+  <text x="18" y="232" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.3" fill="#6b7180">Unlabelled transitions reset to q0 · Dashed terracotta arcs preserve longest matching prefix</text>
+</svg>
