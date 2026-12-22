@@ -3,6 +3,7 @@ title: Distributed storage & MapReduce pipelines with Hadoop and Python streamin
 module: Data Integration and Big Data
 programme: M2
 year: 2025–26
+entryType: lab
 team: [Christos Mitsakopoulos]
 gradeOf: module
 grade: 17.3/20

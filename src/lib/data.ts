@@ -54,7 +54,7 @@ export const gradeLabel = (c: CollectionEntry<'coursework'>) =>
 
 export function courseworkCard(c: CollectionEntry<'coursework'>): CardData {
   return {
-    kind: 'coursework', slug: c.id, href: `/coursework/#${c.id}`, title: c.data.title,
+    kind: 'coursework', slug: c.id, href: `/university/#${c.id}`, title: c.data.title,
     tagline: c.data.methods.slice(0, 3).join(' · '), context: `${c.data.programme} · ${c.data.module}`,
     period: c.data.year, skills: c.data.skills, grade: gradeLabel(c),
   };

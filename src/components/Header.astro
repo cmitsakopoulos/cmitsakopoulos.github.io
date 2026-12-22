@@ -1,11 +1,10 @@
 ---
 import { profile } from '../data/profile';
 const path = Astro.url.pathname;
-const nav: { href: string; label: string; short?: string }[] = [
+const nav: { href: string; label: string; also?: string[] }[] = [
   { href: '/projects/', label: 'Projects' },
-  { href: '/experience/', label: 'Experience' },
-  { href: '/coursework/', label: 'Coursework', short: 'Courses' },
-  { href: '/cv/', label: 'CV' },
+  { href: '/university/', label: 'University', also: ['/coursework/'] },
+  { href: '/cv/', label: 'CV', also: ['/experience/'] },
 ];
 const initials = profile.name.split(' ').map((p) => p[0]).join('');
 ---
@@ -18,12 +17,12 @@ const initials = profile.name.split(' ').map((p) => p[0]).join('');
     <div class="flex items-center gap-1 sm:gap-2">
       <nav aria-label="Main" class="nav-seg flex items-center rounded-full border border-rule bg-paper-2/70 p-0.5 text-[0.8rem] sm:text-sm shadow-[inset_0_1px_0_rgb(255_255_255/.5)] dark:shadow-none sm:p-1">
         {nav.map((n) => {
-          const on = path.startsWith(n.href);
+          const on = path.startsWith(n.href) || (n.also?.some((p) => path.startsWith(p)) ?? false);
           return (
             <a href={n.href}
-               class:list={['relative whitespace-nowrap rounded-full px-2 py-1 transition-[color,background-color,box-shadow] duration-300 sm:px-3.5',
+               class:list={['relative whitespace-nowrap rounded-full px-3 py-1 transition-[color,background-color,box-shadow] duration-200 sm:px-4',
                             on ? 'bg-paper text-ink shadow-[0_1px_2px_rgb(0_0_0/.08),0_0_0_1px_var(--color-rule)]' : 'text-ink-2 hover:text-ink hover:bg-paper/60']}
-               aria-current={on ? 'page' : undefined}>{n.short ? <><span class="sm:hidden">{n.short}</span><span class="hidden sm:inline">{n.label}</span></> : n.label}</a>
+               aria-current={on ? 'page' : undefined}>{n.label}</a>
           );
         })}
       </nav>

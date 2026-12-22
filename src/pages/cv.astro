@@ -8,99 +8,210 @@ const [projects, coursework, timeline] = await Promise.all([getProjects(), getCo
 const roles = timeline.filter((t) => t.kind === 'research' || t.kind === 'project');
 const outreach = timeline.filter((t) => t.kind === 'outreach');
 const edu = timeline.filter((t) => t.kind === 'education');
-// Projects already described by a role (M2 thesis, internship) are not repeated.
+// Projects already described by a role (M2 thesis, internship, BSc) are linked from the role instead of repeated.
 const linked = new Set(timeline.flatMap((t) => t.links.map((l) => l.href)));
 const selected = projects.filter((p) => (p.data.tier === 'flagship' || p.data.tier === 'featured') && !linked.has(`/projects/${p.id}/`));
+// Compact CV lists assessed projects & labs (excluding lecture syntheses, which stay on /university/).
+const assessedCoursework = coursework.filter((c) => c.data.entryType !== 'notes');
 const site = 'cmitsakopoulos.github.io';
 ---
-<Base title="CV" description={`One-page CV of ${profile.name}.`}>
-  <div class="wrap max-w-4xl py-10 print:max-w-none print:p-0">
-    <div class="no-print mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rule bg-paper-2 p-4 text-sm text-ink-2">
-      <span>The printable version of this site, regenerated with every update.</span>
-      <span class="flex gap-2"><a class="btn" href="/cv.pdf" download>Download PDF</a><button type="button" class="btn btn-primary" onclick="window.print()">Print</button></span>
+<Base title="CV" description={`Experience, education, and printable CV of ${profile.name}.`}>
+  <div id="cv-root" data-lens="both" class="wrap max-w-4xl py-10 md:py-14 print:max-w-none print:p-0">
+    <!-- Top toolbar: lens switcher + print/PDF (screen only) -->
+    <div class="no-print mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rule bg-paper-2/70 p-3.5 text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-[0.68rem] uppercase tracking-wider text-ink-3 mr-1">Emphasis</span>
+        <div class="flex gap-1" role="group" aria-label="Filter CV emphasis" data-cv-lenses>
+          <button type="button" class="pill" data-lens-btn="both" aria-pressed="true">All detail</button>
+          <button type="button" class="pill" data-lens-btn="research" aria-pressed="false">Science</button>
+          <button type="button" class="pill" data-lens-btn="engineering" aria-pressed="false">Engineering</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a class="btn !py-1.5 !px-3" href="/cv.pdf" download>Download PDF</a>
+        <button type="button" class="btn btn-primary !py-1.5 !px-3" onclick="window.print()">Print</button>
+      </div>
     </div>
 
-    <header class="border-b border-rule pb-5 print:pb-3">
-      <h1 class="text-4xl print:text-[22pt]">{profile.name}</h1>
-      <p class="mt-1 font-mono text-sm text-accent print:text-[9pt]">{profile.headline.join(' · ')}</p>
+    <header class="border-b border-rule pb-6 print:pb-3">
+      <p class="eyebrow no-print mb-2">Experience &amp; curriculum vitae</p>
+      <h1 class="text-4xl tracking-tight md:text-5xl print:text-[22pt]">{profile.name}</h1>
+      <p class="mt-1.5 font-mono text-sm text-accent print:text-[9pt]">{profile.headline.join(' · ')}</p>
       <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2 print:text-[8.5pt]">
         <span>{profile.location}</span>
-        {profile.emails.map((e) => <a href={`mailto:${e.address}`}>{e.address}</a>)}
-        <a href={profile.github}>{profile.github.replace('https://', '')}</a>
-        <a href={`https://${site}`}>{site}</a>
-        {profile.linkedin && <a href={profile.linkedin}>LinkedIn</a>}
+        {profile.emails.map((e) => <a class="hover:text-ink" href={`mailto:${e.address}`}>{e.address}</a>)}
+        <a class="hover:text-ink" href={profile.github} rel="noopener">{profile.github.replace('https://', '')}</a>
+        <a class="hover:text-ink" href={`https://${site}`}>{site}</a>
+        {profile.linkedin && <a class="hover:text-ink" href={profile.linkedin} rel="noopener">LinkedIn</a>}
       </p>
     </header>
 
-    <section class="mt-6 print:mt-4">
-      <h2 class="eyebrow mb-3 !text-ink">Research experience</h2>
+    <!-- Research & work experience -->
+    <section class="mt-8 print:mt-4">
+      <div class="mb-4 flex items-baseline justify-between print:mb-2.5">
+        <h2 class="eyebrow !text-ink">Experience</h2>
+        <p class="no-print font-mono text-[0.65rem] text-ink-3 flex items-center gap-3">
+          <span class="inline-flex items-center gap-1"><span class="size-1.5 rounded-full bg-accent"></span>Science</span>
+          <span class="inline-flex items-center gap-1"><span class="size-1.5 rounded-full bg-accent-2"></span>Engineering</span>
+        </p>
+      </div>
       {roles.map((r) => (
-        <article class="print-break-avoid mb-4 grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:mb-2.5 print:grid-cols-[28mm_1fr]">
-          <p class="font-mono text-xs text-ink-3 print:text-[8pt]">{r.when}</p>
+        <article class="print-break-avoid mb-5 grid gap-x-6 sm:grid-cols-[9rem_1fr] print:mb-2.5 print:grid-cols-[28mm_1fr]">
+          <p class="pt-0.5 font-mono text-xs text-ink-3 print:text-[8pt]">{r.when}</p>
           <div>
-            <h3 class="font-sans text-base font-semibold print:text-[10pt]">{r.title}{r.grade && <span class="font-normal text-accent"> · {r.grade}</span>}</h3>
-            <p class="text-sm text-ink-2 print:text-[8.5pt]">{r.org}{r.place ? `, ${r.place}` : ''}</p>
-            <ul class="mt-1 list-disc pl-4 text-sm leading-snug text-ink-2 print:text-[8.5pt]">
-              {(r.bullets.length ? r.bullets.slice(0, 3).map((b) => b.text) : [r.summary]).map((t) => <li>{t}</li>)}
-            </ul>
+            <h3 class="font-sans text-base font-semibold leading-snug print:text-[10pt]">
+              {r.title}
+              {r.grade && <span class="grade ml-2 align-middle print:ml-1 print:bg-transparent print:p-0 print:text-[8.5pt]">{r.grade}</span>}
+            </h3>
+            <p class="text-sm text-ink-2 print:text-[8.5pt]">{r.org}{r.place ? ` · ${r.place}` : ''}</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-2 print:mt-1 print:text-[8.5pt] print:leading-snug">{r.summary}</p>
+            {r.bullets.length > 0 && (
+              <ul class="mt-2 space-y-1 text-sm leading-snug text-ink-2 print:mt-1 print:list-disc print:space-y-0.5 print:pl-4 print:text-[8.5pt]">
+                {r.bullets.map((b) => (
+                  <li data-item-lens={b.lens} class="cv-bullet flex gap-2 print:list-item print:block">
+                    <span class:list={['no-print mt-[0.45rem] size-1.5 shrink-0 rounded-full', b.lens === 'research' ? 'bg-accent' : b.lens === 'engineering' ? 'bg-accent-2' : 'bg-ink-3']} aria-hidden="true" />
+                    <span>{b.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {r.links.length > 0 && (
+              <p class="no-print mt-2 flex flex-wrap gap-4 text-xs">
+                {r.links.map((l) => <a class="link" href={l.href}>{l.label} <span class="arr">→</span></a>)}
+              </p>
+            )}
           </div>
         </article>
       ))}
     </section>
 
-    <section class="mt-5 print:mt-3">
-      <h2 class="eyebrow mb-3 !text-ink">Education</h2>
+    <!-- Education -->
+    <section class="mt-8 border-t border-rule/70 pt-6 print:mt-3 print:border-t-0 print:pt-0">
+      <h2 class="eyebrow mb-4 !text-ink print:mb-2.5">Education</h2>
       {edu.map((r) => (
-        <article class="print-break-avoid mb-3 grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:mb-2 print:grid-cols-[28mm_1fr]">
-          <p class="font-mono text-xs text-ink-3 print:text-[8pt]">{r.when}</p>
+        <article class="print-break-avoid mb-4 grid gap-x-6 sm:grid-cols-[9rem_1fr] print:mb-2 print:grid-cols-[28mm_1fr]">
+          <p class="pt-0.5 font-mono text-xs text-ink-3 print:text-[8pt]">{r.when}</p>
           <div>
-            <h3 class="font-sans text-base font-semibold print:text-[10pt]">{r.title} · <span class="font-normal">{r.org}</span>{r.grade && <span class="font-normal text-accent"> · {r.grade}</span>}</h3>
-            <p class="text-sm text-ink-2 print:text-[8.5pt]">{r.summary}</p>
+            <h3 class="font-sans text-base font-semibold leading-snug print:text-[10pt]">
+              {r.title} <span class="font-normal text-ink-2">· {r.org}</span>
+              {r.grade && <span class="grade ml-2 align-middle print:ml-1 print:bg-transparent print:p-0 print:text-[8.5pt]">{r.grade}</span>}
+            </h3>
+            <p class="mt-1 text-sm leading-relaxed text-ink-2 print:text-[8.5pt] print:leading-snug">{r.summary}</p>
+            {r.bullets.length > 0 && (
+              <ul class="mt-1.5 space-y-1 text-sm text-ink-2 print:list-disc print:pl-4 print:text-[8.5pt]">
+                {r.bullets.map((b) => <li class="print:list-item">{b.text}</li>)}
+              </ul>
+            )}
+            {r.links.length > 0 && (
+              <p class="no-print mt-1.5 flex flex-wrap gap-4 text-xs">
+                {r.links.map((l) => <a class="link" href={l.href}>{l.label} <span class="arr">→</span></a>)}
+              </p>
+            )}
           </div>
         </article>
       ))}
     </section>
 
-    <section class="mt-5 print:mt-3">
-      <h2 class="eyebrow mb-3 !text-ink">Selected projects</h2>
+    <!-- Selected software & projects -->
+    <section class="mt-8 border-t border-rule/70 pt-6 print:mt-3 print:border-t-0 print:pt-0">
+      <div class="mb-4 flex items-baseline justify-between print:mb-2.5">
+        <h2 class="eyebrow !text-ink">Selected projects</h2>
+        <a href="/projects/" class="no-print link text-xs">All projects <span class="arr">→</span></a>
+      </div>
       {selected.map((p) => {
         const r = repoInfo(p.data.repo);
         return (
-          <article class="print-break-avoid mb-4 grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:mb-2.5 print:grid-cols-[28mm_1fr]">
-            <p class="font-mono text-xs text-ink-3 print:text-[8pt]">{p.data.period}</p>
+          <article class="print-break-avoid mb-4 grid gap-x-6 sm:grid-cols-[9rem_1fr] print:mb-2.5 print:grid-cols-[28mm_1fr]">
+            <p class="pt-0.5 font-mono text-xs text-ink-3 print:text-[8pt]">{p.data.period}</p>
             <div>
-              <h3 class="font-sans text-base font-semibold print:text-[10pt]">{p.data.title} <span class="font-normal text-ink-2">· {p.data.context}</span></h3>
-              <ul class="mt-1 list-disc pl-4 text-sm leading-snug text-ink-2 print:text-[8.5pt]">
-                {p.data.highlights.slice(0, 2).map((h) => <li>{h.text}</li>)}
+              <h3 class="font-sans text-base font-semibold leading-snug print:text-[10pt]">
+                <a href={`/projects/${p.id}/`} class="hover:underline">{p.data.title}</a>
+                <span class="font-normal text-ink-2"> · {p.data.context}</span>
+              </h3>
+              <ul class="mt-1.5 space-y-1 text-sm leading-snug text-ink-2 print:mt-1 print:list-disc print:space-y-0.5 print:pl-4 print:text-[8.5pt]">
+                {p.data.highlights.slice(0, 3).map((h) => (
+                  <li data-item-lens={h.lens} class="cv-bullet flex gap-2 print:list-item print:block">
+                    <span class:list={['no-print mt-[0.45rem] size-1.5 shrink-0 rounded-full', h.lens === 'research' ? 'bg-accent' : h.lens === 'engineering' ? 'bg-accent-2' : 'bg-ink-3']} aria-hidden="true" />
+                    <span>{h.text}</span>
+                  </li>
+                ))}
               </ul>
-              <p class="mt-0.5 text-xs text-ink-3 print:text-[7.5pt]">{p.data.skills.slice(0, 8).join(' · ')}{r ? ` · ${r.url.replace('https://', '')}` : ''}</p>
+              <p class="mt-1 font-mono text-[0.7rem] text-ink-3 print:text-[7.5pt]">
+                {p.data.skills.slice(0, 8).join(' · ')}{r ? ` · ${r.url.replace('https://', '')}` : ''}
+              </p>
             </div>
           </article>
         );
       })}
     </section>
 
-    <section class="mt-5 print:mt-3 print-break-avoid">
-      <h2 class="eyebrow mb-3 !text-ink">Master's coursework</h2>
-      <ul class="grid gap-x-6 gap-y-1 text-sm text-ink-2 sm:grid-cols-2 print:text-[8.5pt]">
-        {coursework.map((c) => <li><span class="text-ink">{c.data.title}</span> · {c.data.programme}{c.data.grade ? ` · ${gradeLabel(c)?.toLowerCase()}` : ''}</li>)}
+    <!-- Selected assessed coursework -->
+    <section class="mt-8 border-t border-rule/70 pt-6 print:mt-3 print:border-t-0 print:pt-0 print-break-avoid">
+      <div class="mb-3 flex items-baseline justify-between print:mb-2">
+        <h2 class="eyebrow !text-ink">Master's coursework</h2>
+        <a href="/university/" class="no-print link text-xs">Full academic record <span class="arr">→</span></a>
+      </div>
+      <ul class="grid gap-x-6 gap-y-1.5 text-sm text-ink-2 sm:grid-cols-2 print:gap-y-1 print:text-[8.2pt]">
+        {assessedCoursework.map((c) => (
+          <li>
+            <a href={`/university/#${c.id}`} class="text-ink hover:underline print:no-underline">{c.data.title}</a>
+            <span class="text-ink-3"> · {c.data.programme}{c.data.grade ? ` · ${gradeLabel(c)?.toLowerCase()}` : ''}</span>
+          </li>
+        ))}
       </ul>
     </section>
 
-    <section class="mt-5 print:mt-3 print-break-avoid">
-      <h2 class="eyebrow mb-3 !text-ink">Skills</h2>
-      <dl class="grid gap-2 text-sm print:text-[8.5pt]">
-        {pillars.map((p) => <div class="grid gap-x-6 sm:grid-cols-[8.5rem_1fr] print:grid-cols-[28mm_1fr]"><dt class="text-ink-3">{p.title.split(' & ')[0].replace('Computational ', '')}</dt><dd class="text-ink-2">{p.skills.map((s, i) => <>{i > 0 && ', '}{s}{tools[s] && <span class="text-ink-3"> ({tools[s]})</span>}</>)}</dd></div>)}
+    <!-- Skills -->
+    <section class="mt-8 border-t border-rule/70 pt-6 print:mt-3 print:border-t-0 print:pt-0 print-break-avoid">
+      <h2 class="eyebrow mb-3 !text-ink print:mb-2">Skills</h2>
+      <dl class="grid gap-2 text-sm print:gap-1 print:text-[8.2pt]">
+        {pillars.map((p) => (
+          <div class="grid gap-x-6 sm:grid-cols-[9rem_1fr] print:grid-cols-[28mm_1fr]">
+            <dt class="text-ink-3">{p.title.split(' & ')[0].replace('Computational ', '')}</dt>
+            <dd class="text-ink-2">
+              {p.skills.map((s, i) => (
+                <>{i > 0 && ', '}{s}{tools[s] && <span class="text-ink-3"> ({tools[s]})</span>}</>
+              ))}
+            </dd>
+          </div>
+        ))}
       </dl>
     </section>
 
-    <section class="mt-5 print:mt-3 print-break-avoid">
-      <h2 class="eyebrow mb-3 !text-ink">Outreach &amp; volunteering</h2>
-      <ul class="grid gap-1 text-sm text-ink-2 print:text-[8.5pt]">
-        {outreach.map((o) => <li><span class="text-ink">{o.title}</span>, {o.org} · {o.when}. {o.summary}</li>)}
+    <!-- Outreach -->
+    <section class="mt-8 border-t border-rule/70 pt-6 print:mt-3 print:border-t-0 print:pt-0 print-break-avoid">
+      <h2 class="eyebrow mb-3 !text-ink print:mb-2">Outreach &amp; volunteering</h2>
+      <ul class="grid gap-1.5 text-sm text-ink-2 print:gap-1 print:text-[8.2pt]">
+        {outreach.map((o) => (
+          <li><span class="text-ink">{o.title}</span>, {o.org} · {o.when}. {o.summary}</li>
+        ))}
       </ul>
     </section>
 
-    <p class="mt-6 text-xs text-ink-3 print:text-[7.5pt]">Full detail, design notes and source links: {site}</p>
+    <p class="mt-8 text-xs text-ink-3 print:mt-4 print:text-[7.5pt]">Full detail, interactive demos, and source links: {site}</p>
   </div>
+
+  <style>
+    /* Lens filtering: instant, zero-hydration-flicker, and prints whichever lens is selected. */
+    #cv-root[data-lens="research"] [data-item-lens="engineering"],
+    #cv-root[data-lens="engineering"] [data-item-lens="research"] {
+      display: none;
+    }
+    .cv-bullet {
+      transition: opacity 0.2s ease;
+    }
+  </style>
+
+  <script>
+    const root = document.getElementById('cv-root');
+    const btns = document.querySelectorAll<HTMLButtonElement>('[data-cv-lenses] [data-lens-btn]');
+    const setLens = (lens: string) => {
+      if (!root) return;
+      root.dataset.lens = lens;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lensBtn === lens)));
+    };
+    btns.forEach((b) => b.addEventListener('click', () => setLens(b.dataset.lensBtn ?? 'both')));
+    const fromHash = new URLSearchParams(location.hash.slice(1)).get('lens');
+    if (fromHash === 'research' || fromHash === 'engineering') setLens(fromHash);
+  </script>
 </Base>

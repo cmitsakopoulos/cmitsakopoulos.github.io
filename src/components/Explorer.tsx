@@ -87,7 +87,7 @@ export default function Explorer({ pillars, cards }: Props) {
         </p>
         <label class="flex cursor-pointer items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" class="switch" checked={showCoursework} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; animate(() => setShowCoursework(v)); }} />
-          Include coursework
+          Include university work
         </label>
       </div>
 
@@ -102,7 +102,7 @@ export default function Explorer({ pillars, cards }: Props) {
               )}
               <div class="flex flex-1 flex-col p-5">
                 <div class="mb-2 flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3">
-                  <span>{c.kind === 'coursework' ? 'Coursework' : c.tier === 'origin' ? 'Origin' : c.tier === 'flagship' ? 'Flagship' : 'Project'}</span>
+                  <span>{c.kind === 'coursework' ? 'University' : c.tier === 'origin' ? 'Origin' : c.tier === 'flagship' ? 'Flagship' : 'Project'}</span>
                   <span aria-hidden="true">·</span>
                   <span>{c.period}</span>
                   {c.activity && c.activity !== 'completed' && (

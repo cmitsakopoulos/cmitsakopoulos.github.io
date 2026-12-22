@@ -39,6 +39,8 @@ const coursework = defineCollection({
     grade: z.string().optional(),
     // Whether the grade is for this project or for the whole module it belongs to.
     gradeOf: z.enum(['project', 'module']).optional(),
+    // Distinguishes full assessed projects from engineering labs/logs and course syntheses.
+    entryType: z.enum(['project', 'lab', 'notes']).default('project'),
     // One concise line highlighting a key quantitative result or technical outcome.
     outcome: z.string().optional(),
     methods: z.array(z.string()),

@@ -3,6 +3,7 @@ title: Sequence search, repeat detection & finite-automaton motif matching
 module: Sequence Algorithms
 programme: M1
 year: 2024–25
+entryType: notes
 team: [Christos Mitsakopoulos]
 outcome: "Derived pseudocode and asymptotic bounds progressing from naive O(n·m) scan and O(n²) binary dot-matrix repeat/palindrome detection to O(m) suffix-automaton and O(n) DFA motif matching (M = AACGAA)."
 methods: [Naive pattern matching, Self-comparison dot matrix, Diagonal repeat & palindrome search, Suffix automata, Deterministic finite automata (DFA), Complexity analysis]

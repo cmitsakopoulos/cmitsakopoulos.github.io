@@ -1,0 +1,232 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { getCoursework, getProjects, getTimeline, repoInfo, gradeLabel, projectHref } from '../lib/data';
+
+const [allCoursework, allProjects, timeline] = await Promise.all([getCoursework(), getProjects(), getTimeline()]);
+const items = await Promise.all(allCoursework.map(async (c) => ({ c, C: (await render(c)).Content })));
+
+const thesisMap = [
+  { slug: 'm2-airr', timelineId: 'm2-thesis', label: 'M2 thesis · 2026' },
+  { slug: 'nab-clusterer', timelineId: 'pasteur', label: 'M1 internship · 2025' },
+  { slug: 'probe', timelineId: 'bsc', label: 'BSc dissertation · 2024' },
+];
+const theses = thesisMap.flatMap((ref) => {
+  const p = allProjects.find((x) => x.id === ref.slug);
+  const t = timeline.find((x) => x.id === ref.timelineId);
+  return p ? [{ p, label: ref.label, grade: t?.grade, org: t?.org ?? p.data.context }] : [];
+});
+
+const groups = [
+  {
+    id: 'm2',
+    label: 'M2 · Genomics',
+    school: 'Université Évry Paris-Saclay',
+    years: '2025–26',
+    grade: timeline.find((t) => t.id === 'm2')?.grade,
+    items: items.filter((i) => i.c.data.programme === 'M2'),
+  },
+  {
+    id: 'm1',
+    label: 'M1 · GENIOMHE',
+    school: 'Université Évry Paris-Saclay',
+    years: '2024–25',
+    grade: timeline.find((t) => t.id === 'm1')?.grade,
+    items: items.filter((i) => i.c.data.programme === 'M1'),
+  },
+];
+
+const m2Highlights = [
+  { name: 'Bioinformatics of RNA & non-coding world', grade: '18/20' },
+  { name: 'Conferences & entrepreneurship', grade: '18/20' },
+  { name: 'Data integration & big data', grade: '17.3/20' },
+  { name: 'Transversal projects', grade: '17/20' },
+  { name: 'Systems biology & network medicine', grade: '16/20' },
+  { name: 'Metagenomics & multiomics', grade: '15.33/20' },
+];
+
+const typeMeta = {
+  project: { label: 'Assessed project', cls: 'border-rule text-ink-2' },
+  lab: { label: 'Lab & log', cls: 'border-rule text-ink-3' },
+  notes: { label: 'Course synthesis', cls: 'border-accent/35 bg-accent-soft/50 text-accent' },
+} as const;
+
+const counts = {
+  all: items.length,
+  project: items.filter((i) => i.c.data.entryType === 'project').length,
+  lab: items.filter((i) => i.c.data.entryType === 'lab').length,
+  notes: items.filter((i) => i.c.data.entryType === 'notes').length,
+};
+---
+<Base title="University" description="Academic record across M2 Genomics, M1 GENIOMHE, and BSc Biological Sciences: theses, assessed projects, labs, and course syntheses.">
+  <section class="wrap pt-14 md:pt-20">
+    <p class="eyebrow eyebrow-line fade-up" style="--i:-2">Academic record</p>
+    <h1 class="fade-up mt-3 text-4xl tracking-tight md:text-6xl" style="--i:-1">University</h1>
+    <p class="fade-up mt-4 max-w-2xl text-lg leading-relaxed text-ink-2" style="--i:0">
+      Theses, assessed master's projects, engineering labs, and course syntheses across Université Paris-Saclay / Évry and the University of Exeter.
+    </p>
+
+    <div class="fade-up mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-3.5 no-print" style="--i:1">
+      <nav class="flex flex-wrap gap-1.5" aria-label="Jump to section">
+        <a href="#theses" class="pill hover:border-accent">Theses <span class="opacity-55">{theses.length}</span></a>
+        {groups.map((g) => (
+          <a href={`#${g.id}`} class="pill hover:border-accent">{g.label} <span class="opacity-55">{g.items.length}</span></a>
+        ))}
+      </nav>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter coursework by type" data-uni-filters>
+        <button type="button" class="pill" data-filter="all" aria-pressed="true">All <span class="opacity-55">{counts.all}</span></button>
+        <button type="button" class="pill" data-filter="project" aria-pressed="false">Projects <span class="opacity-55">{counts.project}</span></button>
+        <button type="button" class="pill" data-filter="lab" aria-pressed="false">Labs <span class="opacity-55">{counts.lab}</span></button>
+        <button type="button" class="pill" data-filter="notes" aria-pressed="false">Notes <span class="opacity-55">{counts.notes}</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Theses & dissertation: link cleanly to their full case studies in /projects/ -->
+  <section id="theses" class="wrap scroll-mt-24 pt-14">
+    <div class="flex items-baseline justify-between border-b border-rule pb-3">
+      <h2 class="text-2xl tracking-tight md:text-3xl">Theses &amp; dissertation</h2>
+      <span class="font-mono text-xs text-ink-3">Full case studies in Projects</span>
+    </div>
+    <ul class="mt-5 grid gap-4 md:grid-cols-3">
+      {theses.map(({ p, label, grade, org }, i) => (
+        <li class="reveal" style={`--i:${i}`}>
+          <a href={projectHref(p)} class="card group flex h-full flex-col p-5 hover:border-ink-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="eyebrow">{label}</span>
+              {grade && <span class="grade">{grade}</span>}
+            </div>
+            <h3 class="mt-2.5 text-xl leading-snug">{p.data.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-2">{p.data.tagline}</p>
+            <div class="mt-auto flex items-center justify-between gap-2 pt-4 text-xs">
+              <span class="truncate text-ink-3">{org.split('·')[0].trim()}</span>
+              <span class="shrink-0 text-sm text-accent">Case study <span class="arr">→</span></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- M2 and M1 coursework groups -->
+  {groups.map((g) => (
+    <section id={g.id} class="wrap scroll-mt-24 pt-16" data-uni-group>
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+        <div class="flex flex-wrap items-baseline gap-3">
+          <h2 class="text-2xl tracking-tight md:text-3xl">{g.label}</h2>
+          {g.grade && <span class="grade">{g.grade}</span>}
+        </div>
+        <span class="font-mono text-xs text-ink-3">{g.school} · {g.years}</span>
+      </div>
+
+      {g.id === 'm2' && (
+        <dl class="mt-5 grid gap-x-8 gap-y-2 border-b border-rule/70 pb-5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {m2Highlights.map((m) => (
+            <div class="flex items-baseline justify-between gap-3">
+              <dt class="text-ink-2">{m.name}</dt>
+              <dd class="shrink-0 font-mono text-xs text-accent">{m.grade}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <ul class="mt-6 grid gap-5 md:grid-cols-2">
+        {g.items.map(({ c, C }, i) => {
+          const isPrivate = c.data.visibility === 'private';
+          const r = !isPrivate ? repoInfo(c.data.repo) : undefined;
+          const repoUrl = !isPrivate && c.data.repo ? (r?.url ?? `https://github.com/cmitsakopoulos/${c.data.repo}`) : undefined;
+          const tMeta = typeMeta[c.data.entryType];
+          return (
+            <li
+              id={c.id}
+              data-entry-type={c.data.entryType}
+              style={`--i:${i % 2}`}
+              class="card reveal scroll-mt-24 flex flex-col p-6 target:ring-2 target:ring-accent"
+            >
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="eyebrow">{c.data.module}</p>
+                <span class="shrink-0 font-mono text-[0.7rem] text-ink-3">{c.data.year}</span>
+              </div>
+              <h3 class="mt-2 text-xl leading-snug">{c.data.title}</h3>
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span class={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[0.65rem] leading-tight ${tMeta.cls}`}>
+                  {tMeta.label}
+                </span>
+                {c.data.grade && <span class="grade">{gradeLabel(c)}</span>}
+                {isPrivate && (
+                  <span class="inline-flex items-center rounded-full border border-rule px-2 py-0.5 font-mono text-[0.65rem] leading-tight text-ink-3">
+                    Private repo
+                  </span>
+                )}
+              </div>
+
+              <div class="prose-site mt-3 text-[0.94rem] leading-relaxed"><C /></div>
+
+              {c.data.outcome && (
+                <p class="mt-3.5 border-l-2 border-accent/60 pl-3 text-sm leading-snug text-ink">
+                  <span class="font-mono text-[0.68rem] uppercase tracking-wider text-ink-3">Key result · </span>
+                  {c.data.outcome}
+                </p>
+              )}
+
+              {c.data.figure && (
+                <figure class="mt-4 overflow-hidden rounded-lg border border-rule bg-white">
+                  <img src={c.data.figure.src} alt={c.data.figure.alt} loading="lazy" decoding="async" class="h-44 w-full object-contain p-2" />
+                </figure>
+              )}
+
+              <dl class="mt-4 space-y-1.5 border-t border-rule/70 pt-3.5 text-sm text-ink-2">
+                <div class="flex gap-2.5">
+                  <dt class="w-16 shrink-0 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3 pt-0.5">Methods</dt>
+                  <dd class="leading-snug">{c.data.methods.join(' · ')}</dd>
+                </div>
+                <div class="flex gap-2.5">
+                  <dt class="w-16 shrink-0 font-mono text-[0.68rem] uppercase tracking-wider text-ink-3 pt-0.5">Team</dt>
+                  <dd class="leading-snug">{c.data.team.join(', ')}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-sm no-print">
+                <div class="flex flex-wrap items-center gap-4">
+                  {repoUrl && <a class="link" href={repoUrl} rel="noopener">Code ↗</a>}
+                  {c.data.report && <a class="link" href={c.data.report} rel="noopener">Report ↗</a>}
+                  {!repoUrl && !c.data.report && (
+                    <span class="font-mono text-[0.7rem] text-ink-3">Available on request</span>
+                  )}
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  {c.data.skills.slice(0, 2).map((s) => (
+                    <a href={`/projects/#skill=${encodeURIComponent(s)}`} class="pill !text-[0.62rem] hover:border-accent">{s}</a>
+                  ))}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="mt-6 hidden text-sm text-ink-3" data-uni-empty>No entries of this type in {g.label}.</p>
+    </section>
+  ))}
+
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-uni-filters] [data-filter]');
+    const groups = document.querySelectorAll<HTMLElement>('[data-uni-group]');
+    const apply = (filter: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      groups.forEach((g) => {
+        let visible = 0;
+        g.querySelectorAll<HTMLElement>('[data-entry-type]').forEach((li) => {
+          const show = filter === 'all' || li.dataset.entryType === filter;
+          li.hidden = !show;
+          if (show) {
+            visible++;
+            li.classList.add('in');
+          }
+        });
+        const empty = g.querySelector<HTMLElement>('[data-uni-empty]');
+        if (empty) empty.classList.toggle('hidden', visible > 0);
+      });
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'all')));
+  </script>
+</Base>

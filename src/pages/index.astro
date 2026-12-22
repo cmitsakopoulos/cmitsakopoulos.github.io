@@ -84,9 +84,7 @@ const ladder = [
   <style>
     details.mail-menu[open] .mail-caret { transform: rotate(180deg); }
     .ladder-grid { background-image: radial-gradient(rgb(255 255 255 / .07) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(90deg, transparent, #000 40%); }
-    .ladder-next { animation: ladder-spin 8s linear infinite; }
-    @keyframes ladder-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .ladder-next { animation: none; } }
+    .ladder-next { opacity: 0.9; }
   </style>
 
   <!-- Featured: current lab work and Mai An, given equal weight -->

@@ -5,11 +5,11 @@ import { getProjects, getCoursework, getPillars, projectCard, courseworkCard } f
 const [projects, coursework, pillars] = await Promise.all([getProjects(), getCoursework(), getPillars()]);
 const cards = [...projects.map(projectCard), ...coursework.map(courseworkCard)];
 ---
-<Base title="Projects" description="Every project and skill, each skill linked to the work that shows it.">
+<Base title="Projects" description="Software and research engineering projects, with every skill linked to the work that demonstrates it.">
   <section class="wrap pt-14 pb-24 md:pt-20">
     <p class="eyebrow eyebrow-line fade-up" style="--i:-3">Work</p>
-    <h1 class="fade-up mt-3 max-w-3xl text-4xl tracking-tight md:text-6xl" style="--i:-2">Projects and skills</h1>
-    <p class="fade-up mt-4 max-w-2xl text-lg text-ink-2" style="--i:-1">Each skill links to the projects, roles and coursework where I used it. Select one to filter.</p>
+    <h1 class="fade-up mt-3 max-w-3xl text-4xl tracking-tight md:text-6xl" style="--i:-2">Projects</h1>
+    <p class="fade-up mt-4 max-w-2xl text-lg text-ink-2" style="--i:-1">Software and research engineering builds. Pick a skill to filter, or toggle university work to see it alongside.</p>
     <div id="work" class="mt-12 scroll-mt-24"><Explorer client:load pillars={pillars} cards={cards} /></div>
   </section>
 </Base>
