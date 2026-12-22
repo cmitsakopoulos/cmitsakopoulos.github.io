@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { CYAN, NOTE, PATHS, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
+import { ACCENT, GLYPH, NOTE, ON_ACCENT, PATHS, badge, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
 
 // The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
-// (dark, the Cyan accent, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with one source chip and
+// (dark, the yellow accent, format badges, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with one source chip and
 // "In your library" first; the Select Quality sheet; the Library's "Analysing library" pill; Now Playing with the
 // queue sheet's List and Roadmap; the Hub tab's Network card and "Playing now"; the Party page. Songs are shapes,
 // not names. The copy is the site's own (it is tied to these drawings); facts are checked against the app.
@@ -22,6 +22,20 @@ const QUERY = 'late night';
 const S = { SEARCH: 0, KEEP: 1, LISTEN: 2, AUTO: 3, DEVICES: 4, FRIENDS: 5, PARTY: 6 };
 
 const HUES = [150, 210, 330, 30, 265, 180];
+
+// The mini player that rests above the dock, its progress a hairline along the top edge.
+const mini = (hue: number, at: number) => (
+  <div class="absolute inset-x-2.5 bottom-[3.1rem] overflow-hidden rounded-[1.1rem] border border-white/10 bg-[#1c1c1e]/95 backdrop-blur">
+    <span class="absolute inset-x-3 top-0 h-px bg-white/10"><span class="block h-full" style={{ width: `${at * 100}%`, background: `hsl(${hue} 80% 70%)` }} /></span>
+    <div class="flex items-center gap-2 p-1.5">
+      <span class="size-8 flex-none rounded-lg" style={cover(hue)} />
+      <span class="min-w-0 flex-1 space-y-1">{bar(64, 'bg-white/80')}{bar(40)}</span>
+      {icon(GLYPH.prev, 'size-3 text-white/80', true)}
+      <span class="flex" style={{ color: `hsl(${hue} 80% 76%)` }}>{icon(GLYPH.pause, 'size-4', true)}</span>
+      {icon(GLYPH.next, 'size-3 text-white/80', true)}
+    </div>
+  </div>
+);
 
 // The library map: four genre pockets of songs, placed once. The walk stays inside the playing song's pocket.
 const POCKETS = [
@@ -76,12 +90,12 @@ export default function MaiAnReel() {
     <div class="px-3.5 pt-7">
       <p class="text-xl font-bold tracking-tight">Search</p>
       <span class="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] font-semibold"
-        style={{ borderColor: `${CYAN}55`, color: CYAN, background: `${CYAN}14` }}>
-        <span class="size-1.5 rounded-full" style={{ background: CYAN }} />Qobuz
+        style={{ borderColor: `${ACCENT}55`, color: ACCENT, background: `${ACCENT}14` }}>
+        <span class="size-1.5 rounded-full" style={{ background: ACCENT }} />Qobuz
         <svg viewBox="0 0 10 10" class="size-2" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 4 3 3 3-3" /></svg>
       </span>
       <div class="mt-2.5 flex h-8 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 text-[0.7rem]">
-        {icon(FIND)}{typed}{beat === S.SEARCH && <span class="h-3 w-px animate-pulse" style={{ background: CYAN }} />}
+        {icon(FIND)}{typed}{beat === S.SEARCH && <span class="h-3 w-px animate-pulse" style={{ background: ACCENT }} />}
       </div>
       <div class="mt-2 flex rounded-full border border-white/15 p-0.5 text-center text-[0.6rem]">
         <span class="flex-1 rounded-full border border-white/15 bg-white/10 py-1 font-semibold text-[#A9B8FF]">Tracks</span>
@@ -100,10 +114,11 @@ export default function MaiAnReel() {
           <li key={i} class={`flex items-center gap-2.5 transition-all duration-500 ${i + 1 < shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
             {icon(NOTE, 'size-3 text-white/60', true)}
             <span class="flex-1 space-y-1">{bar(74 - i * 9, 'bg-white/80')}{bar(52 - i * 4)}</span>
-            {icon(DOWN, `size-3.5 ${beat === S.KEEP && i === 0 ? 'text-[#64D2FF]' : 'text-white/60'}`)}
+            <span class="flex" style={{ color: beat === S.KEEP && i === 0 ? ACCENT : 'rgba(255,255,255,.6)' }}>{icon(DOWN, 'size-3.5')}</span>
           </li>
         ))}
       </ul>
+      {mini(HUES[0], 0.4 + t * 0.04)}
       {tabs('Search')}
     </div>
   );
@@ -118,13 +133,13 @@ export default function MaiAnReel() {
   const keep = (
     <>
       <div class={`absolute inset-0 bg-black transition-opacity duration-500 ${sheetUp ? 'opacity-50' : 'opacity-0'}`} />
-      <div class={`absolute inset-x-1.5 bottom-1.5 rounded-[1.4rem] border border-white/12 bg-[#15181c]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-500 ${sheetUp ? 'translate-y-0' : 'translate-y-[110%]'}`}>
+      <div class={`absolute inset-x-1.5 bottom-1.5 rounded-[1.4rem] border border-white/12 bg-[#1c1c1e]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-500 ${sheetUp ? 'translate-y-0' : 'translate-y-[110%]'}`}>
         {sheetHandle}
         <p class="mt-2.5 text-[0.8rem] font-bold">Select Quality</p>
         <ul class="mt-2 space-y-1">
           {TIERS.map(([title, sub, d, fill], i) => (
             <li key={title} class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors duration-300"
-              style={pick && i === 2 ? { background: `${CYAN}22` } : undefined}>
+              style={pick && i === 2 ? { background: `${ACCENT}22` } : undefined}>
               {icon(d, 'size-4 text-white/80', fill)}
               <span class="flex-1 leading-tight">
                 <span class="block text-[0.68rem] font-semibold">{title}</span>
@@ -134,8 +149,8 @@ export default function MaiAnReel() {
           ))}
         </ul>
       </div>
-      <div class={`absolute inset-x-2.5 bottom-16 flex items-center gap-2 rounded-xl border border-white/10 bg-[#24282e] px-2.5 py-2 text-[0.55rem] transition-all duration-500 ${snack ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
-        {icon(DOWN, 'size-3 text-[#64D2FF]')}
+      <div class={`absolute inset-x-2.5 bottom-[6.4rem] flex items-center gap-2 rounded-xl border border-white/10 bg-[#2c2c2e] px-2.5 py-2 text-[0.55rem] transition-all duration-500 ${snack ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+        <span class="flex" style={{ color: ACCENT }}>{icon(DOWN, 'size-3')}</span>
         <span>Added “Late Night” to downloads (HIRES).</span>
       </div>
     </>
@@ -143,7 +158,8 @@ export default function MaiAnReel() {
 
   // ── It listens: the library, with the analysis running in the activity pill ──
   const done = Math.round(1280 * (0.3 + clamp(t) * 0.12));
-  const FORMATS = ['FLAC', 'FLAC', 'MP3', 'FLAC', 'M4A', 'FLAC', 'WAV', 'FLAC'];
+  const FORMATS = ['FLAC', 'FLAC', 'MP3', 'FLAC', 'M4A', 'FLAC', 'FLAC', 'MP3'];
+  const TIMES = ['4:12', '3:47', '5:03', '4:40', '3:21', '6:05', '3:58', '4:29'];
   const listen = (
     <div class="px-3.5 pt-7">
       <p class="flex items-baseline gap-1.5"><span class="text-xl font-bold tracking-tight">Library</span><span class="text-[0.55rem] text-white/50">1,280 tracks</span></p>
@@ -153,22 +169,24 @@ export default function MaiAnReel() {
       <ul class="mt-3 space-y-2.5">
         {FORMATS.map((f, i) => (
           <li key={i} class="flex items-center gap-2">
-            <span class={`w-8 flex-none rounded border py-px text-center text-[0.42rem] font-semibold ${f === 'MP3' || f === 'M4A' ? 'border-emerald-300/40 text-emerald-300' : 'border-sky-300/40 text-sky-300'}`}>{f}</span>
+            {badge(f)}
             <span class="flex-1 space-y-1">{bar(70 - ((i * 13) % 30), 'bg-white/80')}{bar(40 + ((i * 7) % 20))}</span>
+            <span class="text-[0.48rem] tabular-nums text-[#8e8e93]">{TIMES[i]}</span>
           </li>
         ))}
       </ul>
-      <div class="absolute inset-x-2.5 bottom-[3.4rem] overflow-hidden rounded-2xl border border-white/12 bg-[#15181c]/90 backdrop-blur">
+      <div class="absolute inset-x-2.5 bottom-[6.4rem] overflow-hidden rounded-2xl border border-white/12 bg-[#1c1c1e]/90 backdrop-blur">
         <div class="flex items-center gap-2 px-2.5 py-2">
-          <span class="grid size-6 flex-none place-items-center rounded-md" style={{ background: `${CYAN}22` }}>{levels(t, [4, 8, 6])}</span>
+          <span class="grid size-6 flex-none place-items-center rounded-md" style={{ background: `${ACCENT}22` }}>{levels(t, [4, 8, 6])}</span>
           <span class="flex-1 leading-tight">
             <span class="block text-[0.62rem] font-semibold">Analysing library</span>
             <span class="block text-[0.5rem] tabular-nums text-white/50">{done.toLocaleString('en-GB')} / 1,280 tracks</span>
           </span>
-          <span class="text-[0.55rem] font-semibold tabular-nums" style={{ color: CYAN }}>{Math.round((done / 1280) * 100)}%</span>
+          <span class="text-[0.55rem] font-semibold tabular-nums" style={{ color: ACCENT }}>{Math.round((done / 1280) * 100)}%</span>
         </div>
-        <span class="block h-0.5" style={{ width: `${(done / 1280) * 100}%`, background: CYAN }} />
+        <span class="block h-0.5" style={{ width: `${(done / 1280) * 100}%`, background: ACCENT }} />
       </div>
+      {mini(HUES[4], 0.3 + t * 0.04)}
       {tabs('Library')}
     </div>
   );
@@ -181,23 +199,22 @@ export default function MaiAnReel() {
     <div class="absolute inset-0 px-4 pt-7" style={{ background: `linear-gradient(180deg, hsl(${HUES[1]} 45% 13%), #050608 75%)` }}>
       <div class="flex items-center justify-between">
         {icon('m3 6 5 5 5-5', 'size-3.5 text-white/60')}
-        <span class="flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold" style={{ borderColor: `${CYAN}44`, background: `${CYAN}14` }}>
-          <svg viewBox="0 0 16 16" class="size-2.5" fill="none" stroke={CYAN} stroke-width="1.8"><path d="M2 4h9M2 8h9M2 12h6" /></svg>Queue
+        <span class="flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold" style={{ borderColor: `${ACCENT}44`, background: `${ACCENT}14` }}>
+          <svg viewBox="0 0 16 16" class="size-2.5" fill="none" stroke={ACCENT} stroke-width="1.8"><path d="M2 4h9M2 8h9M2 12h6" /></svg>Queue
         </span>
       </div>
       <div class="mx-auto mt-6 size-44 rounded-xl shadow-lg" style={cover(HUES[1])} />
-      <p class="mt-4 text-center text-[0.55rem] font-semibold tracking-wider" style={{ color: CYAN }}>NOW PLAYING</p>
+      <p class="mt-4 text-center text-[0.55rem] font-semibold tracking-wider" style={{ color: ACCENT }}>NOW PLAYING</p>
       <div class="mx-auto mt-1.5 w-32 space-y-1.5">{bar(100, 'bg-white/90', 'h-2')}<span class="mx-auto block w-3/4">{bar(100)}</span></div>
       <div class="relative mt-4 h-1 rounded-full bg-white/15">
         <span class="absolute inset-y-0 left-0 rounded-full bg-white/60" style={{ width: `${prog * 100}%` }} />
         <span class="absolute -top-1 size-3 -translate-x-1/2 rounded-full bg-white" style={{ left: `${prog * 100}%` }} />
       </div>
       <p class="mt-4 text-[0.45rem] font-semibold tracking-wider text-white/50">{auto ? 'AUTO-PLAY' : 'IN ORDER'}</p>
-      <div class="mt-1 flex w-20 items-center justify-around rounded-full bg-white/10 py-1.5">
-        {icon('M2 4h3l6 8h3M2 12h3l6-8h3', 'size-3 text-white/50')}
-        <span class={auto ? 'text-[#64D2FF]' : 'text-white/50'}>
-          {icon('M7 1l1.3 3.7L12 6 8.3 7.3 7 11 5.7 7.3 2 6l3.7-1.3zM12.5 9l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z', 'size-3', true)}
-        </span>
+      <div class="relative mt-1 flex w-20 rounded-full bg-white/10 p-0.5">
+        <span class={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 ${auto ? 'translate-x-full' : ''}`} style={{ background: ACCENT }} />
+        <span class="relative grid flex-1 place-items-center py-1" style={{ color: auto ? '#8e8e93' : ON_ACCENT }}>{icon(GLYPH.shuffle, 'size-3')}</span>
+        <span class="relative grid flex-1 place-items-center py-1" style={{ color: auto ? ON_ACCENT : '#8e8e93' }}>{icon(GLYPH.sparkle, 'size-3', true)}</span>
       </div>
       <div class="mt-4 flex items-center justify-center gap-7">
         {icon('M12 3v10L5 8zM3 3h1.6v10H3z', 'size-4 text-white', true)}
@@ -218,14 +235,14 @@ export default function MaiAnReel() {
     </div>
   );
   const queueSheet = (
-    <div class={`absolute inset-x-0 bottom-0 h-[78%] rounded-t-[1.5rem] border-t border-white/12 bg-[#101316]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-700 ${sheet ? 'translate-y-0' : 'translate-y-full'}`}>
+    <div class={`absolute inset-x-0 bottom-0 h-[78%] rounded-t-[1.5rem] border-t border-white/12 bg-[#141416]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-700 ${sheet ? 'translate-y-0' : 'translate-y-full'}`}>
       {sheetHandle}
       <p class="mt-2 text-[0.8rem] font-bold">{map ? 'Queue Roadmap' : 'Playing Next'}</p>
       <p class="text-[0.5rem] text-white/45">5 tracks remaining</p>
       <div class="mt-2 flex rounded-full border border-white/15 p-0.5 text-center text-[0.55rem]">
         {['List', 'Roadmap'].map((l, i) => {
           const on = (i === 1) === map;
-          return <span key={l} class={`flex-1 rounded-full py-1 ${on ? 'font-semibold' : 'text-white/50'}`} style={on ? { background: `${CYAN}22`, color: CYAN } : undefined}>{l}</span>;
+          return <span key={l} class={`flex-1 rounded-full py-1 ${on ? 'font-semibold' : 'text-white/50'}`} style={on ? { background: `${ACCENT}22`, color: ACCENT } : undefined}>{l}</span>;
         })}
       </div>
       {!map ? (
@@ -237,7 +254,7 @@ export default function MaiAnReel() {
           </div>
           {row(HUES[3], 60)}
           <p class="flex items-center gap-1 px-1.5 pt-1 text-[0.5rem]">
-            <span class="font-bold" style={{ color: CYAN }}>∞ AUTO-PLAY</span>
+            <span class="font-bold" style={{ color: ACCENT }}>∞ AUTO-PLAY</span>
             <span class="text-white/45">{next > 0 ? 'from this song' : 'finding similar songs…'}</span>
           </p>
           {[200, 215, 190, 205].map((h, i) => (
@@ -248,13 +265,13 @@ export default function MaiAnReel() {
         <svg viewBox="0 0 200 170" class="mt-2 w-full">
           {POCKETS.map((p, k) => <circle key={k} cx={p.x} cy={p.y} r={k ? 30 : 44} fill={`hsl(${p.h} 70% 55% / .08)`} />)}
           {DOTS.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r="1.6" fill={`hsl(${d.h} 70% 62% / .55)`} />)}
-          <polyline points={WALK.map((p) => p.join(',')).join(' ')} fill="none" stroke={CYAN} stroke-width="1.4"
+          <polyline points={WALK.map((p) => p.join(',')).join(' ')} fill="none" stroke={ACCENT} stroke-width="1.4"
             stroke-linecap="round" stroke-linejoin="round" pathLength={1} stroke-dasharray="1" stroke-dashoffset={1 - walk} />
-          <circle cx={WALK[0][0]} cy={WALK[0][1]} r={6 + Math.sin(t * 9) * 1.2} fill="none" stroke={CYAN} stroke-opacity=".5" />
-          <circle cx={WALK[0][0]} cy={WALK[0][1]} r="3.6" fill={CYAN} />
+          <circle cx={WALK[0][0]} cy={WALK[0][1]} r={6 + Math.sin(t * 9) * 1.2} fill="none" stroke={ACCENT} stroke-opacity=".5" />
+          <circle cx={WALK[0][0]} cy={WALK[0][1]} r="3.6" fill={ACCENT} />
           {WALK.slice(1).map(([x, y], i) => (
             <g key={i} opacity={walk >= (i + 1) / 4 - 0.02 ? 1 : 0} style={{ transition: 'opacity .3s' }}>
-              <circle cx={x} cy={y} r="5" fill="#101316" stroke={CYAN} stroke-width="1" />
+              <circle cx={x} cy={y} r="5" fill="#141416" stroke={ACCENT} stroke-width="1" />
               <text x={x} y={y + 2.2} text-anchor="middle" font-size="6" font-weight="700" fill="#fff">{i + 1}</text>
             </g>
           ))}
@@ -272,8 +289,8 @@ export default function MaiAnReel() {
   const along = (f: number) => [N.server[0] + (N.phone[0] - N.server[0]) * f, N.server[1] + (N.phone[1] - N.server[1]) * f];
   const node = (x: number, y: number, name: string, sub: string, on: boolean, glyph: string) => (
     <g>
-      <circle cx={x} cy={y} r="12" fill={on ? `${CYAN}22` : '#15181c'} stroke={on ? CYAN : 'rgba(255,255,255,.3)'} stroke-width="1.2" />
-      <path d={glyph} transform={`translate(${x - 6} ${y - 6}) scale(.75)`} fill="none" stroke={on ? CYAN : 'rgba(255,255,255,.7)'} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx={x} cy={y} r="12" fill={on ? '#30D15822' : '#1c1c1e'} stroke={on ? '#30D158' : 'rgba(255,255,255,.3)'} stroke-width="1.2" />
+      <path d={glyph} transform={`translate(${x - 6} ${y - 6}) scale(.75)`} fill="none" stroke={on ? '#30D158' : 'rgba(255,255,255,.7)'} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
       <text x={x} y={y + 22} text-anchor="middle" font-size="7.5" font-weight="600" fill="#fff">{name}</text>
       <text x={x} y={y + 31} text-anchor="middle" font-size="6" fill="rgba(255,255,255,.5)">{sub}</text>
     </g>
@@ -287,8 +304,8 @@ export default function MaiAnReel() {
           <line x1={N.server[0]} y1={N.server[1]} x2={N.mac[0]} y2={N.mac[1]} stroke="rgba(255,255,255,.22)" stroke-width="1.2" />
           <line x1={N.phone[0]} y1={N.phone[1]} x2={N.mac[0]} y2={N.mac[1]} stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="2 3" />
           <line x1={N.server[0]} y1={N.server[1]} x2={N.phone[0]} y2={N.phone[1]} stroke={P.c} stroke-width="2" stroke-dasharray={P.dash} stroke-linecap="round" style={{ transition: 'stroke .4s' }} />
-          {phase === 2 && <circle cx={(N.server[0] + N.phone[0]) / 2} cy={(N.server[1] + N.phone[1]) / 2} r="3.2" fill="#101316" stroke={P.c} stroke-width="1.2" />}
-          {[0, 1, 2].map((k) => { const [x, y] = along((t * 2.6 + k / 3) % 1); return <circle key={k} cx={x} cy={y} r="1.9" fill={CYAN} />; })}
+          {phase === 2 && <circle cx={(N.server[0] + N.phone[0]) / 2} cy={(N.server[1] + N.phone[1]) / 2} r="3.2" fill="#141416" stroke={P.c} stroke-width="1.2" />}
+          {[0, 1, 2].map((k) => { const [x, y] = along((t * 2.6 + k / 3) % 1); return <circle key={k} cx={x} cy={y} r="1.9" fill={ACCENT} />; })}
           {node(N.server[0], N.server[1], 'Server', 'always on', false, 'M3 2h10v4H3zM3 10h10v4H3zM5 4h.01M5 12h.01')}
           {node(N.mac[0], N.mac[1], 'Companion', 'Mac', false, 'M3 3h10v7H3zM1 13h14')}
           {node(N.phone[0], N.phone[1], 'This phone', phase ? 'away' : 'home', true, 'M5 1h6v14H5zM7.5 12.5h1')}
@@ -298,13 +315,8 @@ export default function MaiAnReel() {
           Server · Online · {P.word} · {P.ms}
         </p>
       </div>
-      <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Streaming now</p>
-      <div class="mt-1.5 flex items-center gap-2">
-        <span class="size-7 flex-none rounded-md" style={cover(HUES[4])} />
-        <span class="flex-1 space-y-1">{bar(66, 'bg-white/80')}{bar(42)}</span>
-        {levels(t, [3, 7, 5, 8])}
-      </div>
-      <p class="mt-1 text-[0.48rem] text-white/45">Original quality, from the server</p>
+      <p class="mt-2 text-[0.55rem] text-white/45">Original quality, from the server</p>
+      {mini(HUES[4], 0.2 + t * 0.2)}
       {tabs('Hub')}
     </div>
   );
@@ -330,20 +342,20 @@ export default function MaiAnReel() {
         <div class="mt-2 flex items-center justify-between">
           <span class="rounded-full border border-emerald-300/40 px-1.5 py-px text-[0.45rem] font-semibold text-emerald-300">You have this</span>
           <span class="rounded-full border px-2 py-0.5 text-[0.5rem] font-semibold transition-colors duration-200"
-            style={tapped ? { background: `${CYAN}44`, borderColor: CYAN } : { borderColor: `${CYAN}55`, color: CYAN }}>{along2 ? 'Leave' : 'Listen along'}</span>
+            style={tapped ? { background: `${ACCENT}44`, borderColor: ACCENT } : { borderColor: `${ACCENT}55`, color: ACCENT }}>{along2 ? 'Leave' : 'Listen along'}</span>
         </div>
       </div>
       <p class="mt-4 text-[0.55rem] font-semibold text-white/55">Messages</p>
       <div class="mt-1.5 space-y-2.5">
         <div class="flex items-center gap-2">
-          <span class="grid size-7 flex-none place-items-center rounded-full text-[0.6rem] font-bold" style={{ background: `${CYAN}22`, color: CYAN }}>J</span>
+          <span class="grid size-7 flex-none place-items-center rounded-full text-[0.6rem] font-bold" style={{ background: `${ACCENT}22`, color: ACCENT }}>J</span>
           <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">Jarvis</span><span class="block text-[0.48rem] text-white/45">Your library assistant</span></span>
         </div>
         <div class="flex items-center gap-2">
           {av('A', 300)}
           <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">Alex</span>
             <span class="block text-[0.48rem] text-white/45">{card ? 'Sent you a song' : 'You: that one’s great'}</span></span>
-          {card && <span class="size-1.5 rounded-full" style={{ background: CYAN }} />}
+          {card && <span class="size-1.5 rounded-full" style={{ background: ACCENT }} />}
         </div>
         <div class={`ml-9 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] p-1.5 transition-all duration-500 ${card ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'}`}>
           <span class="size-6 flex-none rounded" style={cover(HUES[2])} />
@@ -373,7 +385,7 @@ export default function MaiAnReel() {
         </span>
       </div>
       <p class="mt-3 flex gap-1.5 text-[0.48rem]">
-        {['Add songs', 'Vote to skip'].map((x) => <span key={x} class="rounded-full px-2 py-0.5 font-semibold" style={{ background: `${CYAN}1f`, color: CYAN }}>✓ {x}</span>)}
+        {['Add songs', 'Vote to skip'].map((x) => <span key={x} class="rounded-full px-2 py-0.5 font-semibold" style={{ background: `${ACCENT}1f`, color: ACCENT }}>✓ {x}</span>)}
       </p>
       <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Guests</p>
       <div class="mt-1.5 space-y-2">
