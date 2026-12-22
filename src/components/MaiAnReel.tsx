@@ -3,13 +3,13 @@ import type { JSX } from 'preact';
 import { ACCENT, GLYPH, NOTE, ON_ACCENT, PATHS, badge, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
 
 // The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
-// (dark, the yellow accent, format badges, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with one source chip and
-// "In your library" first; the Select Quality sheet; the Library's "Analysing library" pill; Now Playing with the
+// (dark, the yellow accent, format badges, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with the Soulseek chip
+// inside the bar and "In your library" first; the Select Quality sheet; the Library's "Analysing library" pill; Now Playing with the
 // queue sheet's List and Roadmap; the Hub tab's Network card and "Playing now"; the Party page. Songs are shapes,
 // not names. The copy is the site's own (it is tied to these drawings); facts are checked against the app.
 type Beat = { id: string; line: string; sub: string; ms: number };
 const BEATS: Beat[] = [
-  { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and one source at a time: Qobuz, Deezer or Soulseek. Songs you already own come first.' },
+  { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and Soulseek in one search. Songs you already own come first; each result shows its format and whether the sharer has a free slot.' },
   { id: 'keep', ms: 3600, line: 'Download', sub: 'Choose the quality for each download. It arrives tagged, with artwork, and joins the library on every device.' },
   { id: 'listen', ms: 3600, line: 'Analyse', sub: 'The phone measures tempo, key and timbre for every song and maps the library by how it sounds.' },
   { id: 'auto', ms: 6400, line: 'Auto-play', sub: 'Start from any song and auto-play continues within its genre. Your own picks stay first, and the Roadmap shows the path ahead.' },
@@ -22,6 +22,10 @@ const QUERY = 'late night';
 const S = { SEARCH: 0, KEEP: 1, LISTEN: 2, AUTO: 3, DEVICES: 4, FRIENDS: 5, PARTY: 6 };
 
 const HUES = [150, 210, 330, 30, 265, 180];
+
+const SLSK = '#9DDABB'; // the app's Soulseek source colour
+// Soulseek's track rows: the file's format and whether the person sharing it has a free slot.
+const FOUND: [string, boolean][] = [['FLAC', true], ['FLAC', true], ['MP3', false], ['FLAC', true]];
 
 // The mini player that rests above the dock, its progress a hairline along the top edge.
 const mini = (hue: number, at: number) => (
@@ -48,6 +52,7 @@ const DOTS = POCKETS.flatMap((p, k) => Array.from({ length: p.n }, (_, i) => {
 const WALK = [[100, 96], [118, 80], [136, 95], [152, 81], [166, 102]];
 
 const DOWN = 'M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10';
+const GET = 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM8 4.8v6M5.6 8.6 8 11l2.4-2.4'; // a row's download button
 const FIND = 'M10.5 10.5 14 14M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0';
 
 
@@ -83,38 +88,56 @@ export default function MaiAnReel() {
     return () => cancelAnimationFrame(raf);
   }, [live, held]);
 
-  // ── Search: the query types itself, your own copy shows first, then the source's results ──
+  // ── Search: the query types itself beside the Soulseek chip, your own copy shows first, then Soulseek's files ──
   const typed = beat === S.SEARCH ? QUERY.slice(0, Math.round(clamp(t * 2.2) * QUERY.length)) : QUERY;
   const shown = beat === S.SEARCH ? Math.max(0, Math.floor((t - 0.45) * 12)) : 5;
+  // After the quality is picked, the first row's button turns into a progress ring, then a tick.
+  const got = beat === S.KEEP ? clamp((t - 0.66) / 0.26) : 0;
+  const get = (i: number) => {
+    if (i === 0 && got >= 1) return <span class="flex text-emerald-400">{icon('m3 8.5 3.5 3.5L13 4.5', 'size-4')}</span>;
+    if (i === 0 && got > 0) return (
+      <svg viewBox="0 0 16 16" class="size-4 -rotate-90" fill="none" stroke-width="2">
+        <circle cx="8" cy="8" r="6" stroke="rgba(255,255,255,.15)" />
+        <circle cx="8" cy="8" r="6" stroke={ACCENT} pathLength={1} stroke-dasharray="1" stroke-dashoffset={1 - got} />
+      </svg>
+    );
+    return <span class="flex" style={{ color: beat === S.KEEP && i === 0 ? ACCENT : 'rgba(255,255,255,.55)' }}>{icon(GET, 'size-4')}</span>;
+  };
   const search = (
     <div class="px-3.5 pt-7">
-      <p class="text-xl font-bold tracking-tight">Search</p>
-      <span class="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] font-semibold"
-        style={{ borderColor: `${ACCENT}55`, color: ACCENT, background: `${ACCENT}14` }}>
-        <span class="size-1.5 rounded-full" style={{ background: ACCENT }} />Qobuz
-        <svg viewBox="0 0 10 10" class="size-2" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 4 3 3 3-3" /></svg>
-      </span>
-      <div class="mt-2.5 flex h-8 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 text-[0.7rem]">
-        {icon(FIND)}{typed}{beat === S.SEARCH && <span class="h-3 w-px animate-pulse" style={{ background: ACCENT }} />}
+      <p class="flex items-center justify-between">
+        <span class="text-xl font-bold tracking-tight">Search</span>
+        <span class="flex items-center gap-3 text-white/55">
+          {icon('M2 4h12M4.5 8h7M7 12h2', 'size-3.5')}
+          {icon('M8 2.5a5.5 5.5 0 1 1-5.3 7M2.5 3v3.5H6M8 5v3.2l2 1.3', 'size-3.5')}
+          {icon('M8 5.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4', 'size-3.5')}
+        </span>
+      </p>
+      <div class="mt-2.5 flex h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] pl-1 pr-3 text-[0.68rem]">
+        <span class="inline-flex flex-none items-center gap-1 rounded-full border px-2 py-1 text-[0.58rem] font-bold"
+          style={{ borderColor: `${SLSK}66`, color: SLSK, background: `${SLSK}29` }}>
+          <span class="size-1.5 rounded-full" style={{ background: SLSK }} />Soulseek
+          <svg viewBox="0 0 10 10" class="size-2" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 4 3 3 3-3" /></svg>
+        </span>
+        <span class="flex min-w-0 items-center gap-px whitespace-nowrap">{typed}{beat === S.SEARCH && <span class="h-3 w-px animate-pulse" style={{ background: ACCENT }} />}</span>
       </div>
       <div class="mt-2 flex rounded-full border border-white/15 p-0.5 text-center text-[0.6rem]">
-        <span class="flex-1 rounded-full border border-white/15 bg-white/10 py-1 font-semibold text-[#A9B8FF]">Tracks</span>
-        <span class="flex-1 py-1 text-white/55">Albums</span>
-        <span class="flex-1 py-1 text-white/55">Artists</span>
+        <span class="flex-1 py-1 text-white/55">Folders</span>
+        <span class="flex-1 rounded-full border border-white/15 bg-white/10 py-1 font-semibold" style={{ color: ACCENT }}>Tracks</span>
       </div>
-      <div class={`mt-3 transition-opacity duration-500 ${shown > 0 ? 'opacity-100' : 'opacity-0'}`}>
-        <p class="text-[0.55rem] font-semibold text-white/55">In your library</p>
-        <div class="mt-1.5 flex items-center gap-2">
-          <span class="size-7 flex-none rounded-md" style={cover(HUES[0])} />
-          <span class="flex-1 space-y-1">{bar(62, 'bg-white/80')}{bar(38)}</span>
-        </div>
+      <div class={`mt-3 flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[0.6rem] transition-opacity duration-500 ${shown > 0 ? 'opacity-100' : 'opacity-0'}`}>
+        <span class="flex" style={{ color: ACCENT }}>{icon('M3 3v10M6 3v10M9 3.5l3.5 9.5', 'size-3')}</span>
+        <span class="font-semibold">In your library</span>
+        <span class="rounded-full bg-white/10 px-1.5 text-[0.5rem] font-bold text-white/70">1</span>
+        <span class="ml-auto font-semibold" style={{ color: ACCENT }}>Show (1)</span>
       </div>
       <ul class="mt-3 space-y-3">
-        {[0, 1, 2, 3].map((i) => (
-          <li key={i} class={`flex items-center gap-2.5 transition-all duration-500 ${i + 1 < shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
-            {icon(NOTE, 'size-3 text-white/60', true)}
-            <span class="flex-1 space-y-1">{bar(74 - i * 9, 'bg-white/80')}{bar(52 - i * 4)}</span>
-            <span class="flex" style={{ color: beat === S.KEEP && i === 0 ? ACCENT : 'rgba(255,255,255,.6)' }}>{icon(DOWN, 'size-3.5')}</span>
+        {FOUND.map(([f, free], i) => (
+          <li key={i} class={`flex items-center gap-2 transition-all duration-500 ${i + 1 < shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+            {badge(f)}
+            <span class="flex-1 space-y-1">{bar(78 - i * 8, 'bg-white/80')}{bar(62 - i * 5)}</span>
+            <span class={`size-2 flex-none rounded-full ${free ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+            <span class="grid size-5 flex-none place-items-center">{get(i)}</span>
           </li>
         ))}
       </ul>
@@ -126,9 +149,9 @@ export default function MaiAnReel() {
   // ── Keep it: Select Quality rises, Hi-Res is picked, the sheet goes and the snack bar confirms ──
   const sheetUp = beat === S.KEEP && t > 0.08 && t < 0.62, pick = beat === S.KEEP && t > 0.36, snack = beat === S.KEEP && t > 0.66;
   const TIERS: [string, string, string, boolean][] = [
-    ['High', 'MP3 / AAC 320kbps', NOTE, true],
+    ['High', 'MP3 / AAC 320 kbps (converted if needed)', NOTE, true],
     ['CD Quality', '16-bit FLAC', 'M8 14.5a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM8 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z', false],
-    ['Hi-Res', '24-bit FLAC', 'M2 3.5h12v9H2zM4.5 6v4M4.5 8h2.5M7 6v4M10 6v4h1.2a1.8 1.8 0 0 0 0-4z', false],
+    ['Hi-Res', 'Best available, as it is', 'M2 3.5h12v9H2zM4.5 6v4M4.5 8h2.5M7 6v4M10 6v4h1.2a1.8 1.8 0 0 0 0-4z', false],
   ];
   const keep = (
     <>
@@ -136,11 +159,12 @@ export default function MaiAnReel() {
       <div class={`absolute inset-x-1.5 bottom-1.5 rounded-[1.4rem] border border-white/12 bg-[#1c1c1e]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-500 ${sheetUp ? 'translate-y-0' : 'translate-y-[110%]'}`}>
         {sheetHandle}
         <p class="mt-2.5 text-[0.8rem] font-bold">Select Quality</p>
-        <ul class="mt-2 space-y-1">
+        <span class="mt-1.5 block w-24">{bar(100)}</span>
+        <ul class="mt-2.5 space-y-1">
           {TIERS.map(([title, sub, d, fill], i) => (
             <li key={title} class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors duration-300"
               style={pick && i === 2 ? { background: `${ACCENT}22` } : undefined}>
-              {icon(d, 'size-4 text-white/80', fill)}
+              {icon(d, 'size-4 flex-none text-white/80', fill)}
               <span class="flex-1 leading-tight">
                 <span class="block text-[0.68rem] font-semibold">{title}</span>
                 <span class="block text-[0.55rem] text-white/55">{sub}</span>

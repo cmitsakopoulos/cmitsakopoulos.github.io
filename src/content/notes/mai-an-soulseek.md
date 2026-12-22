@@ -12,5 +12,3 @@ Three rules are enforced in code, not left to settings:
 - **VPN only.** The engine will not connect without a VPN carrying all traffic, and if the VPN drops, Soulseek drops at the same moment.
 - **Offline by default.** Nothing connects until a session is started, and it logs out when the downloads finish.
 - **Always visible.** A notification and a banner stay up for every second it is online.
-
-Qobuz and Deezer sit in the same search and need the listener's own subscription.

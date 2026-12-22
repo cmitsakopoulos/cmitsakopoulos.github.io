@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
+import SiteSearch from '../../components/SiteSearch.astro';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
 import { maianDocs } from '../../lib/maianDocs';
@@ -36,6 +37,8 @@ const H2 = 'mt-3 max-w-4xl text-4xl tracking-tight md:text-6xl';
 const LEDE = 'mt-5 max-w-2xl text-ink-2 md:text-lg';
 const docs = await maianDocs();
 const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
+// The app dropped Qobuz and Deezer; the mirrored notice still comes from the last published release, so drop that sentence.
+const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
 ---
 <Base title="Mai An" description={p.data.tagline} image={p.data.image?.src}>
   <div data-pagefind-body>
@@ -46,7 +49,12 @@ const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
     <a class="btn" href="/projects/mai-an/changelog/">Release notes</a>
     <a class="btn" href={repoUrl} rel="noopener">Source on GitHub</a>
   </div>
-  <p class="wrap mt-6 max-w-2xl text-sm text-ink-3 fade-up" style="--i:1">I'm a bioinformatician by training, not a professional software engineer. Mai An is a passion project; advice and contributions are welcome.</p>
+  <div class="wrap mt-6 fade-up" style="--i:1"><p class="max-w-2xl text-sm text-ink-3">I'm a bioinformatician by training, not a professional software engineer. Mai An is a passion project; advice and contributions are welcome.</p></div>
+  {docs.length > 0 && (
+    <div class="wrap mt-8 fade-up" style="--i:1">
+      <SiteSearch class="max-w-2xl" placeholder="Search the docs and release notes" />
+    </div>
+  )}
 
   <section class="wrap mt-16 fade-up" style="--i:2" aria-label="What the app does">
     <MaiAnReel client:visible />
@@ -100,7 +108,7 @@ const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
       <p class="eyebrow eyebrow-line">Built with</p>
       <h2 class="mt-2 text-3xl">A collaborative project</h2>
       <p class="mt-3 text-ink-2">Mai An is open to contributions.{names.length > 0 && ` Contributors: ${m.collaborators.map((c) => `${c.name} (${c.role})`).join('; ')}.`}</p>
-      <p class="mt-3 text-sm text-ink-3">{m.notice}</p>
+      <p class="mt-3 text-sm text-ink-3">{notice}</p>
     </div>
     <div><RepoMeta repo="Mai-An-Lab" languages={m.languages.join(', ')} /></div>
   </section>
