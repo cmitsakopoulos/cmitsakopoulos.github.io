@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { CYAN, NOTE, PATHS, bar, clamp, cover, icon, levels } from './maiAnKit';
 
 // The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
 // (dark, the Cyan accent, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with one source chip and
@@ -18,17 +19,9 @@ const BEATS: Beat[] = [
 ];
 
 const QUERY = 'late night';
-const CYAN = '#64D2FF';
 const S = { SEARCH: 0, KEEP: 1, LISTEN: 2, AUTO: 3, DEVICES: 4, FRIENDS: 5, PARTY: 6 };
 
-// Covers drawn as soft fields of colour on a dark base.
-const cover = (h: number) => ({
-  background: `radial-gradient(circle at 30% 35%, hsl(${h} 70% 55% / .85), transparent 55%),
-    radial-gradient(circle at 75% 70%, hsl(${(h + 50) % 360} 70% 50% / .8), transparent 50%),
-    linear-gradient(135deg, hsl(${h} 35% 14%), hsl(${(h + 30) % 360} 40% 7%))`,
-});
 const HUES = [150, 210, 330, 30, 265, 180];
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
 
 // The library map: four genre pockets of songs, placed once. The walk stays inside the playing song's pocket.
 const POCKETS = [
@@ -40,20 +33,9 @@ const DOTS = POCKETS.flatMap((p, k) => Array.from({ length: p.n }, (_, i) => {
 }));
 const WALK = [[100, 96], [118, 80], [136, 95], [152, 81], [166, 102]];
 
-const NOTE = 'M10 2v7.3A2.5 2.5 0 1 1 8.5 7V2z';
 const DOWN = 'M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10';
 const FIND = 'M10.5 10.5 14 14M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0';
 
-const bar = (w: number, c = 'bg-white/25', h = 'h-1.5') => <span class={`block ${h} rounded-full ${c}`} style={{ width: `${w}%` }} />;
-const icon = (d: string, cls = 'size-3 text-white/60', fill = false) => (
-  <svg viewBox="0 0 16 16" class={`flex-none ${cls}`} fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'}
-    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>
-);
-const levels = (t: number, hs: number[]) => (
-  <span class="flex h-3 items-end gap-px">
-    {hs.map((h, k) => <span key={k} class="w-0.5 rounded-sm" style={{ height: `${h + Math.round(Math.sin(t * 20 + k) * 1.5)}px`, background: CYAN }} />)}
-  </span>
-);
 const tabs = (on: 'Hub' | 'Search' | 'Library') => (
   <div class="absolute inset-x-2.5 bottom-3 flex items-center rounded-full border border-white/15 bg-white/[0.06] p-1 text-center text-[0.62rem] backdrop-blur">
     {(['Hub', 'Search', 'Library'] as const).map((l) => (
@@ -293,12 +275,8 @@ export default function MaiAnReel() {
   // ── Devices: the Hub's Network card. A song streams from the server; the phone leaves home and the same link
   // moves from Wi-Fi to a direct route across the internet, then through a relay. Colours follow the app's legend. ──
   const phase = beat === S.DEVICES ? (t < 0.36 ? 0 : t < 0.7 ? 1 : 2) : 0;
-  const PATHS = [
-    { word: 'Wi-Fi', ms: '12 ms', c: '#30D158', dash: '1.6 3' },
-    { word: 'Internet · direct', ms: '48 ms', c: '#0A84FF', dash: '6 3' },
-    { word: 'Relay · Europe', ms: '91 ms', c: '#BF5AF2', dash: '1 2.6' },
-  ];
-  const P = PATHS[phase];
+  const ROUTE = [PATHS.wifi, PATHS.direct, PATHS.relay];
+  const P = ROUTE[phase];
   const N = { server: [105, 24], mac: [178, 92], phone: [32, 92] } as const;
   const along = (f: number) => [N.server[0] + (N.phone[0] - N.server[0]) * f, N.server[1] + (N.phone[1] - N.server[1]) * f];
   const node = (x: number, y: number, name: string, sub: string, on: boolean, glyph: string) => (

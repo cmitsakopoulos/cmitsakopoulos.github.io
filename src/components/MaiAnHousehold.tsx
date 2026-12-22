@@ -1,440 +1,314 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useSmall } from '../lib/useSmall';
+import { CYAN, NOTE, PATHS, bar, clamp, cover, icon, levels } from './maiAnKit';
 
-// The household as one demo: a phone, a Companion and a server, the paths between them, and three lenses
-// (Connections, Sync, Music) like the app's own Network page. It plays its first moment once, on view, and then
-// stays still: things move only while a moment plays. Either computer can be taken away with its ×: the phone
-// works on its own. Copy comes from Mai-An-Lab/docs/site.json (network); the states each moment steps through are
-// drawn here. An illustration of the behaviour, not live data.
-export type NetPath = { id: string; name: string; body: string };
-type Device = { id: string; name: string; role?: string; preview?: boolean };
-type Scenario = { id: string; name: string; steps: string[]; line?: string };
-type Music = { body: string; modes: { id: string; name: string }[]; rule?: string; line?: string };
-type Props = {
-  paths: NetPath[]; devices: Device[]; scenarios: Scenario[]; sync?: string; syncLine?: string; music?: Music;
-  alone?: string; aloneLine?: string; shot?: string;
-};
+// The household as one picture, in the phone reel's look: a phone, a Companion and a server holding the same
+// catalogue, with the links between them underneath. Each lists every song and greys the ones whose file it doesn't
+// hold. Four beats: one catalogue; a grey song streaming; a send that stays up while the phone leaves home; two edits
+// to one song merging field by field. Clicking a beat plays it once and holds. Songs are shapes, not names.
+// An illustration of the behaviour, not live data.
+type Dev = 'phone' | 'mac' | 'server';
+const DEVS: Dev[] = ['phone', 'mac', 'server'];
+const NAME: Record<Dev, string> = { phone: 'Phone', mac: 'Companion', server: 'Server' };
 
-type Id = 'phone' | 'mac' | 'server';
-type Comp = 'mac' | 'server';
-type Kind = 'cable' | 'wifi' | 'direct' | 'relay' | 'lan' | null;
-type State = {
-  pc: Kind; ps: Kind; cs: Kind;            // phone–Companion, phone–server, Companion–server
-  uses: Comp | null;                       // which computer the phone is using
-  serverOff?: boolean; asleep?: boolean; push?: boolean;
-  stream?: Comp;                           // where a playing song is streamed from
-  cached?: boolean;                        // the streamed song is now in the phone's cache
-  sending?: boolean;                       // a send in progress over the link in use
-  round?: boolean;                         // the two computers syncing a round
-};
-const HOME: State = { pc: 'wifi', ps: 'wifi', cs: 'lan', uses: 'server' };
-// What each moment needs: 'mac' and 'server' by name, or 'any' computer.
-const PLAN: Record<string, { needs: (Comp | 'any')[]; states: State[] }> = {
-  home: { needs: ['mac', 'server'], states: [HOME, { ...HOME, round: true }] },
-  stream: { needs: ['any'], states: [{ ...HOME, stream: 'server' }, { ...HOME, stream: 'server', cached: true }] },
-  cable: { needs: ['mac', 'server'], states: [HOME, { ...HOME, pc: 'cable', uses: 'mac' }] },
-  leave: { needs: ['mac', 'server'], states: [
-    { ...HOME, uses: 'mac', sending: true },
-    { pc: 'direct', ps: null, cs: 'lan', uses: 'mac', sending: true },
-    { pc: 'relay', ps: null, cs: 'lan', uses: 'mac', sending: true },
-    { ...HOME },
-  ] },
-  failover: { needs: ['mac', 'server'], states: [
-    { ...HOME, stream: 'server' },
-    { pc: 'wifi', ps: null, cs: null, uses: 'mac', serverOff: true, stream: 'mac' },
-  ] },
-  wake: { needs: ['mac'], states: [
-    { pc: null, ps: null, cs: 'lan', uses: null, asleep: true },
-    { pc: null, ps: null, cs: 'lan', uses: null, asleep: true, push: true },
-    { pc: 'relay', ps: null, cs: 'lan', uses: 'mac' },
-  ] },
-};
-// The moments shown, in order; the rest of site.json's scenarios are left out to keep the demo short.
-const KEEP = ['home', 'leave', 'failover', 'wake'];
-const fits = (needs: (Comp | 'any')[], on: Record<Comp, boolean>) => needs.every((n) => (n === 'any' ? on.mac || on.server : on[n]));
-// A state with the computers that are switched off taken out: their links go, and the phone uses what is left.
-function present(s: State, on: Record<Comp, boolean>): State {
-  const t = { ...s };
-  if (!on.mac) { t.pc = null; t.cs = null; }
-  if (!on.server) { t.ps = null; t.cs = null; }
-  const other = (c: Comp): Comp | null => (c === 'mac' ? (on.server ? 'server' : null) : on.mac ? 'mac' : null);
-  if (t.uses && !on[t.uses]) t.uses = other(t.uses);
-  if (t.stream && !on[t.stream]) t.stream = other(t.stream) ?? undefined;
-  return t;
+const SONGS: { hue: number; w: [number, number]; on: Dev[] }[] = [
+  { hue: 150, w: [72, 44], on: ['phone', 'mac', 'server'] },
+  { hue: 210, w: [58, 36], on: ['mac', 'server'] },
+  { hue: 330, w: [80, 50], on: ['phone'] },
+  { hue: 30, w: [64, 40], on: ['server'] },
+  { hue: 265, w: [52, 30], on: ['phone', 'server'] },
+];
+const EDITED = 0, SENT = 2, STREAMED = 3;
+
+const BEATS = [
+  { id: 'same', ms: 5000, still: 1, line: 'One catalogue', sub: 'Every device holds the same SQLite catalogue: every song, playlist and play. Files stay where they are, and a song that isn’t here shows grey.' },
+  { id: 'stream', ms: 7500, still: 0.5, line: 'Stream what’s grey', sub: 'Play it and it streams from a computer that holds it, in its original quality. Keep on this device makes it a real file here.' },
+  { id: 'leave', ms: 9000, still: 0.55, line: 'Leave the house', sub: 'A send starts on Wi-Fi. Walk out and the same session moves to a direct route across the internet, or through a relay, and carries on.' },
+  { id: 'edit', ms: 7500, still: 1, line: 'Edit anywhere', sub: 'Change the year on the computer and the genre on the phone. Edits merge field by field, newest wins, so both survive everywhere.' },
+] as const;
+
+// The links: column centres in % of the width (the columns are 3 : 6 : 3), and the rail's depth in px.
+const X: Record<Dev, number> = { phone: 12.5, mac: 50, server: 87.5 };
+const RAIL = 28;
+const route = (a: Dev, b: Dev) => `M${X[a]} 0V${RAIL}H${X[b]}V0`;
+// The point a fraction f of the way along a route: x in %, y in px.
+function along(a: Dev, b: Dev, f: number): [number, number] {
+  const run = Math.abs(X[b] - X[a]) * 8, d = f * (run + 2 * RAIL);
+  if (d < RAIL) return [X[a], d];
+  if (d < RAIL + run) return [X[a] + (X[b] - X[a]) * ((d - RAIL) / run), RAIL];
+  return [X[b], RAIL - (d - RAIL - run)];
 }
 
-const W = 960, H = 470;
-const PL = { phone: { x: 170, y: 300 }, mac: { x: 790, y: 300 }, server: { x: 480, y: 90 } };
-// Small screens: taller, so the scaled-up drawings and labels have room.
-const PS = { phone: { x: 160, y: 420 }, mac: { x: 770, y: 420 }, server: { x: 480, y: 130 } };
-// Half width and half height of each device drawing.
-const BOX: Record<Id, [number, number]> = { phone: [30, 52], mac: [72, 44], server: [50, 32] };
-const STROKE: Record<string, { w: number; dash?: string }> = {
-  cable: { w: 4.5 }, wifi: { w: 2.5 }, lan: { w: 2.5 }, direct: { w: 2.5, dash: '9 7' }, relay: { w: 2.5, dash: '1 7' },
-};
-const line = (a: { x: number; y: number }, b: { x: number; y: number }) => `M${a.x} ${a.y} L${b.x} ${b.y}`;
-
-// Eight example songs and which device holds each file under each storage choice: 'f' file, 'c' cached stream.
-const SONGS = 8, SQ = 13;
-const HOLD: Record<string, Record<Id, string>> = {
-  everywhere: { phone: 'ffffffff', mac: 'ffffffff', server: 'ffffffff' },
-  server: { phone: 'f-f--c-f', mac: '-ff-f-c-', server: 'ffffffff' },
-  own: { phone: 'fff--c--', mac: 'c--fff--', server: '-----fff' },
-};
-
-export default function MaiAnHousehold({ paths, devices, scenarios: all, sync, syncLine, music, alone, aloneLine, shot }: Props) {
-  const kept = KEEP.map((id) => all.find((x) => x.id === id)).filter((x): x is Scenario => !!x);
-  const scenarios = kept.length ? kept : all;
-  const name = (id: string, f: string) => devices.find((d) => d.id === id)?.name ?? f;
-  const pathOf = (k: Kind) => paths.find((p) => p.id === k);
-  const pathName = (k: Kind) => (k === 'lan' ? 'network' : pathOf(k)?.name ?? '');
-  const small = useSmall();
-  const k = small ? 1.9 : 1.3; // drawing and text scale; larger again on small screens
-  const P = small ? PS : PL;
+export default function MaiAnHousehold() {
   const root = useRef<HTMLDivElement>(null);
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
+  const [{ beat, at }, setClock] = useState({ beat: 0, at: 1 }); // a still of the first beat until it runs
+  const [live, setLive] = useState(false);
+  const [held, setHeld] = useState(false);
+  const hold = useRef(false);
+  const still = useRef(false); // reduced motion: each beat is one still frame
+  const started = useRef(false);
 
-  const [on, setOn] = useState<Record<Comp, boolean>>({ mac: true, server: true });
-  const [lens, setLens] = useState<'conn' | 'sync' | 'music'>('conn');
-  const [scn, setScn] = useState(scenarios[0]?.id ?? 'home');
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [mode, setMode] = useState(music?.modes[0]?.id ?? 'everywhere');
-  const [mine, setMine] = useState(HOLD[mode]?.phone ?? ''); // the phone's own songs, changed by taps in Music
-  const [tap, setTap] = useState<{ i: number; from: Comp } | null>(null);
-  const [note, setNote] = useState('');
-  const [edit, setEdit] = useState<0 | 1 | 2 | 3>(0); // sync lens: 0 idle, 1 on phone, 2 at first computer, 3 everywhere
-  const [byte, setByte] = useState(0);
-  const timers = useRef<number[]>([]);
-
-  const avail = scenarios.filter((x) => fits(PLAN[x.id]?.needs ?? [], on));
-  const solo = !on.mac && !on.server;
-  const plan = (PLAN[scn] ?? PLAN.home).states;
-  const base: State = lens === 'conn' ? plan[Math.min(step, plan.length - 1)] : lens === 'music' ? { ...HOME, stream: tap?.from } : HOME;
-  const s = present(base, on);
-  const cur = scenarios.find((x) => x.id === scn);
-  const text = cur?.steps ?? [];
-  const headline = lens === 'sync' ? syncLine : lens === 'music' ? music?.line : solo ? aloneLine : cur?.line;
-
-  const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
-  const run = (id: string) => {
-    clear(); setLens('conn'); setScn(id); setStep(0); setByte(0); setPlaying(true); setEdit(0); setNote('');
-    const n = (PLAN[id] ?? PLAN.home).states.length;
-    for (let i = 1; i < n; i++) timers.current.push(window.setTimeout(() => setStep(i), 2800 * i));
-    timers.current.push(window.setTimeout(() => setPlaying(false), 2800 * (n - 1) + 400));
-  };
-  useEffect(() => clear, []);
-
-  // Play the first moment once, when the demo first scrolls into view (not for reduced motion).
   useEffect(() => {
-    if (reduce || !root.current) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { run(scenarios[0]?.id ?? 'home'); io.disconnect(); } }, { threshold: 0.5 });
+    still.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!root.current || still.current) return;
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.35 });
     io.observe(root.current);
     return () => io.disconnect();
-  }, [reduce]);
-
-  // Taking a computer away: a moment that needs it gives way to one that doesn't.
-  const toggle = (c: Comp) => {
-    const next = { ...on, [c]: !on[c] };
-    setOn(next); clear(); setPlaying(false); setTap(null);
-    setNote(next[c] ? `${nodeLabel(c)} is back in the household.` : `${nodeLabel(c)} switched off. What it added is gone; the rest keeps working.`);
-    if (!fits(PLAN[scn]?.needs ?? [], next)) { const first = scenarios.find((x) => fits(PLAN[x.id]?.needs ?? [], next)); if (first) setScn(first.id); setStep(0); }
-  };
-
-  // A send or a stream moves only while a moment plays (or a tapped song streams); otherwise it holds still.
-  const moving = (playing && !!s.uses && (s.sending || s.stream)) || !!tap;
+  }, []);
   useEffect(() => {
-    const t = window.setInterval(() => setByte((b) => (moving ? Math.min(100, b + 1.2) : b)), 60);
-    return () => window.clearInterval(t);
-  }, [moving]);
-  useEffect(() => setByte(0), [scn]);
-  useEffect(() => { setMine(HOLD[mode]?.phone ?? ''); setTap(null); setNote(''); }, [mode]);
+    if (!live) return;
+    if (!started.current) { started.current = true; if (!hold.current) setClock({ beat: 0, at: 0 }); }
+    let raf = 0, last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(100, Math.max(0, now - last));
+      last = now;
+      setClock((c) => {
+        const next = c.at + dt / BEATS[c.beat].ms;
+        if (next < 1) return { beat: c.beat, at: next };
+        if (hold.current) return c.at === 1 ? c : { beat: c.beat, at: 1 };
+        return { beat: (c.beat + 1) % BEATS.length, at: 0 };
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [live]);
 
-  const sendEdit = () => {
-    clear(); setEdit(1);
-    timers.current.push(window.setTimeout(() => setEdit(2), 1300), window.setTimeout(() => setEdit(3), 2700));
-  };
+  const pick = (i: number) => { hold.current = true; setHeld(true); setClock({ beat: i, at: still.current ? BEATS[i].still : 0 }); };
+  const resume = () => { hold.current = false; setHeld(false); };
 
-  const hold = HOLD[mode] ?? HOLD.everywhere;
-  const nodeLabel = (id: Id) => (id === 'server' ? name('server', 'Server') : id === 'mac' ? name('mac', 'Companion') : name('phone', 'Phone'));
-  const role = (id: string) => devices.find((d) => d.id === id)?.role ?? '';
+  const id = BEATS[beat].id;
+  const p = Math.min(1, at / 0.92); // each beat rests on its end state for a moment
+  // Stream: the phone taps the grey song, it plays from the server, then Keep on this device is tapped.
+  const tapped = id === 'stream' && p > 0.1 && p < 0.22;
+  const playing = id === 'stream' && p >= 0.22;
+  const keeping = id === 'stream' && p > 0.68 && p < 0.78;
+  const kept = id === 'stream' && p >= 0.76;
+  // Leave: one send, one progress bar, three paths.
+  const away = id === 'leave' && p >= 0.32;
+  const path = !away ? PATHS.wifi : p < 0.66 ? PATHS.direct : PATHS.relay;
+  const sent = id === 'leave' ? clamp((p - 0.04) / 0.9) : 0;
+  const arrived = sent >= 1;
+  // Edit: the Companion changes the year, the phone changes the genre, then each change travels.
+  const macEdit = id === 'edit' && p > 0.1, phoneEdit = id === 'edit' && p > 0.22;
+  const travel = id === 'edit' ? clamp((p - 0.36) / 0.3) : 0;
+  const merged = travel >= 1;
 
-  // Music lens: a tap on one of the phone's songs streams it, keeps it, or removes it under the last-copy rule.
-  const holders = (i: number) => (['server', 'mac'] as Comp[]).filter((c) => on[c] && hold[c][i] === 'f');
-  const tapSong = (i: number) => {
-    const h = mine[i], set = (v: string) => setMine((m) => m.slice(0, i) + v + m.slice(i + 1));
-    clear();
-    if (h === '-') {
-      const from = holders(i)[0];
-      if (!from) { setNote(`Song ${i + 1} is only on a device that is switched off, so it can't play here now.`); return; }
-      setTap({ i, from }); setByte(0); setNote(`Song ${i + 1} streams from the ${nodeLabel(from)}, in its original quality…`);
-      timers.current.push(window.setTimeout(() => { set('c'); setTap(null); setNote(`Song ${i + 1} is in the phone's cache now. Tap again: Keep on this device.`); }, 1800));
-    } else if (h === 'c') {
-      set('f'); setNote(`Song ${i + 1} kept on this device: a real file now, not a cached copy.`);
-    } else if (h === 'f') {
-      if (holders(i).length) { set('-'); setNote(`Song ${i + 1} removed from the phone. Another device holds an identical copy, so it still plays.`); }
-      else setNote(`Song ${i + 1} is the last copy, so Remove from this device says so and keeps it.`);
-    }
-  };
+  const has = (i: number, d: Dev) => SONGS[i].on.includes(d) || (i === STREAMED && d === 'phone' && kept) || (i === SENT && d === 'mac' && arrived);
+  const where = (i: number) => (SONGS[i].on.includes('server') ? 'server' : SONGS[i].on[0]);
+  const count = (d: Dev) => SONGS.filter((_, i) => has(i, d)).length;
 
-  // Edges as the current state draws them.
-  const via = s.uses === 'server' ? 'ps' : 'pc';
-  const edges = [
-    { id: 'pc', a: P.phone, b: P.mac, k: s.pc, show: on.mac },
-    { id: 'ps', a: P.phone, b: P.server, k: s.ps, show: on.server },
-    { id: 'cs', a: P.mac, b: P.server, k: s.cs, show: on.mac && on.server },
-  ];
-  const first: Comp = s.uses ?? (on.server ? 'server' : 'mac');
-  const hop1 = first === 'server' ? 'ps' : 'pc';
-  const second: Comp | null = first === 'server' ? (on.mac ? 'mac' : null) : on.server ? 'server' : null;
-  const reached = (id: Id) => lens === 'sync' && edit > 0 && (id === 'phone' || (id === first && edit >= 2) || (id === second && edit >= 3));
-  const serverThroughOthers = on.server && !s.serverOff && !s.ps && !!s.cs;
-  const flowFrom = s.stream ? P[s.stream] : null;
-  const active = lens === 'conn' ? s.uses : lens === 'music' ? tap?.from ?? null : null;
-  const linkInUse = lens === 'conn' && s.uses ? (s.uses === 'server' ? s.ps : s.pc) : null;
-  const phoneScreen = s.asleep && lens === 'conn' ? 'sleep' : (lens === 'conn' && s.stream && s.uses) || (lens === 'music' && tap) ? 'play' : 'list';
-  const H2 = H + (small ? 240 : 10);
+  // The same five rows on every screen: that sameness is the catalogue.
+  const rows = (d: Dev) => (
+    <ul class="space-y-1 px-1 sm:px-2">
+      {SONGS.map((s, i) => {
+        const here = has(i, d);
+        const on = d === 'phone' && i === STREAMED && playing;
+        const touch = d === 'phone' && i === STREAMED && tapped;
+        const changed = i === EDITED && ((d === 'mac' && macEdit) || (d === 'phone' && phoneEdit) || merged);
+        const lit = touch || on || changed || (id === 'leave' && i === SENT && d !== 'server');
+        return (
+          <li key={i} class={`flex items-center gap-1 rounded-md px-1 py-0.5 transition-all duration-500 sm:gap-2 ${here || on || touch ? '' : 'opacity-45 grayscale'}`}
+            style={lit ? { background: `${CYAN}${touch ? '44' : '1f'}` } : undefined}>
+            <span class="size-3.5 flex-none rounded-[3px] sm:size-5" style={cover(s.hue)} />
+            <span class="min-w-0 flex-1 space-y-1">{bar(s.w[0], 'bg-white/80', 'h-1')}{bar(s.w[1], 'bg-white/30', 'h-1')}</span>
+            {on ? levels(p, [3, 7, 5]) : here
+              ? icon(NOTE, 'hidden size-3 text-white/40 sm:block', true)
+              : <span class="hidden flex-none text-[0.55rem] text-white sm:inline">{where(i) === 'mac' ? 'Companion' : where(i)}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
-  // One device drawn around its own centre; scaled with the text on small screens.
-  const drawDevice = (id: Id, hit: boolean, dim: boolean) => {
-    const [hw, hh] = BOX[id], stroke = hit ? 'var(--color-accent)' : 'var(--color-ink)', sw = hit ? 2.5 : 1.5, dash = dim ? '5 5' : undefined;
-    if (id === 'phone') return (
-      <g>
-        <rect x={-hw} y={-hh} width={hw * 2} height={hh * 2} rx="10" fill="var(--color-paper)" stroke={stroke} stroke-width={sw} stroke-dasharray={dash} />
-        <rect x={-hw + 4} y={-hh + 6} width={hw * 2 - 8} height={hh * 2 - 12} rx="6" fill={phoneScreen === 'sleep' ? 'var(--color-ink)' : 'var(--color-paper-2)'} style={{ transition: 'fill .5s' }} />
-        {phoneScreen === 'sleep' && <path class="fade-in" d="M4 -10a9 9 0 1 0 9 12a7 7 0 0 1 -9 -12z" fill="var(--color-paper)" />}
-        {phoneScreen === 'play' && (
-          <g class="fade-in">
-            <rect x="-18" y="-36" width="36" height="36" rx="4" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1.2" />
-            <path d="M-4 -24v12l10 -6z" fill="var(--color-accent)" />
-            <rect x="-18" y="6" width="30" height="4" rx="2" fill="var(--color-ink-2)" />
-            <rect x="-18" y="14" width="20" height="3" rx="1.5" fill="var(--color-ink-3)" />
-            <rect x="-18" y="26" width="36" height="2" rx="1" fill="var(--color-rule)" />
-            <rect x="-18" y="26" width={(36 * byte) / 100} height="2" rx="1" fill="var(--color-accent)" />
-          </g>
-        )}
-        {phoneScreen === 'list' && [0, 1, 2, 3, 4].map((i) => (
-          <g key={i} class="fade-in"><rect x="-19" y={-36 + i * 15} width="9" height="9" rx="2" fill="var(--color-rule)" /><rect x="-6" y={-34 + i * 15} width={22 - (i % 3) * 5} height="3" rx="1.5" fill="var(--color-ink-3)" /></g>
-        ))}
-      </g>
+  const meter = (label: string, f: number) => (
+    <>
+      <p class="flex flex-col text-[0.5rem] font-semibold sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:text-[0.62rem]"><span>{label}</span><span class="tabular-nums" style={{ color: CYAN }}>{Math.floor(f * 100)}%</span></p>
+      <span class="mt-1.5 block h-1 overflow-hidden rounded-full bg-white/15"><span class="block h-full" style={{ width: `${f * 100}%`, background: CYAN }} /></span>
+    </>
+  );
+
+  // The edited song's row as each device's database holds it.
+  const record = (d: Dev) => {
+    const year = (d === 'mac' && macEdit) || merged, genre = (d === 'phone' && phoneEdit) || merged;
+    const cell = (name: string, value: string, changed: boolean) => (
+      <span class="block rounded-md border px-1 py-0.5 transition-colors duration-500 sm:px-2 sm:py-1"
+        style={{ borderColor: changed ? CYAN : 'rgba(255,255,255,.12)', background: changed ? `${CYAN}1f` : 'transparent' }}>
+        <span class="block text-[0.42rem] uppercase tracking-wider text-white/45 sm:text-[0.5rem]">{name}</span>
+        <span class="block truncate text-[0.55rem] font-semibold sm:text-[0.68rem]">{value}</span>
+      </span>
     );
-    if (id === 'mac') return (
-      <g>
-        <clipPath id="hhscreen"><rect x={-hw + 14} y={-hh + 4} width={hw * 2 - 28} height={hh * 2 - 16} rx="2" /></clipPath>
-        <rect x={-hw + 10} y={-hh} width={hw * 2 - 20} height={hh * 2 - 8} rx="5" fill="var(--color-paper)" stroke={stroke} stroke-width={sw} stroke-dasharray={dash} />
-        {shot
-          ? <image href={shot} x={-hw + 14} y={-hh + 4} width={hw * 2 - 28} height={hh * 2 - 16} preserveAspectRatio="xMidYMin slice" clip-path="url(#hhscreen)" opacity={dim ? 0.4 : 1} />
-          : <rect x={-hw + 14} y={-hh + 4} width={hw * 2 - 28} height={hh * 2 - 16} fill="var(--color-paper-2)" />}
-        <path d={`M${-hw} ${hh - 4}h${hw * 2}l-6 7h${-hw * 2 + 12}z`} fill="var(--color-paper)" stroke={stroke} stroke-width={sw} stroke-linejoin="round" stroke-dasharray={dash} />
-      </g>
-    );
-    const busy = !dim && (active === 'server' || (lens === 'conn' && (s.round || (s.uses === 'mac' && !!s.cs))));
-    const blink = busy && (playing || !!tap);
     return (
-      <g>
-        <rect x={-hw} y={-hh} width={hw * 2} height={hh * 2} rx="6" fill="var(--color-paper)" stroke={stroke} stroke-width={sw} stroke-dasharray={dash} />
-        {[0, 1, 2].map((i) => (
-          <g key={i}>
-            <rect x={-hw + 9} y={-hh + 8 + i * 18} width={hw * 2 - 18} height="12" rx="2" fill="var(--color-paper-2)" stroke="var(--color-ink-3)" />
-            <path d={`M${-hw + 16} ${-hh + 14 + i * 18}h22`} stroke="var(--color-ink-3)" stroke-linecap="round" />
-            <circle cx={hw - 17} cy={-hh + 14 + i * 18} r="2.5" fill={busy ? 'var(--color-accent)' : 'var(--color-ink-3)'}>
-              {blink && <animate attributeName="opacity" values="1;.25;1" dur={`${0.8 + i * 0.3}s`} repeatCount="indefinite" />}
-            </circle>
-          </g>
-        ))}
-      </g>
+      <div class={`grid gap-1 ${d === 'mac' ? 'grid-cols-2' : ''}`}>
+        {cell('year', year ? '1998' : '1997', year)}
+        {cell('genre', genre ? 'Trip hop' : 'Electronic', genre)}
+      </div>
     );
   };
 
-  return (
-    <div ref={root}>
-      <div>
-        <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <p key={headline} class="swap min-h-[2.5em] max-w-3xl text-2xl leading-tight tracking-tight md:min-h-0 md:text-4xl" aria-live="polite">{headline}</p>
+  const summary = (d: Dev) => (
+    <>
+      <p class="text-[0.5rem] font-semibold sm:text-[0.62rem]">SQLite<span class="hidden sm:inline"> catalogue</span></p>
+      <p class="mt-1 text-[0.48rem] leading-snug text-white/55 sm:text-[0.6rem]">{SONGS.length} songs<span class="hidden sm:inline"> · </span><br class="sm:hidden" />{count(d)} files here</p>
+    </>
+  );
+
+  // The strip at the foot of each screen: what this device is doing in this beat.
+  const foot = (d: Dev) => {
+    if (id === 'edit') return record(d);
+    if (id === 'leave' && d !== 'server') return meter(d === 'phone' ? (arrived ? 'Sent' : 'Sending') : arrived ? 'Received' : 'Receiving', sent);
+    if (playing && !kept && d === 'server') return (
+      <p class="flex flex-col items-start gap-1 text-[0.5rem] font-semibold sm:flex-row sm:items-center sm:justify-between sm:text-[0.62rem]">
+        <span>Streaming</span>{levels(p, [4, 8, 6])}
+      </p>
+    );
+    if (playing && d === 'phone') return (
+      <>
+        <div class="flex items-center gap-1.5">
+          <span class="size-5 flex-none rounded sm:size-7" style={cover(SONGS[STREAMED].hue)} />
+          <span class="min-w-0 flex-1 space-y-1">{bar(80, 'bg-white/80', 'h-1')}
+            <span class="block h-0.5 overflow-hidden rounded-full bg-white/15"><span class="block h-full bg-white/70" style={{ width: `${(p - 0.22) * 90}%` }} /></span>
+          </span>
         </div>
+        <p class="mt-1.5 rounded-md border px-1 py-1 text-center text-[0.45rem] font-semibold leading-tight transition-colors duration-200 sm:mt-2 sm:rounded-full sm:text-[0.6rem]"
+          style={{ borderColor: `${CYAN}55`, color: kept ? '#fff' : CYAN, background: keeping ? `${CYAN}55` : kept ? 'transparent' : `${CYAN}14` }}>
+          {kept ? '✓ ' : ''}{kept ? <>On <span class="hidden sm:inline">this </span>phone</> : <>Keep<span class="hidden sm:inline"> on this device</span></>}
+        </p>
+      </>
+    );
+    return summary(d);
+  };
+  const footer = (d: Dev) => (
+    <div class={`absolute inset-x-1 bottom-1 flex flex-col justify-center rounded-xl border border-white/12 bg-[#15181c] p-1.5 sm:inset-x-2 sm:bottom-2 sm:p-2 ${d === 'mac' ? 'h-[4.5rem]' : 'h-[5.5rem]'}`}>{foot(d)}</div>
+  );
+  const heading = (title: string) => <p class="truncate px-2 pb-2 text-[0.65rem] font-bold tracking-tight sm:px-3 sm:text-base">{title}</p>;
 
-        <div class="card overflow-hidden">
-          <div class="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-3" role="tablist" aria-label="Lens">
-            {([['conn', 'Connections'], ['sync', 'Sync'], ['music', 'Music']] as const).map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={lens === id}
-                class={`pill cursor-pointer ${lens === id ? '!border-accent !text-accent' : ''}`} onClick={() => { clear(); setLens(id); setEdit(0); setTap(null); setNote(''); }}>{label}</button>
-            ))}
-            <span class="demo-tag ml-auto">Illustration</span>
+  const phone = (
+    <div class="mx-auto w-full max-w-[12.5rem] rounded-[1.1rem] border-[1.5px] border-ink bg-ink p-1 sm:rounded-[1.9rem] sm:p-1.5">
+      <div class="relative h-[17rem] overflow-hidden rounded-[0.95rem] bg-black pt-5 text-white sm:h-[19.5rem] sm:rounded-[1.55rem] sm:pt-6">
+        <div class="absolute left-1/2 top-1.5 h-1 w-8 -translate-x-1/2 rounded-full bg-white/30 sm:w-12" />
+        {heading('Library')}
+        {rows('phone')}
+        {footer('phone')}
+      </div>
+    </div>
+  );
+
+  const tab = id === 'leave' || id === 'edit' ? 'Tools' : 'Library';
+  const mac = (
+    <div>
+      <div class="rounded-t-lg border-[1.5px] border-ink bg-ink p-1 sm:rounded-t-2xl sm:p-1.5">
+        <div class="relative h-[16rem] overflow-hidden rounded-[4px] bg-black pt-2 text-white sm:h-[19.5rem] sm:rounded-lg sm:pt-3">
+          <div class="mb-2 hidden items-center justify-between px-3 sm:flex">
+            <span class="grid size-5 place-items-center rounded-md" style={{ background: `${CYAN}22` }}>{levels(0, [5, 9, 7])}</span>
+            <span class="flex rounded-full border border-white/15 bg-white/[0.06] p-0.5 text-[0.55rem]">
+              {['Home', 'Library', 'Hub', 'Tools', 'Sound'].map((l) => (
+                <span key={l} class={`rounded-full border px-2 py-1 ${l === tab ? 'font-semibold' : 'border-transparent text-white/45'}`}
+                  style={l === tab ? { borderColor: `${CYAN}55`, background: `${CYAN}22` } : undefined}>{l}</span>
+              ))}
+            </span>
           </div>
-
-          <div class="grid lg:grid-cols-[1fr_20rem]">
-            <svg viewBox={`0 0 ${W} ${H2}`} class="block h-auto w-full"
-              aria-label={`${nodeLabel('phone')}, ${nodeLabel('mac')} and ${nodeLabel('server')}. ${solo ? (alone ?? '') : text[Math.min(step, text.length - 1)] ?? ''}`}>
-              <defs><pattern id="hhdots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--color-rule)" /></pattern></defs>
-              <rect width={W} height={H2} fill="url(#hhdots)" />
-
-              {/* a soft light behind the device in use; it glides from one device to the next */}
-              <ellipse cx="0" cy="0" rx="110" ry="92" fill="var(--color-accent-soft)" class="glide"
-                style={{ transform: `translate(${P[active ?? 'phone'].x}px, ${P[active ?? 'phone'].y}px) scale(${k})`, opacity: active ? 0.9 : 0 }} />
-
-              {edges.filter((e) => e.show).map((e) => {
-                const hot = lens === 'conn' ? (e.id === via && !!s.uses) || (e.id === 'cs' && !!s.round)
-                  : lens === 'sync' ? (edit >= 2 && e.id === hop1) || (edit >= 3 && e.id === 'cs')
-                  : !!tap && e.id === (tap.from === 'server' ? 'ps' : 'pc');
-                const st = e.k ? STROKE[e.k] : { w: 1.5, dash: '2 10' };
-                const f = small && e.id !== 'pc' ? 0.4 : 0.5; // keep labels clear of the server's name on small screens
-                const mx = e.a.x + (e.b.x - e.a.x) * f, my = e.a.y + (e.b.y - e.a.y) * f;
-                const label = lens === 'sync' ? (e.k ? 'change log' : '') : lens === 'music' ? (hot ? 'stream' : '') : e.k ? pathName(e.k).toLowerCase() : '';
-                const lw = Math.max(64, label.length * 7.6 + 24) * k;
-                const dot = (lens === 'conn' && playing && (s.sending || s.stream)) || (lens === 'music' && tap);
-                return (
-                  <g key={e.id + e.k} class="fade-in" opacity={e.k ? 1 : 0.5}>
-                    <path d={line(e.a, e.b)} fill="none" stroke-linecap="round" stroke-width={hot ? st.w + 1 : st.w} stroke-dasharray={st.dash}
-                      stroke={hot ? 'var(--color-accent)' : e.k ? 'var(--color-ink-3)' : 'var(--color-rule)'} style={{ transition: 'stroke .4s, stroke-width .4s' }} />
-                    {label && (
-                      <g>
-                        <rect x={mx - lw / 2} y={my - 14 * k} width={lw} height={28 * k} rx={14 * k} fill="var(--color-paper)" stroke={hot ? 'var(--color-accent)' : 'var(--color-rule)'} />
-                        <text x={mx} y={my + 4 * k} text-anchor="middle" font-family="var(--font-mono)" font-size={12 * k} fill={hot ? 'var(--color-accent)' : 'var(--color-ink-3)'}>{label}</text>
-                      </g>
-                    )}
-                    {hot && dot && e.k && [0, 0.8, 1.6].map((d) => (
-                      <circle key={`${e.id}${e.k}${d}`} r={6 * Math.sqrt(k)} fill="var(--color-accent)">
-                        <animateMotion dur="2.4s" begin={`${d}s`} repeatCount="indefinite"
-                          {...({ path: flowFrom ? line(flowFrom, P.phone) : tap ? line(P[tap.from], P.phone) : line(P.phone, P[s.uses ?? 'mac']) } as Record<string, string>)} />
-                      </circle>
-                    ))}
-                  </g>
-                );
-              })}
-
-              {/* the wake push: from the Companion, through a gateway, to the sleeping phone */}
-              {lens === 'conn' && s.push && (
-                <g class="fade-in">
-                  <path d={`M${P.mac.x} ${P.mac.y} Q${(P.mac.x + P.phone.x) / 2} ${P.mac.y + 150} ${P.phone.x} ${P.phone.y}`} fill="none" stroke="var(--color-accent)" stroke-width="2" class="flow" />
-                  <rect x={W / 2 - 66 * k} y={P.mac.y + 76 - 14 * k} width={132 * k} height={28 * k} rx={14 * k} fill="var(--color-paper)" stroke="var(--color-accent)" />
-                  <text x={W / 2} y={P.mac.y + 76 + 4 * k} text-anchor="middle" font-family="var(--font-mono)" font-size={12 * k} fill="var(--color-accent)">push · gateway</text>
-                </g>
-              )}
-
-              {(['phone', 'mac', 'server'] as const).map((id) => {
-                const c = P[id], [hw, hh] = BOX[id], gone = id !== 'phone' && !on[id];
-                const off = id === 'server' && s.serverOff, asleep = id === 'phone' && s.asleep;
-                const dashed = id === 'server' && serverThroughOthers && lens === 'conn';
-                const sub = gone ? 'switched off' : off ? 'off' : asleep ? 'asleep' : dashed ? 'through the others'
-                  : id === 'phone' && lens === 'conn' && s.cached ? 'song in cache' : role(id).split(' · ')[1] ?? '';
-                const nameY = c.y + (hh + 24) * k, subY = nameY + 18 * k;
-                return (
-                  <g key={id}>
-                    <g opacity={gone ? 0.35 : off ? 0.4 : 1} style={{ transition: 'opacity .5s' }}>
-                      <g transform={`translate(${c.x} ${c.y}) scale(${k})`}>
-                        {drawDevice(id, reached(id), !!(dashed || off || gone))}
-                        {lens === 'conn' && id !== 'phone' && s.uses === id && (
-                          <text class="fade-in" y={-hh - 14} text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--color-accent)">{s.stream === id ? 'streaming' : 'in use'}</text>
-                        )}
-                        {lens === 'sync' && reached(id) && (
-                          <text class="fade-in" y={-hh - 14} text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--color-accent)">{id === 'phone' ? 'edited here' : 'has the edit'}</text>
-                        )}
-                      </g>
-                      <text x={c.x} y={nameY} text-anchor="middle" font-family="var(--font-sans)" font-size={16 * k} font-weight="600" fill="var(--color-ink)" stroke="var(--color-paper)" stroke-width="5" paint-order="stroke">{nodeLabel(id)}</text>
-                      <text x={c.x} y={subY} text-anchor="middle" font-family="var(--font-mono)" font-size={11 * k} fill={id === 'phone' && s.cached && lens === 'conn' ? 'var(--color-accent)' : 'var(--color-ink-3)'} stroke="var(--color-paper)" stroke-width="5" paint-order="stroke">{sub}</text>
-                      {lens === 'music' && !gone && (
-                        <g transform={`translate(${c.x - (SONGS * (SQ + 4) * k) / 2} ${subY + 14 * k}) scale(${k})`}>
-                          {[...(id === 'phone' ? mine : hold[id])].map((h, i) => {
-                            const live = tap?.i === i && id === 'phone';
-                            const sq = (
-                              <rect x={i * (SQ + 4) + 2} y="0" width={SQ} height={SQ} rx="2.5" style={{ transition: 'fill .4s' }}
-                                fill={h === 'f' ? 'var(--color-accent)' : live ? 'var(--color-accent-soft)' : 'var(--color-paper)'} stroke={h === '-' && !live ? 'var(--color-ink-3)' : 'var(--color-accent)'} stroke-width="1.5"
-                                stroke-dasharray={h === 'c' || live ? '2 2' : undefined} />
-                            );
-                            return id === 'phone'
-                              ? <g key={i} class="cursor-pointer" role="button" tabIndex={0} aria-label={`Song ${i + 1} on the phone: ${h === 'f' ? 'file here' : h === 'c' ? 'cached' : 'not here'}`}
-                                  onClick={() => tapSong(i)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tapSong(i); } }}>
-                                  <rect x={i * (SQ + 4)} y="-2" width={SQ + 4} height={SQ + 4} fill="transparent" />{sq}</g>
-                              : <g key={i}>{sq}</g>;
-                          })}
-                        </g>
-                      )}
-                    </g>
-                    {id !== 'phone' && (
-                      <g class="cursor-pointer" role="button" tabIndex={0} aria-pressed={!gone} transform={`translate(${c.x + (hw + 4) * k} ${c.y - (hh + 4) * k}) scale(${k})`}
-                        aria-label={gone ? `Add the ${nodeLabel(id)} back` : `Switch off the ${nodeLabel(id)}`}
-                        onClick={() => toggle(id)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(id); } }}>
-                        <circle r="13" fill="var(--color-paper)" stroke={gone ? 'var(--color-accent)' : 'var(--color-ink-3)'} stroke-width="1.5" />
-                        <path d={gone ? 'M-5 0h10M0 -5v10' : 'M-4 -4l8 8m0 -8l-8 8'} stroke={gone ? 'var(--color-accent)' : 'var(--color-ink-2)'} stroke-width="2" stroke-linecap="round" />
-                      </g>
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-
-            <div class="border-t border-rule p-5 lg:border-l lg:border-t-0">
-              {lens === 'conn' && solo && (
-                <div class="swap">
-                  <p class="eyebrow">Just the phone</p>
-                  {alone && <p class="mt-3 text-sm leading-relaxed text-ink">{alone}</p>}
-                  <button type="button" class="btn mt-4 w-full justify-center" onClick={() => { setOn({ mac: true, server: true }); setNote(''); }}>Bring the computers back</button>
-                </div>
-              )}
-              {lens === 'conn' && !solo && (
-                <div>
-                  <ul class="flex flex-wrap gap-1.5" aria-label="Moments">
-                    {avail.map((x) => (
-                      <li key={x.id}><button type="button" class={`pill cursor-pointer ${scn === x.id ? '!border-accent !text-accent' : ''}`} onClick={() => run(x.id)}>{x.name}</button></li>
-                    ))}
-                  </ul>
-                  <div class="mt-5 flex gap-1" aria-hidden="true">
-                    {text.map((_, i) => <span key={i} class={`h-1 flex-1 rounded-full transition-colors duration-500 ${i <= step ? 'bg-accent' : 'bg-rule'}`} />)}
-                  </div>
-                  <p key={scn + step} class="swap mt-3 min-h-[6rem] text-sm leading-relaxed text-ink" aria-live="polite">{text[Math.min(step, text.length - 1)]}</p>
-                  {(s.sending || s.stream) && s.uses && (
-                    <div class="mt-2">
-                      <div class="flex justify-between font-mono text-xs text-ink-3">
-                        <span>{s.stream ? `Stream · from ${nodeLabel(s.stream)}` : `Send · over ${pathName(linkInUse)}`}</span><span>{Math.floor(byte)}%</span>
-                      </div>
-                      <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-2"><div class="h-full rounded-full bg-accent" style={{ width: `${byte}%` }} /></div>
-                    </div>
-                  )}
-                  {linkInUse && linkInUse !== 'lan' && pathOf(linkInUse) && (
-                    <p key={linkInUse} class="swap mt-4 border-t border-rule pt-3 text-xs leading-relaxed text-ink-3">
-                      <span class="font-medium text-ink-2">{pathOf(linkInUse)!.name}.</span> {pathOf(linkInUse)!.body}
-                    </p>
-                  )}
-                  {!playing && step < plan.length - 1 && <button type="button" class="btn mt-4 w-full justify-center" onClick={() => run(scn)}>Play</button>}
-                  {note && <p class="mt-3 text-xs text-ink-3" aria-live="polite">{note}</p>}
-                </div>
-              )}
-              {lens === 'sync' && (
-                <div>
-                  <button type="button" class="btn w-full justify-center" disabled={solo} onClick={sendEdit}>Edit a song on the phone</button>
-                  <p class="mt-3 font-mono text-xs text-ink-3" aria-live="polite">
-                    {solo ? 'no other device to sync with: the edit stays on the phone' : edit === 0 ? 'waiting' : edit === 1 ? `${nodeLabel('phone')}: change logged` : edit === 2 ? `${nodeLabel(first)}: merged, newest wins` : second ? `${nodeLabel(second)}: passed on` : `${nodeLabel(first)}: merged, newest wins`}
-                  </p>
-                  {sync && <p class="mt-4 text-sm leading-relaxed text-ink-2">{sync}</p>}
-                </div>
-              )}
-              {lens === 'music' && music && (
-                <div>
-                  <div class="flex flex-col gap-1.5">
-                    {music.modes.map((x) => (
-                      <label key={x.id} class="flex cursor-pointer items-center gap-2 text-sm">
-                        <input type="radio" name="hhmode" checked={mode === x.id} onChange={() => setMode(x.id)} class="accent-[var(--color-accent)]" />{x.name}
-                      </label>
-                    ))}
-                  </div>
-                  <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-ink-3">
-                    <span><span class="mr-1 inline-block size-2.5 rounded-[2px] bg-accent align-middle" />file here</span>
-                    <span><span class="mr-1 inline-block size-2.5 rounded-[2px] border border-dashed border-accent align-middle" />cached</span>
-                    <span><span class="mr-1 inline-block size-2.5 rounded-[2px] border border-ink-3 align-middle" />streams</span>
-                  </p>
-                  <p key={note} class="swap mt-4 text-sm font-medium text-ink" aria-live="polite">{note || 'Tap a song under the phone: stream it, keep it, or remove it.'}</p>
-                  <details class="mt-4 text-sm text-ink-2">
-                    <summary class="cursor-pointer text-xs text-ink-3">How storage works</summary>
-                    <p class="mt-2 leading-relaxed">{music.body}</p>
-                    {music.rule && <p class="mt-2 leading-relaxed text-ink-3">{music.rule}</p>}
-                  </details>
-                </div>
-              )}
-            </div>
-          </div>
+          {heading(id === 'leave' ? 'Transfers' : id === 'edit' ? 'Metadata' : 'Library')}
+          {rows('mac')}
+          {footer('mac')}
         </div>
       </div>
+      <div class="-mx-1 h-2 rounded-b-xl border border-t-0 border-rule bg-gradient-to-b from-paper-2 to-rule sm:-mx-4 sm:h-3">
+        <span class="mx-auto block h-1 w-[14%] rounded-b-md bg-rule" />
+      </div>
+    </div>
+  );
+
+  const server = (
+    <div class="mx-auto w-full max-w-[12.5rem] rounded-lg border-[1.5px] border-ink bg-ink p-1 sm:rounded-2xl sm:p-1.5">
+      <div class="relative h-[17rem] overflow-hidden rounded-md bg-black pt-2 text-white sm:h-[19.5rem] sm:rounded-xl sm:pt-3">
+        <div class="mb-2 flex items-center gap-1 px-2 sm:px-3">
+          {[0, 1, 2].map((k) => (
+            <span key={k} class="size-1.5 rounded-full transition-colors duration-300"
+              style={{ background: (playing && !kept) || (travel > 0 && !merged) ? (Math.sin(p * 90 + k * 2) > 0 ? CYAN : `${CYAN}44`) : k === 0 ? '#30D158' : 'rgba(255,255,255,.2)' }} />
+          ))}
+          <span class="ml-auto block h-1 w-6 rounded-full bg-white/15 sm:w-10" />
+        </div>
+        {heading('Catalogue')}
+        {rows('server')}
+        {footer('server')}
+      </div>
+    </div>
+  );
+
+  // Which link is busy, what it carries, and where its packets are.
+  const links: { a: Dev; b: Dev; c: string; dash?: string; flow: boolean }[] =
+    playing && !kept ? [{ a: 'server', b: 'phone', c: PATHS.wifi.c, dash: PATHS.wifi.dash, flow: true }]
+      : id === 'leave' ? [{ a: 'phone', b: 'mac', c: path.c, dash: path.dash, flow: sent > 0 && !arrived }]
+        : travel > 0 ? [
+          { a: 'mac', b: 'phone', c: 'var(--color-accent)', flow: !merged },
+          { a: 'mac', b: 'server', c: 'var(--color-accent)', flow: !merged },
+        ] : [];
+  const label = playing && !kept ? { c: PATHS.wifi.c, text: 'Wi-Fi · stream' }
+    : id === 'leave' ? { c: path.c, text: `${path.word} · ${path.ms}` }
+      : travel > 0 ? { c: 'var(--color-accent)', text: merged ? 'in step' : 'change log' } : null;
+  const dots = links.filter((l) => l.flow).flatMap((l) => {
+    if (id === 'edit') {
+      const both = l.b === 'phone' ? [along('mac', 'phone', travel), along('phone', 'mac', travel)] : [along('mac', 'server', travel)];
+      return both.map((xy, k) => ({ xy, c: l.c, key: `${l.b}${k}` }));
+    }
+    return [0, 1, 2].map((k) => ({ xy: along(l.a, l.b, (p * 5 + k / 3) % 1), c: l.c, key: `${l.b}${k}` }));
+  });
+
+  return (
+    <div ref={root} class="card tile no-spot overflow-hidden p-3 sm:p-6 md:p-10">
+      <div aria-hidden="true">
+        <div class="grid grid-cols-[3fr_6fr_3fr] items-end">
+          <div class="px-1 sm:px-3">{phone}</div>
+          <div class="px-1 sm:px-4">{mac}</div>
+          <div class="px-1 sm:px-3">{server}</div>
+        </div>
+        <div class="mt-2 grid grid-cols-[3fr_6fr_3fr] text-center">
+          {DEVS.map((d) => (
+            <p key={d} class="leading-tight">
+              <span class="block text-xs font-medium text-ink sm:text-sm">{NAME[d]}</span>
+              <span class="block font-mono text-[0.55rem] text-ink-3 sm:text-xs">
+                {d === 'phone' ? (away ? 'away' : 'at home') : d === 'mac' ? 'Mac or Linux' : 'always on'}
+              </span>
+            </p>
+          ))}
+        </div>
+
+        <div class="relative mt-1.5 h-11">
+          <svg viewBox={`0 0 100 ${RAIL * 2}`} preserveAspectRatio="none" class="absolute inset-x-0 top-0 h-14 w-full overflow-visible" fill="none">
+            {(['mac', 'server'] as const).map((d) => <path key={d} d={route('phone', d)} stroke="var(--color-rule)" stroke-width="1.5" vector-effect="non-scaling-stroke" />)}
+            {links.map((l) => (
+              <path key={`${l.a}${l.b}`} d={route(l.a, l.b)} stroke={l.c} stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"
+                stroke-dasharray={l.dash?.split(' ').map((n) => Number(n) * 2).join(' ')} />
+            ))}
+          </svg>
+          {dots.map((d) => <span key={d.key} class="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${d.xy[0]}%`, top: `${d.xy[1]}px`, background: d.c }} />)}
+          {label && (
+            <span class="absolute left-[31.25%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border bg-paper px-2 py-0.5 font-mono text-[0.55rem] text-ink-2 sm:text-xs"
+              style={{ top: `${RAIL}px`, borderColor: label.c }}>
+              <span class="size-1.5 rounded-full" style={{ background: label.c }} />{label.text}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <span class="demo-tag">Illustration</span>
+        {held && <button type="button" class="pill cursor-pointer" onClick={resume}>Play all</button>}
+      </div>
+      <ol class="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 lg:grid-cols-4">
+        {BEATS.map((b, i) => (
+          <li key={b.id}>
+            <button type="button" class="group block w-full text-left" aria-current={i === beat} onClick={() => pick(i)}>
+              <span class="block h-0.5 overflow-hidden rounded-full bg-rule">
+                <span class="block h-full bg-accent" style={{ width: i === beat ? `${at * 100}%` : '0%' }} />
+              </span>
+              <span class={`mt-2 block font-serif text-xl tracking-tight transition-colors md:text-2xl ${i === beat ? 'text-ink' : 'text-ink-3 group-hover:text-ink-2'}`}>{b.line}</span>
+              <span class={`mt-1 hidden text-sm leading-relaxed lg:block ${i === beat ? 'text-ink-2' : 'text-ink-3'}`}>{b.sub}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-4 min-h-[5em] text-sm leading-relaxed text-ink-2 lg:hidden">{BEATS[beat].sub}</p>
     </div>
   );
 }

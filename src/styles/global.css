@@ -192,10 +192,6 @@ header[data-site][data-scrolled] { box-shadow: 0 1px 0 var(--color-rule), 0 8px 
 .switch:checked { background: var(--color-accent); }
 .switch:checked::after { transform: translateX(.9rem); }
 
-/* Mai An diagram: edges touching the selected component carry moving dashes. */
-.flow { stroke-dasharray: 6 8; animation: flow 1s linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -14; } }
-
 /* Pulsing status dot with an expanding ring. */
 .ping { position: relative; }
 .ping::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping 2s cubic-bezier(0,0,.2,1) infinite; }
@@ -207,7 +203,7 @@ header[data-site][data-scrolled] { box-shadow: 0 1px 0 var(--color-rule), 0 8px 
 
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal { opacity: 1; transform: none; filter: none; }
-  .rise > span, .fade-up, .aurora i, .flow, .ping::after { animation: none !important; }
+  .rise > span, .fade-up, .aurora i, .ping::after { animation: none !important; }
   .progress, .rail::before { display: none !important; }
   @view-transition { navigation: none; }
 }
@@ -260,24 +256,6 @@ a.tile:hover { border-color: var(--color-ink-3); }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
 .fade-in { animation: fade-in .5s ease both; }
 @keyframes fade-in { from { opacity: 0; } }
-.glide { transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .4s; }
 @media (prefers-reduced-motion: reduce) {
   .swap, .fade-in { animation: none !important; }
-  .glide { transition: none; }
-}
-
-/* The Companion's laptop reel (MaiAnDesk): the lid opens once on view; a pointer with a click ring. */
-.desk { perspective: 1600px; }
-.desk-lid { transform-origin: 50% 100%; transform: rotateX(-62deg); opacity: .4; transition: transform 1.3s cubic-bezier(.2,.75,.2,1), opacity .9s ease; }
-.desk-lid.is-open { transform: none; opacity: 1; }
-.desk-cursor { position: absolute; z-index: 2; pointer-events: none; transition: opacity .3s ease; }
-.desk-click { position: absolute; left: -9px; top: -9px; width: 20px; height: 20px; border-radius: 9999px; border: 2px solid rgb(234 179 8 / .9); animation: desk-click .5s ease-out forwards; }
-@keyframes desk-click { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
-/* The catalogue picture (MaiAnCatalogue): the stream's dashes flow, a playing song's bars bounce. */
-@keyframes cat-flow { to { stroke-dashoffset: -20; } }
-.cat-eq { height: 40%; animation: cat-eq .7s ease-in-out infinite alternate; }
-@keyframes cat-eq { to { height: 100%; } }
-@media (prefers-reduced-motion: reduce) {
-  .cat-eq { animation: none; height: 70%; }
-  .desk-lid { transform: none; opacity: 1; transition: none; }
 }

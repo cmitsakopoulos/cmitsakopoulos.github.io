@@ -5,9 +5,8 @@ import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
-import MaiAnCatalogue from '../../components/MaiAnCatalogue';
-import MaiAnDesk from '../../components/MaiAnDesk';
 import { maianDocs } from '../../lib/maianDocs';
+import { SHOTS, SHOT_SIZE, shotSrc } from '../../data/maianShots';
 import { repoInfo } from '../../lib/data';
 import { fmtDate } from '../../lib/util';
 import m from '../../data/mirror/mai-an.json';
@@ -29,29 +28,14 @@ const majors = [...new Set(releases.map((r) => majorOf(r.tag)))].map((m) => {
   return { m, rs, when: a === b ? a : `${a} – ${b}` };
 });
 
-// Live Companion screenshots, owned by the site (the app's site file still carries the older demo shots).
-const SHOTS: [string, string][] = [
-  ['home', 'The Companion home page: new releases from followed artists, playlists and recently added songs, with the phone connected over the internet'],
-  ['hub', 'The Companion hub: a graph of the household, with the phone linked directly at 87 ms, and the phone’s battery, storage and app version'],
-  ['hub-music', 'The hub’s Music view: the phone and the computer share 409 songs, and 829 are only on the phone'],
-  ['library', 'The Companion library overview: tracks, genres, albums, artists and playlists, with song counts on the phone and the computer'],
-  ['lib-genres', 'The library by genre, with track counts, total time and plays for each'],
-  ['tools', 'The Companion metadata tools: an album list with missing genres and years flagged, and a tag editor with cover art'],
-  ['tools-jarvis', 'Jarvis, the music assistant: suggestions such as Play something chill and Library stats'],
-  ['sound', 'The Companion sound page: a 10-band equaliser curve that applies live on the phone'],
-  ['settings', 'The Companion settings: the library folders on the phone, this computer and a second phone, grouped by what each setting applies to'],
-];
-const shots = Object.fromEntries(SHOTS.map(([id, alt]) => [id, { src: `/img/mai-an/${id}.jpg`, alt, width: 2000, height: 1285 }]));
+// The four screenshots shown here; the docs gallery has them all.
+const STRIP = ['home', 'hub-music', 'library', 'tools'].map((id) => SHOTS.find((s) => s.id === id)!);
 const names = m.collaborators.map((c) => c.name);
-// Optional sections of the site file: each renders only when present.
-const mm = m as typeof m & { network?: any };
 // Every demo section shares one rhythm: eyebrow, large heading, one paragraph, then the demo.
 const H2 = 'mt-3 max-w-4xl text-4xl tracking-tight md:text-6xl';
 const LEDE = 'mt-5 max-w-2xl text-ink-2 md:text-lg';
 const docs = await maianDocs();
 const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
-// The site's own, shorter lede for the network section (the app's site file has the long one).
-const NET_LEDE = 'Devices pair once with a PIN, and each has its own key. Between two devices there is one link that moves between cable, Wi-Fi and the internet as the network changes, so a stream or download carries on instead of failing.';
 ---
 <Base title="Mai An" description={p.data.tagline} image={p.data.image?.src}>
   <div data-pagefind-body>
@@ -68,29 +52,27 @@ const NET_LEDE = 'Devices pair once with a PIN, and each has its own key. Betwee
     <MaiAnReel client:visible />
   </section>
 
-  <section class="reveal wrap mt-32" aria-labelledby="desk-h">
-    <p class="eyebrow eyebrow-line">The Companion</p>
-    <h2 id="desk-h" class={H2}>The same library, on the computer</h2>
-    <p class={LEDE}>A Mac app that runs the phone from a bigger screen: browse and play, fix tags in bulk, send music either way, and see every device in the household.</p>
-    <div class="mt-12"><MaiAnDesk client:visible shots={shots} /></div>
+  <section class="reveal wrap mt-32" aria-labelledby="home-h">
+    <p class="eyebrow eyebrow-line">The Companion and the server</p>
+    <h2 id="home-h" class={H2}>One library, on every device</h2>
+    <p class={LEDE}>The Companion runs the library from a Mac or Linux screen, and an optional server stays on at home. Pair once with a 4-digit PIN; every device then knows every song, wherever its file lives.</p>
+    <div class="mt-12"><MaiAnHousehold client:visible /></div>
+    <p class="mt-4 text-sm text-ink-3">Every other device is optional: on its own, the phone plays, analyses and searches by itself.</p>
   </section>
 
-  {mm.network && (
-    <section class="reveal wrap mt-32" aria-labelledby="net-h">
-      <p class="eyebrow eyebrow-line">The network</p>
-      <h2 id="net-h" class={H2}>{mm.network.title}</h2>
-      <p class={LEDE}>{NET_LEDE}</p>
-      <div class="mt-12"><MaiAnHousehold client:visible paths={mm.network.paths} devices={mm.network.devices} scenarios={mm.network.scenarios ?? []}
-        sync={mm.network.sync} syncLine={mm.network.syncLine} music={mm.network.music} alone={mm.network.alone} aloneLine={mm.network.aloneLine}
-        shot={shots.home.src} /></div>
-    </section>
-  )}
-
-  <section class="reveal wrap mt-32" aria-labelledby="cat-h">
-    <p class="eyebrow eyebrow-line">The catalogue</p>
-    <h2 id="cat-h" class={H2}>One catalogue, on every device</h2>
-    <p class={LEDE}>Every device knows every song, wherever its file lives. Edits merge field by field, and nothing needs a central server.</p>
-    <div class="mt-12"><MaiAnCatalogue client:visible /></div>
+  <section class="reveal wrap mt-24" aria-labelledby="shots-h">
+    <p class="eyebrow eyebrow-line">Real screenshots</p>
+    <h2 id="shots-h" class="mt-3 text-3xl tracking-tight md:text-5xl">The Companion, as it runs</h2>
+    <p class="mt-3 max-w-2xl text-ink-2">The drawings above are illustrations. These are not: home, the household, the library, the tag editor, and more in the gallery.</p>
+    <ul class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {STRIP.map((s) => (
+        <li><a href={`/projects/mai-an/docs/screenshots/#${s.id}`} class="card block overflow-hidden">
+          <img src={shotSrc(s.id)} alt={s.alt} {...SHOT_SIZE} loading="lazy" decoding="async" class="h-auto w-full" />
+          <span class="block border-t border-rule px-3 py-2 text-xs text-ink-2">{s.title}</span>
+        </a></li>
+      ))}
+    </ul>
+    <p class="mt-6"><a href="/projects/mai-an/docs/screenshots/" class="link">See all {SHOTS.length} screenshots →</a></p>
   </section>
 
   {releases.length > 0 && (

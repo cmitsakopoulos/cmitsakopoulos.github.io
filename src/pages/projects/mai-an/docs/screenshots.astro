@@ -1,0 +1,51 @@
+---
+// Real screenshots of the Companion. Site-owned, so the docs mirror never overwrites it.
+import Base from '../../../../layouts/Base.astro';
+import SiteSearch from '../../../../components/SiteSearch.astro';
+import { SHOTS, SHOT_SIZE, shotSrc } from '../../../../data/maianShots';
+---
+<Base title="Mai An screenshots" description="Real screenshots of the Mai An Companion: home, hub, library, metadata tools, Jarvis, sound and settings." image={shotSrc('home')}>
+  <div data-pagefind-body>
+    <header class="wrap pt-16 md:pt-24">
+      <a href="/projects/mai-an/docs/" class="text-sm text-ink-3 hover:text-ink">← Mai An docs</a>
+      <p class="eyebrow eyebrow-line mt-8">Documentation</p>
+      <h1 class="mt-3 text-4xl tracking-tight md:text-6xl">Screenshots</h1>
+      <p class="mt-4 max-w-2xl text-ink-2">The Companion as it runs, with a real library. Select a picture to see it full size.</p>
+      <SiteSearch class="mt-8 max-w-2xl" />
+      <ul class="mt-8 flex flex-wrap gap-2" data-pagefind-ignore>
+        {SHOTS.map((s) => <li><a href={`#${s.id}`} class="pill hover:!border-accent">{s.title}</a></li>)}
+      </ul>
+    </header>
+    <div class="wrap mt-12 space-y-16">
+      {SHOTS.map((s, i) => (
+        <figure>
+          <h2 id={s.id} class="scroll-mt-24 text-2xl md:text-3xl">{s.title}</h2>
+          <a href={shotSrc(s.id)} class="mt-4 block overflow-hidden rounded-xl border border-rule" data-zoom>
+            <img src={shotSrc(s.id)} alt={s.alt} {...SHOT_SIZE} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" class="h-auto w-full" />
+          </a>
+          <figcaption class="mt-3 max-w-3xl text-sm leading-relaxed text-ink-2">{s.alt}.</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <dialog id="zoom" class="m-auto max-h-[94vh] w-[min(96vw,2000px)] max-w-none overflow-auto rounded-xl border border-rule bg-paper p-2 text-ink backdrop:bg-black/80">
+    <form method="dialog" class="mb-2 flex justify-end"><button class="pill cursor-pointer">Close</button></form>
+    <img alt="" class="h-auto w-full rounded-lg" />
+  </dialog>
+  <script is:inline>
+    // Click a picture to enlarge it. Without JavaScript, or with a modifier key, the link opens the file.
+    (() => {
+      const box = document.getElementById('zoom');
+      const big = box.querySelector('img');
+      document.querySelectorAll('a[data-zoom]').forEach((a) => a.addEventListener('click', (e) => {
+        if (!box.showModal || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        big.src = a.href;
+        big.alt = a.querySelector('img').alt;
+        box.showModal();
+      }));
+      box.addEventListener('click', (e) => { if (e.target === box || e.target === big) box.close(); });
+    })();
+  </script>
+</Base>

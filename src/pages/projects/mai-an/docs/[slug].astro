@@ -25,6 +25,7 @@ const toc = headings.filter((h) => h.depth === 2);
           <p class="eyebrow">Docs</p>
           <ul class="mt-3 space-y-1.5 text-sm">
             {docs.map((d) => <li><a href={`/projects/mai-an/docs/${d.slug}/`} class={d.slug === doc.slug ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink'} aria-current={d.slug === doc.slug ? 'page' : undefined}>{d.data.title}</a></li>)}
+            <li><a href="/projects/mai-an/docs/screenshots/" class="text-ink-3 hover:text-ink">Screenshots</a></li>
             <li><a href="/projects/mai-an/changelog/" class="text-ink-3 hover:text-ink">Release notes</a></li>
           </ul>
         </nav>
