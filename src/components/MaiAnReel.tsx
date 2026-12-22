@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { CYAN, NOTE, PATHS, bar, clamp, cover, icon, levels } from './maiAnKit';
+import { CYAN, NOTE, PATHS, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
 
 // The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
 // (dark, the Cyan accent, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with one source chip and
@@ -36,15 +36,6 @@ const WALK = [[100, 96], [118, 80], [136, 95], [152, 81], [166, 102]];
 const DOWN = 'M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10';
 const FIND = 'M10.5 10.5 14 14M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0';
 
-const tabs = (on: 'Hub' | 'Search' | 'Library') => (
-  <div class="absolute inset-x-2.5 bottom-3 flex items-center rounded-full border border-white/15 bg-white/[0.06] p-1 text-center text-[0.62rem] backdrop-blur">
-    {(['Hub', 'Search', 'Library'] as const).map((l) => (
-      <span key={l} class={`flex-1 rounded-full py-1.5 ${l === on ? 'border font-semibold' : 'border border-transparent text-white/45'}`}
-        style={l === on ? { borderColor: `${CYAN}55`, background: `${CYAN}22` } : undefined}>{l}</span>
-    ))}
-  </div>
-);
-const sheetHandle = <span class="mx-auto block h-1 w-8 rounded-full bg-white/25" />;
 
 export default function MaiAnReel() {
   const beats = BEATS;

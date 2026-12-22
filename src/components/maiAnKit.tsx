@@ -29,3 +29,13 @@ export const levels = (t: number, hs: number[]) => (
     {hs.map((h, k) => <span key={k} class="w-0.5 rounded-sm" style={{ height: `${h + Math.round(Math.sin(t * 20 + k) * 1.5)}px`, background: CYAN }} />)}
   </span>
 );
+
+export const tabs = (on: 'Hub' | 'Search' | 'Library') => (
+  <div class="absolute inset-x-2.5 bottom-3 flex items-center rounded-full border border-white/15 bg-white/[0.06] p-1 text-center text-[0.62rem] backdrop-blur">
+    {(['Hub', 'Search', 'Library'] as const).map((l) => (
+      <span key={l} class={`flex-1 rounded-full py-1.5 ${l === on ? 'border font-semibold' : 'border border-transparent text-white/45'}`}
+        style={l === on ? { borderColor: `${CYAN}55`, background: `${CYAN}22` } : undefined}>{l}</span>
+    ))}
+  </div>
+);
+export const sheetHandle = <span class="mx-auto block h-1 w-8 rounded-full bg-white/25" />;
