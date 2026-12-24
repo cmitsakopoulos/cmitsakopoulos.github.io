@@ -12,7 +12,8 @@
     "BFD_Report_3",
     "Metagenomics_Report_1",
     "Region6_annotation",
-    "Complex_Diseases_Proj."
+    "Complex_Diseases_Proj.",
+    "acer-control"
   ],
   "releases": [
     "Mai-An-Lab"
