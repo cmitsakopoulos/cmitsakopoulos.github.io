@@ -16,7 +16,7 @@ highlights:
   - { text: "Ported from Python to Dart bit for bit, down to numpy's float32 summation order, with golden tests against the original.", lens: engineering }
 collaborators: ["Raul Duran de Alba (iOS integration, CI)"]
 image: { src: /img/mai-an/home.jpg, alt: "Mai An Companion for the Mac: the home page, with the phone connected" }
-status: v5.1.1 · server role and iOS preview in development
+status: v5.2.2 · 5.3 in testing, iOS preview
 customPage: true
 source: _context/PROJECT_MANIFEST.json (Mai-An-Lab)
 ---

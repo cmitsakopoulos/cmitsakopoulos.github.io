@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACCENT, GLYPH, ON_ACCENT, PATHS, badge, bar, clamp, cover, icon, sheetHandle, tabs } from './maiAnKit';
-import { Fit, bubbles, chat, count, hub, miniBar, orbit, player, tint } from './maiAnScreens';
+import { Fit, bubbles, chat, count, hub, miniBar, orbit, outline, player, tint } from './maiAnScreens';
+import { BOTH_MS, DRAWER, HOP, MAC_CUES, PHONE_CUES, QUEUE, SHEET, Scaled, driveAt, pressAt, queueSheet, roadAt, roadDrawer } from './maiAnRoad';
 import type { Friend, Note } from './maiAnScreens';
 
 // The household, drawn from the two apps' own screens. The phone (mai_an_flutter): format badges, grey rows with a
 // cloud-download icon, the grey song's sheet, the player, the activity pill, the mini player over the dock, the Hub and
 // a chat. The Companion (mai_an_mac): the header chip that names the route to the phone, the Tracks table with its
 // Where column, the floating player, the Metadata editor, the Hub's Messages. The link between them sits underneath,
-// and in the last beat an optional server joins. Six beats: one catalogue; a grey song streaming and being kept; a send
+// and in the last beat an optional server joins. Seven beats: one catalogue; a grey song streaming and being kept; a send
 // that stays up while the phone leaves home; two edits to one song merging field by field; a friend's message read and
-// answered on the computer, with the phone following; the server, so the music still plays with the laptop shut.
+// answered on the computer, with the phone following; the Roadmap, turned on one and followed by the other; the server, so the music still plays with the laptop shut.
 // Clicking a beat plays it once and holds. Songs are shapes, not names.
 // An illustration of the behaviour, not live data.
 const SONGS = [
@@ -31,7 +32,8 @@ export const BEATS = [
   { id: 'leave', ms: 10000, still: 0.5, line: 'Leave the house', sub: 'A send starts on Wi-Fi. Walk out and the same session moves to a direct route across the internet, or through a relay, and carries on.' },
   { id: 'edit', ms: 9500, still: 1, line: 'Edit anywhere', sub: 'Change the year on the computer and the genre on the phone. Edits merge field by field, newest wins, so both survive on each.' },
   { id: 'messages', ms: 13500, still: 0.95, line: 'Answer anywhere', sub: 'A friend’s message reaches one of your devices and syncs to the rest. Read it on the computer and the phone’s badge clears; answer there, and your reply is in the same chat on the phone.' },
-  { id: 'server', ms: 12500, still: 0.9, line: 'Add a server', sub: 'Optional, headless and always on. It takes the same catalogue, holds your library and keeps serving it with the laptop shut. It never plays anything itself.' },
+  { id: 'turn', ms: BOTH_MS, still: 0.24, line: 'One road, two screens', sub: 'The Roadmap is the same on both. Take a side road on the computer and the phone turns with it; go back on the phone and the computer follows. The queue you left waits where it was.' },
+  { id: 'server', ms: 16500, still: 0.9, line: 'Add a server', sub: 'Optional, headless and always on. The phone finds it nearby: type its PIN and choose what it keeps, and your other devices let it in. It never plays anything itself; your music plays on with the laptop shut.' },
 ];
 const RAIL = 30; // depth of the link's horizontal run, in px
 type Pt = [number, number]; // x in % of the width, y in px
@@ -97,8 +99,11 @@ export default function MaiAnHousehold() {
   }, []);
 
   const id = BEATS[beat].id;
-  const p = Math.min(1, at / 0.93); // each beat rests on its end state for a moment
   const is = (name: string) => id === name;
+  const whole = Math.min(1, at / 0.93); // each beat rests on its end state for a moment
+  // The server is set up from the phone first; `setup` is that part, and p the rest of the beat.
+  const SETUP = 0.27, setup = is('server') ? clamp(whole / SETUP) : 1;
+  const p = is('server') ? clamp((whole - SETUP) / (1 - SETUP)) : whole;
   const within = (from: number, to: number) => p >= from && p < to;
 
   // Stream: tap the grey song, Play from its sheet, then back to the list, hold it and Keep it.
@@ -181,18 +186,17 @@ export default function MaiAnHousehold() {
     </>
   );
 
-  // The mini player rests above the dock, its progress along the bottom edge.
+  // The mini player rests above the dock, the song running along its outline.
   const mini = SONGS[current];
   const miniAt = fromServer ? clamp((p - 0.74) / 0.26) * 0.3 : playing ? clamp((p - 0.3) / 0.7) * 0.3 : 0.35;
   const miniPlayer = (
-    <div class="absolute inset-x-1 bottom-[1.75rem] overflow-hidden rounded-xl border border-white/10 bg-[#1c1c1e]/95 sm:inset-x-2.5 sm:bottom-[2.9rem] sm:rounded-[1.1rem]">
-      <div class="flex items-center gap-1 p-1 sm:gap-2 sm:p-1.5 sm:pb-2">
-        <span class="size-4 flex-none rounded sm:size-8 sm:rounded-lg" style={cover(mini.hue)} />
+    <div class="absolute inset-x-1 bottom-[1.75rem] h-6 rounded-xl bg-[#141416]/95 sm:inset-x-2.5 sm:bottom-[2.9rem] sm:h-[2.6rem] sm:rounded-[1.05rem]" style={{ boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / .16)' }}>
+      <div class="flex h-full items-center gap-1 overflow-hidden rounded-[inherit] pr-2 sm:gap-2.5 sm:pr-4">
+        <span class="h-full w-6 flex-none sm:w-[2.7rem]" style={cover(mini.hue)} />
         {songBars(current)}
-        <span class="flex" style={{ color: ACCENT }}>{icon(playing ? GLYPH.pause : GLYPH.play, 'size-2.5 sm:size-4', true)}</span>
-        <span class="mr-0.5 hidden lg:flex">{icon(GLYPH.next, 'size-3.5 text-white/90', true)}</span>
+        <span class="flex" style={{ color: ACCENT }}>{icon(playing ? GLYPH.pause : GLYPH.play, 'size-2.5 sm:size-5', true)}</span>
       </div>
-      <span class="absolute inset-x-1.5 bottom-px h-px overflow-hidden rounded-full bg-white/10 sm:inset-x-3 sm:bottom-0.5 sm:h-[2px]"><span class="block h-full rounded-full" style={{ width: `${miniAt * 100}%`, background: ACCENT }} /></span>
+      {outline(miniAt)}
     </div>
   );
 
@@ -239,13 +243,13 @@ export default function MaiAnHousehold() {
     </div>
   );
 
-  // The player fades in and rises a little; under the cover it says what plays and from where.
+  // The player fades in and rises a little; the pill beside Plays on names the quality.
   const art = SONGS[lastSong.current.np];
   const played = is('server') ? clamp((p - 0.74) / 0.26) : clamp((p - 0.3) / 0.7);
   const [m, s] = art.time.split(':').map(Number);
   const nowPlaying = (
     <div class={`absolute inset-0 z-10 transition-all duration-300 ease-[cubic-bezier(.33,1,.68,1)] ${np ? 'translate-y-0 opacity-100' : 'translate-y-[8%] opacity-0'}`}>
-      <Fit init={[205, 432]}>{(w, h) => player({ w, h, hue: art.hue, at: 0.03 + played * 0.3, secs: m * 60 + s, quality: `${art.f} · from ${is('server') ? 'Server' : 'Companion'}` })}</Fit>
+      <Fit init={[205, 432]}>{(w, h) => player({ w, h, hue: art.hue, at: 0.03 + played * 0.3, secs: m * 60 + s, quality: art.f })}</Fit>
     </div>
   );
 
@@ -271,6 +275,56 @@ export default function MaiAnHousehold() {
           w, h, view: 'Friends', t: p, unread: wrote && !cleared ? 1 : 0, press: within(0.61, 0.66) ? 'Messages' : undefined,
           mini: miniBar(SONGS[RESTING].hue, 0.35, { playing: false }), stage: (sw, sh) => orbit(sw, sh, FRIENDS, null),
         })}</Fit>
+    </div>
+  );
+
+  // ── The road on both screens: each looks where it likes, and a turn taken on one is taken on the other ──
+  const turning = is('turn'), ms = at * BOTH_MS, drive = driveAt(ms, 6400);
+  const phoneRoad = turning && (
+    <div class="fade-in absolute inset-0 z-10 bg-black">
+      <div class="absolute inset-x-0 bottom-0 top-[6.5%]">
+        <Scaled w={SHEET} init={[205, 404]}>{(h) => queueSheet({ h, rows: QUEUE.songs, own: 3, fly: 1, road: roadAt(SONGS[RESTING].hue, QUEUE, PHONE_CUES, ms), drive, press: pressAt(ms, PHONE_CUES) })}</Scaled>
+      </div>
+    </div>
+  );
+  const macRoad = turning && (
+    <>
+      <span class="fade-in absolute inset-0 z-10 bg-black/45" />
+      <div class="slide-in absolute inset-y-0 right-0 z-10 w-[62%] sm:w-[46%]">
+        <Scaled w={DRAWER} init={[214, 430]}>{(h) => roadDrawer({ h, road: roadAt(SONGS[RESTING].hue, QUEUE, MAC_CUES, ms), drive, press: pressAt(ms, MAC_CUES) })}</Scaled>
+      </div>
+    </>
+  );
+
+  // ── A new server, from the phone: found nearby, its PIN, and what it keeps ──
+  const asking = is('server') && setup > 0.04 && setup < 1, pinned = setup > 0.5, PIN = '4207';
+  const digits = Math.round(clamp((setup - 0.16) / 0.26) * 4);
+  const setupSheet = (
+    <div class={`${sheet} ${up(asking)}`}>
+      {sheetHandle}
+      <p class="mt-1.5 text-[0.55rem] font-bold sm:mt-2.5 sm:text-[0.8rem]">{pinned ? 'Set up the server' : 'Server found nearby'}</p>
+      {pinned ? (
+        <div key="keeps" class="fade-in">
+          <p class="hidden text-[0.5rem] text-[#8e8e93] sm:block">What it keeps</p>
+          <ul class="mt-1 space-y-0.5">
+            {[['Mirror', 'Every song, as the original file'], ['Mirror at lower res', 'Every song, converted smaller'], ['Independent', 'What you add; the rest streams']].map(([title, sub], i) => (
+              <li key={title} class="flex items-center gap-1.5 rounded-lg px-1 py-0.5 sm:gap-2 sm:px-1.5 sm:py-1" style={i ? undefined : { background: `${ACCENT}1f` }}>
+                <span class="grid size-2 flex-none place-items-center rounded-full border sm:size-3" style={{ borderColor: i ? '#8e8e93' : ACCENT }}>{!i && <span class="size-1/2 rounded-full" style={{ background: ACCENT }} />}</span>
+                <span class="min-w-0 leading-tight"><span class="block truncate text-[0.42rem] font-semibold sm:text-[0.62rem]" style={i ? undefined : { color: ACCENT }}>{title}</span><span class="hidden truncate text-[0.48rem] text-[#8e8e93] sm:block">{sub}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div key="pin" class="fade-in">
+          <p class="hidden text-[0.5rem] text-[#8e8e93] sm:block">Type its PIN. Your other devices let it in.</p>
+          <p class="mt-1.5 flex justify-center gap-1 sm:mt-3 sm:gap-1.5">
+            {[0, 1, 2, 3].map((k) => <span key={k} class="grid h-4 w-3.5 place-items-center rounded border text-[0.5rem] font-bold tabular-nums sm:h-9 sm:w-8 sm:rounded-lg sm:text-base" style={{ borderColor: k === digits ? ACCENT : '#38383a', background: '#2c2c2e' }}>{k < digits ? PIN[k] : ''}</span>)}
+          </p>
+        </div>
+      )}
+      <p class="mt-2 rounded-full py-0.5 text-center text-[0.45rem] font-semibold transition-transform duration-150 sm:mt-3 sm:py-1.5 sm:text-[0.65rem]"
+        style={{ background: ACCENT, color: ON_ACCENT, opacity: digits === 4 ? 1 : 0.4, transform: (setup > 0.44 && setup < 0.5) || setup > 0.9 ? 'scale(.94)' : undefined }}>{pinned ? 'Set up' : 'Connect'}</p>
     </div>
   );
 
@@ -340,10 +394,12 @@ export default function MaiAnHousehold() {
         {tabs('Library', 'hidden lg:inline', 'inset-x-1 bottom-0.5 sm:inset-x-2.5 sm:bottom-2')}
         {nowPlaying}
         {together}
-        <div class={`absolute inset-0 z-[15] bg-black transition-opacity duration-300 ${greyUp || (is('leave') && within(0.08, 0.18)) || (editing && p > 0.04) ? 'opacity-55' : 'pointer-events-none opacity-0'}`} />
+        {phoneRoad}
+        <div class={`absolute inset-0 z-[15] bg-black transition-opacity duration-300 ${greyUp || asking || (is('leave') && within(0.08, 0.18)) || (editing && p > 0.04) ? 'opacity-55' : 'pointer-events-none opacity-0'}`} />
         {greySheet}
         {sendMenu}
         {editSheet}
+        {setupSheet}
       </div>
     </div>
   );
@@ -533,7 +589,7 @@ export default function MaiAnHousehold() {
             <span class="grid size-3.5 place-items-center rounded-full" style={{ background: ACCENT, color: ON_ACCENT }}>{icon(GLYPH.sparkle, 'size-2', true)}</span>
           </span>
           {icon(GLYPH.prev, 'size-2 text-white sm:size-2.5', true)}
-          <span class="grid size-3.5 flex-none place-items-center rounded-full bg-white sm:size-6">{icon(GLYPH.play, 'size-2 text-black sm:size-2.5', true)}</span>
+          <span class="grid size-3.5 flex-none place-items-center rounded-full bg-white sm:size-6">{icon(is('turn') ? GLYPH.pause : GLYPH.play, 'size-2 text-black sm:size-2.5', true)}</span>
           {icon(GLYPH.next, 'size-2 text-white sm:size-2.5', true)}
           <span class="hidden md:flex" style={{ color: ACCENT }}>{icon(GLYPH.repeat, 'size-2.5')}</span>
         </span>
@@ -558,6 +614,7 @@ export default function MaiAnHousehold() {
             {header}
             <div key={tab} class="fade-in">{editing ? editor : talking ? messages : table}</div>
             {macPlayer}
+            {macRoad}
           </div>
         </div>
       </div>
@@ -623,6 +680,13 @@ export default function MaiAnHousehold() {
     go('r', 'read', X.mac, X.phone, 0.42, 0.53);
     go('a', 'reply', X.mac, X.phone, 0.74, 0.85);
     if (p >= 0.87) label = { x: near, c: 'var(--color-accent)', text: 'one chat, every device', short: 'synced' };
+  } else if (turning) {
+    link = { a: X.phone, b: X.mac, c: 'var(--color-accent)' };
+    const go = (chip: string, a: number, b: number, from: number) => { const f = (ms - from) / HOP; if (f >= 0 && f < 1.05) marks.push({ xy: along(a, b, f), chip: ['', chip], key: chip }); };
+    go('Jazz', X.mac, X.phone, 3500); go('My queue', X.phone, X.mac, 10400);
+    if (!marks.length) label = { x: near, c: 'var(--color-accent)', text: 'the same queue', short: 'synced' };
+  } else if (asking) {
+    if (pinned) { link = { a: X.phone, b: X.server, ...PATHS.wifi }; label = { x: (X.mac + X.server) / 2, c: PATHS.wifi.c, text: 'paired once', short: 'paired' }; }
   } else if (syncing) {
     link = { a: X.mac, b: X.server, c: 'var(--color-accent)' };
     marks = dots(X.mac, X.server, 'var(--color-accent)');
@@ -685,11 +749,11 @@ export default function MaiAnHousehold() {
         <span class="demo-tag">Illustration</span>
         {held && <button type="button" class="pill cursor-pointer" onClick={resume}>Play all</button>}
       </div>
-      <ol class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+      <ol class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-7">
         {BEATS.map((b, i) => (
           <li key={b.id} id={`see-${b.id}`}>
-            <button type="button" class="group block h-full w-full text-left" aria-current={i === beat} onClick={() => pick(i)}>
-              <span class="block h-0.5 overflow-hidden rounded-full bg-rule">
+            <button type="button" class="group flex h-full w-full flex-col text-left" aria-current={i === beat} onClick={() => pick(i)}>
+              <span class="block h-0.5 w-full overflow-hidden rounded-full bg-rule">
                 <span class="block h-full bg-accent" style={{ width: i === beat ? `${at * 100}%` : '0%' }} />
               </span>
               <span class={`mt-2 block font-serif text-lg leading-tight tracking-tight transition-colors duration-500 md:text-xl ${i === beat ? 'text-ink' : 'text-ink-3/60 group-hover:text-ink-3'}`}>{b.line}</span>

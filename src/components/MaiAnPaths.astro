@@ -1,0 +1,36 @@
+---
+// The four ways two devices reach each other, each drawn as phone – path – computer. The lights run along the path;
+// with reduced motion they rest on it.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const PATHS = [
+  { name: 'Cable', where: 'Beside the computer', d: 'M46 40H128', text: 'Plug the phone in. It works where a network keeps devices apart, and needs no USB debugging.' },
+  { name: 'Wi-Fi', where: 'At home', d: 'M46 40Q87 2 128 40', text: 'On the same network the devices find each other by themselves, also on a phone’s hotspot.' },
+  { name: 'Direct', where: 'Away', d: 'M46 40C70 74 104 6 128 40', text: 'Across the internet, straight from one device to the other and encrypted from end to end.' },
+  { name: 'Relay', where: 'When nothing else gets through', d: 'M46 40Q62 14 87 14T128 40', text: 'A relay passes the encrypted data on, without being able to read it, until a direct path opens.' },
+];
+---
+<ul class={`paths grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 ${cls}`}>
+  {PATHS.map((p) => (
+    <li>
+      <svg viewBox="22 2 152 60" class="w-full max-w-52" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d={p.d} class="way" />
+        <path d={p.d} class="run" pathLength="100" />
+        {p.name === 'Relay' && <circle cx="87" cy="14" r="5" class="dev" />}
+        <rect x="24" y="22" width="20" height="36" rx="4.5" class="dev" /><path d="M31 53h6" class="mark" />
+        <rect x="130" y="26" width="38" height="25" rx="3" class="dev" /><path d="M126 56h46" class="mark" />
+      </svg>
+      <h3 class="mt-4 text-2xl tracking-tight">{p.name}</h3>
+      <p class="mt-0.5 font-mono text-xs text-ink-3">{p.where}</p>
+      <p class="mt-3 text-sm leading-relaxed text-ink-2">{p.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .way { stroke: var(--color-rule); stroke-width: 2.5; }
+  .run { stroke: var(--color-accent); stroke-width: 2.5; stroke-dasharray: 9 41; animation: run 2.4s linear infinite; }
+  .dev { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 1.75; }
+  .mark { stroke: var(--color-ink); stroke-width: 1.75; }
+  @keyframes run { from { stroke-dashoffset: 50; } to { stroke-dashoffset: 0; } }
+</style>

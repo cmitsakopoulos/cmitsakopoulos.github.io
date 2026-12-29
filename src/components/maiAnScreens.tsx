@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ACCENT, GLYPH, ON_ACCENT, bar, clamp, cover, icon, levels, tabs } from './maiAnKit';
 
 // The phone app's screens, as mai_an_flutter draws them, for both demos: the player and its dial (player_controls.dart),
-// the queue sheet with its List and its road (queue_sheet.dart, queue_road.dart), the Hub with its stage (hub_stage.dart,
+// the Hub with its stage (hub_stage.dart,
 // friends_orbit.dart) and a chat (chat_page.dart). Each is a plain function of its size and of the moment it shows, in
 // the units of a phone about 237 wide; <Fit> scales them to the phone they are in, so the small one stays in proportion.
 type Pt = { x: number; y: number };
@@ -41,34 +41,26 @@ const box = (x: number, y: number, w: number, h: number): Style => ({ position: 
 /** Centred on a point. */
 const on = (p: Pt, size: number): Style => box(p.x - size / 2, p.y - size / 2, size, size);
 const tap = (p: Pt, show: boolean) => show && <span class="absolute z-30 animate-ping rounded-full" style={{ ...on(p, 26), background: `${ACCENT}99` }} />;
-const SPEAKER = 'M4 1.5h8v13H4zM8 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 4.2h.01', QUEUE = 'M2 4h8M2 8h8M2 12h5M13 4v7a1.5 1.5 0 1 1-1.5-1.5';
-const TURN = { left: 'M18 19v-6a3 3 0 0 0-3-3H6M10.5 5.5 6 10l4.5 4.5', right: 'M6 19v-6a3 3 0 0 1 3-3h9M13.5 5.5 18 10l-4.5 4.5', ahead: 'M12 19V5M6.5 10.5 12 5l5.5 5.5' };
-const turn = (k: keyof typeof TURN, size: number, c: string) => (
-  <svg viewBox="0 0 24 24" class="flex-none" width={size} height={size} fill="none" stroke={c} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={TURN[k]} /></svg>
-);
+const QUEUE = 'M2 4h8M2 8h8M2 12h5M13 4v7a1.5 1.5 0 1 1-1.5-1.5';
+const SYNC = 'M13.5 6.500A5.8 5.8 0 0 0 3.2 4.800M2.5 9.500a5.8 5.8 0 0 0 10.3 1.700M3 2v3h3M13 14v-3h-3';
 const PERSON = 'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 14c.4-3 2.8-4.6 6-4.6s5.6 1.6 6 4.6z';
 export const CHAT = 'M2 3h9v6H5.5L3 11V9H2zM13 6h1.5v6H13.5v2L11 12H6.5v-1';
 const PARTY = 'M2 14 5.5 5.5l5 5zM10 5.5c0-1.5.8-2.5 2.2-2.5M11.5 8c1-.8 2-.8 3-.2M8 2.5v1M13.5 5.5h.01';
 
-/** Previous, play and next as the queue sheet has them. */
-const transport = (w: number, y: number) => (
-  <div class="flex items-center justify-center gap-5" style={box(0, y, w, 32)}>
-    {icon(GLYPH.prev, 'size-3.5 text-white', true)}
-    <span class="grid size-8 place-items-center rounded-full" style={{ background: ACCENT, color: ON_ACCENT }}>{icon(GLYPH.pause, 'size-4', true)}</span>
-    {icon(GLYPH.next, 'size-3.5 text-white', true)}
-  </div>
+/** Progress on the outline of a rounded box, as outline_progress.dart draws it: from the left end along the top and the
+ *  bottom together, meeting at the right. The box it is in must be positioned; it takes that box's corners. */
+export const outline = (at: number, width = 1.5) => (
+  <span class="absolute inset-0" style={{ clipPath: `inset(0 ${(1 - clamp(at)) * 100}% 0 0)`, border: `${width}px solid ${ACCENT}`, borderRadius: 'inherit' }} />
 );
-
-/** The mini player over the dock: cover, play and next, and how far the song is along its bottom edge. */
-export const miniBar = (hue: number, at: number, { playing = true, auto = false } = {}) => (
-  <div class="absolute inset-x-2.5 bottom-[3.1rem] overflow-hidden rounded-[1.1rem] border border-white/10 bg-[#1c1c1e]/95 backdrop-blur">
-    <div class="flex items-center gap-2 p-1.5 pb-2">
-      <span class="size-8 flex-none rounded-lg" style={{ ...cover(hue), boxShadow: auto ? `0 0 0 1.5px ${ACCENT}` : undefined }} />
-      <span class="min-w-0 flex-1 space-y-1">{bar(64, 'bg-white/80')}{bar(40)}</span>
-      <span class="flex" style={{ color: ACCENT }}>{icon(playing ? GLYPH.pause : GLYPH.play, 'size-4', true)}</span>
-      <span class="mr-1 flex">{icon(GLYPH.next, 'size-3.5 text-white/90', true)}</span>
+/** The mini player over the dock: the cover fills its left end, play is its one button, and the song runs along its edge. */
+export const miniBar = (hue: number, at: number, { playing = true } = {}) => (
+  <div class="absolute inset-x-2.5 bottom-[3.1rem] h-[2.6rem] rounded-[1.05rem] bg-[#141416]/95" style={{ boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / .16)' }}>
+    <div class="flex h-full items-center gap-2.5 overflow-hidden rounded-[inherit] pr-4">
+      <span class="h-full w-[2.7rem] flex-none" style={cover(hue)} />
+      <span class="min-w-0 flex-1 space-y-1.5">{bar(58, 'bg-white/85')}{bar(36)}</span>
+      <span class="flex" style={{ color: ACCENT }}>{icon(playing ? GLYPH.pause : GLYPH.play, 'size-5', true)}</span>
     </div>
-    <span class="absolute inset-x-3 bottom-0.5 h-[2px] overflow-hidden rounded-full bg-white/10"><span class="block h-full rounded-full" style={{ width: `${at * 100}%`, background: ACCENT }} /></span>
+    {outline(at)}
   </div>
 );
 
@@ -83,12 +75,12 @@ type Player = {
   swipe?: { hue: number; f: number };
 };
 const LYRICS = [[34, 22, 30], [26, 40, 18], [30, 20, 36], [44, 24], [22, 34, 26], [38, 28]]; // word lengths, line by line
-export function player({ w, h, hue, at, secs = 252, quality = 'FLAC · 44.1 kHz', press, lyrics = 0, sung = 0, swipe }: Player) {
+export function player({ w, h, hue, at, secs = 252, quality = 'FLAC', press, lyrics = 0, sung = 0, swipe }: Player) {
   const k = Math.min(1, 0.62 + (w - 120) / 300);
   const side = 16 * k, c = Math.min(w - 2 * side, h * 0.42);
   const r = Math.min(70, (w - 40 * k) / 2 - 4), hub = 42 * k;
-  const need = c + 16 + 30 + 32 + r + 15 + hub / 2, top = 30 + Math.max(0, (h - 30 - 18 - need) / 2);
-  const y1 = top + c + 7, y2 = y1 + 17, y3 = y2 + 33, cy = y3 + 27 + r + 6, cx = w / 2;
+  const need = c + 12 + 30 + 32 + r + 15 + hub / 2, top = 30 + Math.max(0, (h - 30 - 18 - need) / 2);
+  const y2 = top + c + 13, y3 = y2 + 33, cy = y3 + 27 + r + 6, cx = w / 2;
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const round = (a: number, p = r): Pt => ({ x: cx - p * Math.cos(a), y: cy - p * Math.sin(a) });
   const art = swipe && swipe.f > 0.5 ? swipe.hue : hue;
@@ -123,9 +115,8 @@ export function player({ w, h, hue, at, secs = 252, quality = 'FLAC · 44.1 kHz'
           </div>
         )}
       </div>
-      <p class="text-center font-semibold text-white/55" style={{ ...box(0, y1, w, 12), fontSize: `${8.5 * k}px`, lineHeight: '12px' }}>{quality}</p>
       <div class="flex items-center" style={box(side + 2, y2, w - 2 * side - 4, 24)}>
-        <span class="flex-1 space-y-1.5">{bar(62, 'bg-white/90', 'h-2')}{bar(38, 'bg-white/35')}</span>
+        <span class="flex-1 space-y-1.5">{bar(58, 'bg-white/90', 'h-2.5')}{bar(42, 'bg-white/35', 'h-[7px]')}</span>
         {icon('M8 3.5h.01M8 8h.01M8 12.5h.01', 'size-3.5 text-white/80')}
       </div>
       <span class="rounded-full bg-white/15" style={box(side + 2, y3, w - 2 * side - 4, 4)}>
@@ -133,9 +124,10 @@ export function player({ w, h, hue, at, secs = 252, quality = 'FLAC · 44.1 kHz'
         <span class="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" style={{ left: `${at * 100}%` }} />
       </span>
       <p class="flex justify-between tabular-nums text-white/50" style={{ ...box(side + 2, y3 + 8, w - 2 * side - 4, 10), fontSize: `${8 * k}px`, lineHeight: '10px' }}>
-        <span>{clock(at * secs)}</span><span>-{clock((1 - at) * secs)}</span>
+        <span>{clock(at * secs)}</span><span>{clock(secs)}</span>
       </p>
-      {([['Lyrics', GLYPH.lyrics], ['Plays on', SPEAKER], ['Queue', QUEUE]] as const).map(([name, d], i) => {
+      <span class="absolute whitespace-nowrap rounded-full bg-white/10 font-semibold text-white/60" style={{ left: `${cx + 17}px`, top: `${cy - r - 13}px`, padding: '3px 8px', fontSize: `${7.5 * k}px`, lineHeight: 1.2 }}>{quality}</span>
+      {([['Lyrics', GLYPH.lyrics], ['Plays on', GLYPH.phone], ['Queue', QUEUE]] as const).map(([name, d], i) => {
         const p = round((Math.PI / 4) * (i + 1)), lit = press === name || (name === 'Lyrics' && lyrics > 0.5);
         return (
           <span key={name} class="flex flex-col items-center gap-[3px] transition-colors duration-200" style={{ ...box(p.x - 26, p.y - 8, 52, 28), color: lit ? ACCENT : 'rgba(255,255,255,.85)' }}>
@@ -151,168 +143,18 @@ export function player({ w, h, hue, at, secs = 252, quality = 'FLAC · 44.1 kHz'
   );
 }
 
-// ── The queue sheet: the list, and the same songs as stops on a road ──
-type Queue = {
-  w: number; h: number; now: number;
-  /** 0 is the list, 1 the road; the covers travel between. */
-  road: number;
-  /** How far the arrow is to the next stop, 0..1. */
-  drive: number;
-  /** Looking at the left road, 0..1; then taking it, 0..1, which straightens it. */
-  look?: number; took?: number;
-  found?: number; press?: 'Roadmap' | 'Jazz' | 'Take';
-  t: number;
-};
-const AHEAD = [30, 265, 180], JAZZ = [330, 200, 45];
-export function queueSheet({ w, h, now, road, drive, look = 0, took = 0, found = 3, press, t }: Queue) {
-  const list = 1 - road, foot = h - 42;
-  // The road, measured from the top of the sheet.
-  const top = 84, bottom = foot - 30, len = bottom - top;
-  const cx = w / 2, start = bottom - 18, next = top + len * 0.36, fork = next + len * 0.2;
-  const lane = Math.min(86, w * 0.32), turnY = next + 4;
-  const reach = fork - turnY;
-  const way = (x: number) => `M${cx} ${fork}C${cx} ${fork - reach * 0.55} ${x} ${turnY + reach * 0.62} ${x} ${turnY}`;
-  const left = mix(cx - lane, cx, took), right = cx + lane;
-  const goal = mix(next, turnY, Math.max(look, took));
-  const y = mix(start, goal + 34, drive);
-  const stops: Pt[] = [{ x: cx, y: next }, { x: cx, y: next - len * 0.2 }, { x: cx, y: next - len * 0.37 }];
-  const others = (1 - 0.72 * look) * (1 - took); // the own road while another is looked at, or left behind
-  const secs = Math.max(5, Math.round(197 * (1 - drive)));
-  const rows = [143, 171, 199];
-  const title = (x: number, yy: number, wide: number, o = 1, c = 'rgba(255,255,255,.85)') => (
-    <span class="space-y-[4px]" style={{ ...box(x, yy - 6, wide, 12), opacity: o }}>
-      <span class="block h-[5px] rounded-full" style={{ width: '100%', background: c }} /><span class="block h-[4px] w-3/5 rounded-full bg-white/25" />
-    </span>
-  );
-  const row = (yy: number, hue: number, wide: number, time: string, own = true) => (
-    <>
-      {!own && <span class="rounded-[5px]" style={{ ...on({ x: 25, y: yy }, 22), ...cover(hue) }} />}
-      {title(44, yy, (w - 110) * wide)}
-      <span class="text-right tabular-nums text-white/40" style={{ ...box(w - 62, yy - 1, 26, 8), fontSize: '7px', lineHeight: '8px' }}>{time}</span>
-      <span class="space-y-[3px]" style={box(w - 26, yy - 3, 12, 6)}><span class="block h-px bg-white/45" /><span class="block h-px bg-white/45" /></span>
-    </>
-  );
-  const sign = (x: number, name: string, k: 'left' | 'right', f: number, o: number) => (
-    <div style={{ opacity: o }}>
-      <span class="grid place-items-center rounded-[6px]" style={{ ...on({ x, y: turnY }, 22), background: f > 0.5 ? ACCENT : '#3a3a3c' }}>{turn(k, 13, f > 0.5 ? ON_ACCENT : '#fff')}</span>
-      <span class="text-center font-bold" style={{ ...box(x - 36, turnY - 34, 72, 9), fontSize: '8.5px', lineHeight: '9px', opacity: 1 - look * (k === 'left' ? 1 : 0) }}>{name}</span>
-      <span class="rounded-full bg-white/25" style={{ ...box(x - 14, turnY - 21, 28, 4), opacity: 1 - look * (k === 'left' ? 1 : 0) }} />
-    </div>
-  );
-  return (
-    <div class="absolute inset-0 overflow-hidden rounded-t-[1.4rem] text-white" style={{ background: `radial-gradient(90% 60% at 60% 30%, hsl(${now} 40% 9%), transparent), #050505`, borderTop: '1px solid rgba(255,255,255,.12)' }}>
-      <span class="absolute h-1 w-8 rounded-full bg-white/30" style={{ left: `${cx - 16}px`, top: '7px' }} />
-      <div class="flex rounded-full border border-white/12 bg-[#1c1c1e] p-[2px] text-center font-semibold" style={{ ...box(10, 18, w - 56, 24), fontSize: '9px', lineHeight: '17px' }}>
-        {['List', 'Roadmap'].map((l, i) => {
-          const sel = (i === 1) === road > 0.5;
-          return <span key={l} class={`flex-1 rounded-full border transition-colors duration-200 ${sel ? '' : 'border-transparent text-[#8e8e93]'}`} style={sel ? { background: `${ACCENT}38`, borderColor: `${ACCENT}66` } : undefined}>{l}</span>;
-        })}
-      </div>
-      <span class="font-bold" style={{ ...box(w - 38, 18, 30, 24), fontSize: '9px', lineHeight: '24px', color: ACCENT, opacity: list }}>Clear</span>
-
-      {list > 0 && (
-        <div style={{ opacity: list }}>
-          <div class="flex gap-1.5 text-center font-semibold" style={{ ...box(10, 50, w - 20, 20), fontSize: '8.5px', lineHeight: '20px' }}>
-            {([['Shuffle', GLYPH.shuffle, false], ['Auto-Play', GLYPH.sparkle, true], ['Repeat', GLYPH.repeat, false]] as const).map(([l, d, sel]) => (
-              <span key={l} class="flex flex-1 items-center justify-center gap-1 rounded-full" style={sel ? { background: ACCENT, color: ON_ACCENT } : { background: '#2c2c2e' }}>{icon(d, 'size-2.5', sel)}{l}</span>
-            ))}
-          </div>
-          <span class="rounded-[6px]" style={{ ...on({ x: 25, y: 91 }, 26), ...cover(now) }} />
-          {title(46, 91, w * 0.42, 1, ACCENT)}
-          <span class="rounded-full bg-white/15" style={box(12, 109, w - 24, 2)}><span class="block h-full rounded-full" style={{ width: `${40 + t * 20}%`, background: ACCENT }} /></span>
-          <p style={{ ...box(44, 117, w - 60, 10), fontSize: '8px', lineHeight: '10px', color: DIM }}><b class="text-white/80">Next up</b>  7 songs · 29 min</p>
-          <span style={{ ...box(24.25, rows[0], 1.5, rows[2] - rows[0] + 24), background: `${ACCENT}99` }} />
-          <span style={{ ...box(24.25, rows[2] + 34, 1.5, Math.max(0, found - 1) * 28 + 14), background: `${ACCENT}48` }} />
-          {rows.map((yy, i) => <div key={yy}>{row(yy, 0, [0.8, 0.62, 0.72][i], ['21:40', '21:44', '21:49'][i])}</div>)}
-          <span class="flex justify-center" style={{ ...box(18, 219, 14, 12), color: ACCENT }}>{icon(GLYPH.sparkle, 'size-3', true)}</span>
-          <p style={{ ...box(44, 220, w - 60, 10), fontSize: '8px', lineHeight: '10px', color: DIM }}><b class="text-white/80">Auto-Play</b>  from this song</p>
-          {[200, 215, 190, 230].map((hue, i) => (i < 3 || h > 430) && 248 + i * 28 < foot - 8 && (
-            <div key={hue} class="transition-all duration-500" style={{ opacity: i < found ? 1 : 0, transform: `translateX(${i < found ? 0 : 14}px)` }}>{row(248 + i * 28, hue, [0.66, 0.84, 0.58, 0.7][i], ['21:53', '21:58', '22:02', '22:07'][i], false)}</div>
-          ))}
-        </div>
-      )}
-
-      {road > 0 && (
-        <div style={{ opacity: road }}>
-          <div class="flex items-center gap-2.5 rounded-[10px] px-2.5" style={{ ...box(10, 48, w - 20, 32), background: '#2c2c2e' }}>
-            {turn(took ? 'ahead' : look > 0.5 ? 'left' : 'ahead', 16, ACCENT)}
-            <span class="min-w-0 flex-1 space-y-1">
-              <span class="block h-[5px] w-3/5 rounded-full bg-white/90" />
-              <span class="block tabular-nums" style={{ fontSize: '7.5px', lineHeight: '8px', color: DIM }}>{look > 0.5 && !took ? 'Jazz · after this song' : `${took ? 'Jazz · ' : ''}in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</span>
-            </span>
-          </div>
-          <div class="absolute inset-x-0 overflow-hidden" style={{ top: 0, height: `${bottom}px`, maskImage: `linear-gradient(transparent ${top - 4}px, #000 ${top + 46}px)` }}>
-            <svg class="absolute left-0 top-0" width={w} height={bottom} fill="none" stroke-linecap="butt">
-              <g stroke="#262628" stroke-width="9"><path d={way(right)} opacity={1 - took} /></g>
-              <g stroke="#3a3a3c" stroke-width="9">
-                <path d={`M${cx} ${fork + 2}V${top - 20}`} opacity={others} />
-                <path d={way(left)} stroke={look > 0.02 || took ? '#3a3a3c' : '#262628'} />
-                <path d={`M${left} ${turnY}V${top - 20}`} opacity={look} />
-                <path d={`M${cx} ${bottom}V${fork}`} />
-              </g>
-              <g stroke={ACCENT} stroke-width="2.5" stroke-opacity=".7">
-                <path d={`M${cx} ${Math.min(y, fork)}V${next}`} opacity={1 - look} />
-                <path d={`M${cx} ${y}V${Math.min(y, fork)}`} />
-                {y > fork - 4 && <path d={way(left)} opacity={look} />}
-                <path d={`M${left} ${turnY}V${stops[1].y}`} opacity={look} />
-              </g>
-              <path d={`M${cx} ${bottom + 8}V${y}`} stroke={ACCENT} stroke-width="9" />
-            </svg>
-            {sign(right, 'Calmer', 'right', 0, (1 - 0.55 * look) * (1 - took))}
-            {sign(left, 'Jazz', 'left', look, 1 - took)}
-            {took > 0 && <span class="rounded-[8px]" style={{ ...on({ x: left, y: turnY }, 32), ...cover(JAZZ[0]), opacity: took, boxShadow: `0 0 0 2px ${ACCENT}` }} />}
-            {[1, 2].map((i) => (
-              <div key={i} style={{ opacity: look }}>
-                <span class="rounded-[6px]" style={{ ...on({ x: left, y: stops[i].y }, 23), ...cover(JAZZ[i]) }} />
-                {title(left + 18, stops[i].y, 40)}
-              </div>
-            ))}
-            <span class="grid place-items-center rounded-full" style={{ ...on({ x: cx, y }, 25), background: ACCENT, boxShadow: '0 0 0 2.5px #050505' }}>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill={ON_ACCENT}><path d="M12 3.6 18.6 19 12 15.9 5.4 19z" /></svg>
-            </span>
-            {title(cx + 20, y, 52, clamp((y - fork - 6) / 20))}
-          </div>
-          {/* what can be done about it */}
-          <div class="flex items-center justify-center gap-2 text-center font-semibold" style={{ ...box(10, bottom + 4, w - 20, 22), fontSize: '8.5px', lineHeight: '20px' }}>
-            {took > 0.5 ? <span class="rounded-full border border-white/20 px-3">My queue</span>
-              : look > 0.5 ? <><span class="rounded-full px-2.5 text-white/70">Cancel</span><span class="rounded-full px-3" style={{ background: ACCENT, color: ON_ACCENT }}>Take this route</span></>
-                : <span class="font-normal" style={{ color: DIM }}>Tap a grey road to change direction</span>}
-          </div>
-        </div>
-      )}
-
-      {/* the covers themselves, on their way between the two */}
-      <div class="absolute inset-x-0 top-0 overflow-hidden" style={{ height: `${foot}px`, maskImage: road > 0.5 ? `linear-gradient(transparent ${top - 4}px, #000 ${top + 46}px)` : undefined }}>
-        {AHEAD.map((hue, i) => {
-          const p = mid({ x: 25, y: rows[i] }, stops[i], road), size = mix(22, i ? 23 : 32, road);
-          return (
-            <div key={hue} style={{ opacity: mix(1, others, road) }}>
-              <span style={{ ...on(p, size), ...cover(hue), borderRadius: `${size / 4}px`, boxShadow: i === 0 && road > 0.5 && look < 0.5 ? `0 0 0 2px ${ACCENT}` : undefined }} />
-              {road > 0.9 && i > 0 && title(p.x + 18, p.y, 44, (1 - look) * (road - 0.9) * 10)}
-            </div>
-          );
-        })}
-      </div>
-      {transport(w, foot + 2)}
-      {tap({ x: w - 56 - (w - 56) * 0.22, y: 30 }, press === 'Roadmap')}
-      {tap({ x: cx - lane, y: turnY }, press === 'Jazz')}
-      {tap({ x: cx + 22, y: bottom + 15 }, press === 'Take')}
-    </div>
-  );
-}
-
 // ── The Hub: a stage with you in the middle, one card of what is going on, and the ways on ──
 type Hub = {
   w: number; h: number; view: 'Devices' | 'Friends'; t: number;
   stage: (w: number, h: number) => ComponentChildren;
-  card?: ComponentChildren; unread?: number; press?: 'card' | 'Messages'; mini?: ComponentChildren;
+  card?: ComponentChildren; sync?: boolean; unread?: number; press?: 'card' | 'Messages'; mini?: ComponentChildren;
 };
 export const count = (n: number, cls = '') => (
   <span class={`grid h-[11px] min-w-[11px] place-items-center rounded-full px-[3px] font-bold tabular-nums ${cls}`} style={{ background: ACCENT, color: ON_ACCENT, fontSize: '7.5px', lineHeight: 1 }}>{n}</span>
 );
-export function hub({ w, h, view, stage, card, unread = 0, press, mini }: Hub) {
+export function hub({ w, h, view, stage, card, sync, unread = 0, press, mini }: Hub) {
   // Friends keeps room for its card, so that nothing moves when one comes.
-  const low = mini ? 98 : 52, waysY = h - low - 34, cardY = waysY - 46, top = 84, end = (card || view === 'Friends' ? cardY : waysY) - 4;
+  const low = mini ? 98 : 52, waysY = h - low - 34, cardY = waysY - 46, top = 84, end = (card || view === 'Friends' ? cardY : waysY) - (sync ? 28 : 4);
   const wide = w > 180;
   const ways: [string, string][] = view === 'Friends' ? [['Messages', CHAT], ['All friends', GLYPH.people], ['Party', PARTY]] : [['Messages', CHAT], ['Devices & Sync', GLYPH.computer], ['Party', PARTY]];
   return (
@@ -330,6 +172,7 @@ export function hub({ w, h, view, stage, card, unread = 0, press, mini }: Hub) {
         ))}
       </div>
       <div style={box(0, top, w, end - top)}>{stage(w, end - top)}</div>
+      {sync && <span class="absolute left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-2.5 font-semibold" style={{ top: `${end + 4}px`, height: '19px', background: CARD, fontSize: '8px' }}><span class="flex" style={{ color: ACCENT }}>{icon(SYNC, 'size-2.5')}</span>Sync now</span>}
       {card && <div class="flex items-center gap-2 rounded-[11px] border border-white/10 px-2" style={{ ...box(12, cardY, w - 24, 38), background: CARD }}>{card}</div>}
       {ways.map(([name, d], i) => {
         const x = 12 + ((w - 24) / 3) * (i + 0.5);
@@ -400,33 +243,51 @@ export function orbit(w: number, h: number, friends: Friend[], along: { i: numbe
   );
 }
 
-/** Your devices: a server above, the Companion beside it, this phone in the middle, with the song on its way to it. */
+/** Your devices, as the Hub's stage has them (hub_links.dart): the line says how one is reached, the mark beside it says
+ *  the same, and arrows run along it the way things go. A song runs in the accent, changes in green. */
+const WIFI = 'M2 6.5a8.5 8.5 0 0 1 12 0M4.8 9.500a4.5 4.5 0 0 1 6.4 0M8 12.500h.01', GLOBE = 'M8 14.500a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM1.5 8h13M8 1.500c2.2 2.2 2.2 10.8 0 13M8 1.500c-2.2 2.2-2.2 10.8 0 13';
+const LAN = 'M6 2h4v3.500H6zM2 10.500h4V14H2zM10 10.500h4V14h-4zM8 5.500V8M4 10.500V8h8v2.5', RELAY = 'M8 9.500a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM1.5 8h3M11.5 8h3M4.5 4.500a5 5 0 0 1 7 0M4.5 11.500a5 5 0 0 0 7 0';
 export const LINKS = [
-  { sub: 'Wi-Fi · 12 ms', dash: '.1 5', w: 2.2 }, { sub: 'direct · 48 ms', dash: '6 4', w: 1.8 }, { sub: 'relay · 91 ms', dash: '.1 3.4', w: 1.8 },
+  { sub: 'Wi-Fi · 12 ms', dash: '.1 6', w: 2.4, mark: WIFI }, { sub: 'direct · 48 ms', dash: '7 6', w: 1.8, mark: GLOBE }, { sub: 'relay · 91 ms', dash: '.1 4.5', w: 1.8, mark: RELAY },
 ];
-export function devices(w: number, h: number, phase: number, away: number, t: number) {
-  const c = { x: w / 2, y: mix(h * 0.56, h * 0.7, away) }, server = { x: w / 2, y: 46 }, mac = { x: w * 0.2, y: h * 0.38 }, tab = { x: w * 0.82, y: h * 0.42 };
-  const l = LINKS[phase], a = server.y + 20, b = c.y - 25;
+export function devices(w: number, h: number, phase: number, away: number, t: number, changes = 0) {
+  const c = { x: w / 2, y: mix(h * 0.68, h * 0.77, away) }, server = { x: w * 0.6, y: 43 }, mac = { x: w * 0.17, y: h * 0.36 }, tab = { x: w * 0.86, y: h * 0.56 };
+  const l = LINKS[phase];
   const node = (p: Pt, d: string, on_: boolean) => (
     <>
       <span class="grid place-items-center rounded-full border border-white/20" style={{ ...on(p, 34), background: '#2c2c2e', color: on_ ? '#fff' : DIM }}>{icon(d, 'size-4')}</span>
-      <span class="rounded-full" style={{ ...on({ x: p.x + 13, y: p.y + 13 }, 7), background: on_ ? GREEN : '#636366', boxShadow: '0 0 0 1.5px #000' }} />
+      <span class="rounded-full" style={{ ...on({ x: p.x + 14, y: p.y + 14 }, 6), background: on_ ? GREEN : '#636366', boxShadow: '0 0 0 1.5px #000' }} />
     </>
   );
+  // A link bends a little; it runs from rim to rim.
+  const link = (a: Pt, ra: number, b: Pt, rb: number, bow: number) => {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), m = { x: (a.x + b.x) / 2 - (dy / len) * bow, y: (a.y + b.y) / 2 + (dx / len) * bow };
+    const at = (f: number) => mid(mid(a, m, f), mid(m, b, f), f), f0 = (ra + 4) / len, f1 = 1 - (rb + 4) / len;
+    const pts = Array.from({ length: 13 }, (_, i) => at(mix(f0, f1, i / 12)));
+    const arrows = (color: string, n: number) => Array.from({ length: n }, (_, i) => {
+      const f = (t + i / n) % 1, p = at(mix(f0, f1, f)), q = at(mix(f0, f1, f) + 0.02), turned = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+      return <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${turned})`} opacity={Math.min(1, Math.min(f, 1 - f) * 7)} stroke-linejoin="round">
+        <path d="M-2.5 -3.5 1.2 0-2.5 3.5" stroke="#000" stroke-width="5" /><path d="M-2.5 -3.5 1.2 0-2.5 3.5" stroke={color} stroke-width="1.9" /></g>;
+    });
+    return { d: `M${pts.map((p) => `${p.x} ${p.y}`).join('L')}`, arrows, mid: at(0.5), side: { x: -dy / len, y: dx / len } };
+  };
+  const song = link(server, 17, c, 23, -7), lan = link(mac, 17, server, 17, -16), idle = link(server, 17, tab, 17, -14);
+  const mark = (k: ReturnType<typeof link>, d: string, color: string, by: number) => <span class="grid place-items-center" style={{ ...on({ x: k.mid.x + k.side.x * by, y: k.mid.y + k.side.y * by }, 10), color }}>{icon(d, 'size-2.5')}</span>;
   return (
     <>
       {glow(c)}
       <svg class="absolute left-0 top-0" width={w} height={h} fill="none" stroke-linecap="round">
-        <path d={`M${server.x - 18} ${server.y + 4}Q${mac.x + 6} ${server.y + 8} ${mac.x + 3} ${mac.y - 19}`} stroke="#fff" stroke-opacity=".5" stroke-width="1.5" />
-        <path d={`M${server.x + 18} ${server.y + 4}Q${tab.x - 4} ${server.y + 10} ${tab.x - 2} ${tab.y - 19}`} stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray=".1 5" />
-        <path d={`M${c.x} ${a}V${b}`} stroke={ACCENT} stroke-opacity=".6" stroke-width={l.w} stroke-dasharray={l.dash} />
-        {phase === 2 && <circle cx={c.x} cy={(a + b) / 2} r="4" fill="#000" stroke={ACCENT} stroke-width="1.5" />}
-        {[0, 1, 2].map((k) => <circle key={k} cx={c.x} cy={mix(a, b, (t + k / 3) % 1)} r="2.4" fill={ACCENT} />)}
+        <path d={idle.d} stroke="#7c7c82" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="2 7" />
+        <path d={lan.d} stroke={changes ? GREEN : '#7c7c82'} stroke-opacity={changes ? 0.6 : 1} stroke-width="1.8" />
+        {changes > 0 && lan.arrows(GREEN, 3)}
+        <path d={song.d} stroke={ACCENT} stroke-opacity=".6" stroke-width={l.w} stroke-dasharray={l.dash} />
+        {song.arrows(ACCENT, 3)}
       </svg>
-      {node(server, GLYPH.server, true)}{label({ x: server.x, y: server.y - 20 }, 'Server', l.sub, DIM, true)}
+      {mark(lan, LAN, changes ? GREEN : DIM, -12)}{mark(song, l.mark, ACCENT, -12)}
+      {node(server, GLYPH.server, true)}{label({ x: server.x, y: server.y - 20 }, 'Server', changes ? `Getting ${changes} changes` : l.sub, changes ? GREEN : DIM, true)}
       {node(mac, GLYPH.computer, true)}{label({ x: mac.x, y: mac.y + 20 }, 'Companion', '1 ms', DIM)}
       {node(tab, GLYPH.phone, false)}{label({ x: tab.x, y: tab.y + 20 }, 'Tablet', 'Asleep', DIM)}
-      {you(c, GLYPH.phone)}{label({ x: c.x, y: c.y + 25 }, 'This phone', 'Streaming', ACCENT)}
+      {you(c, GLYPH.phone)}{label({ x: c.x, y: c.y + 24 }, 'This phone', 'Streaming', ACCENT)}
     </>
   );
 }

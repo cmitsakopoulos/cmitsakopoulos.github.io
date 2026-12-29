@@ -248,6 +248,8 @@ a.tile:hover { border-color: var(--color-ink-3); }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
 .fade-in { animation: fade-in .5s ease both; }
 @keyframes fade-in { from { opacity: 0; } }
+.slide-in { animation: slide-in .32s cubic-bezier(.33,1,.68,1) both; }
+@keyframes slide-in { from { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) {
-  .swap, .fade-in { animation: none !important; }
+  .swap, .fade-in, .slide-in { animation: none !important; }
 }

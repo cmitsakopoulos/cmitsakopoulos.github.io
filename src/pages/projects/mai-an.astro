@@ -5,9 +5,11 @@ import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
+import MaiAnPaths from '../../components/MaiAnPaths.astro';
 import MaiAnSearch from '../../components/MaiAnSearch';
 import { maianDocs } from '../../lib/maianDocs';
 import { SHOTS, SHOT_SIZE, shotSrc } from '../../data/maianShots';
+import { FEATURES, START, NEXT } from '../../data/maianFeatures';
 import { repoInfo } from '../../lib/data';
 import { fmtDate } from '../../lib/util';
 import m from '../../data/mirror/mai-an.json';
@@ -15,9 +17,14 @@ import m from '../../data/mirror/mai-an.json';
 const p = (await getEntry('projects', 'mai-an'))!;
 const r = repoInfo('Mai-An-Lab');
 const releases = [...(r?.releases ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+const ver = (tag: string) => tag.replace(/^v\.?/, '');
+// The newest main release: what the Download button gets. Platform builds such as v5.2.2-ios.41 are left out.
+const stable = releases.filter((x) => /^v?\d+(\.\d+)*$/.test(x.tag)).at(-1);
+const num = (v: string) => v.split('.').reduce((n, x, i) => n + Number(x) / 1000 ** i, 0);
+// The drawings and texts are ahead of the release until this version is out.
+const ahead = !!stable && num(ver(stable.tag)) < num(NEXT);
 const t0 = releases.length ? Date.parse(releases[0].date) : 0;
 const t1 = releases.length ? Date.parse(releases[releases.length - 1].date) : 1;
-const ver = (tag: string) => tag.replace(/^v\.?/, '');
 const majorOf = (tag: string) => ver(tag).split('.')[0];
 // First release of each major version gets a label; the axis is ordinal because release cadence is very uneven.
 const monYr = (d: string) => fmtDate(d).split(' ').slice(1).join(' ');
@@ -44,7 +51,8 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
   <div>
   <ProjectHeader p={p} />
   <div class="wrap mt-8 flex flex-wrap gap-2 fade-up" style="--i:0">
-    <a class="btn btn-primary" href={`${repoUrl}/releases/latest`} rel="noopener">Download{r?.latestRelease ? ` ${ver(r.latestRelease.tag)}` : ''}</a>
+    <a class="btn btn-primary" href={`${repoUrl}/releases/latest`} rel="noopener">Download{stable ? ` ${ver(stable.tag)}` : ''}</a>
+    <a class="btn" href="#start-h">Get started</a>
     {docs.length > 0 && <a class="btn" href="#docs-h">Docs</a>}
     <a class="btn" href="/projects/mai-an/changelog/">Release notes</a>
     <a class="btn" href={repoUrl} rel="noopener">Source on GitHub</a>
@@ -53,6 +61,7 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
 
   <section class="wrap mt-16 fade-up" style="--i:2" aria-label="What the app does">
     <MaiAnReel client:visible />
+    {ahead && <p class="mt-6 max-w-2xl text-sm text-ink-3">Drawn from the app’s own screens, as they look in version {NEXT}, which is still being tested. The current release is {ver(stable!.tag)}; what is new in {NEXT} is marked below.</p>}
   </section>
 
   <section class="reveal wrap mt-32" aria-labelledby="home-h">
@@ -61,6 +70,50 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
     <p class={LEDE}>The Companion runs the library from a Mac or Linux screen. Pair once with a 4-digit PIN; every device then knows every song, wherever its file lives. Add an optional server and your music stays reachable with the laptop shut.</p>
     <div class="mt-12"><MaiAnHousehold client:visible /></div>
     <p class="mt-4 text-sm text-ink-3">Every other device is optional: on its own, the phone plays, analyses and searches by itself.</p>
+  </section>
+
+  <section class="reveal wrap mt-32" aria-labelledby="paths-h">
+    <p class="eyebrow eyebrow-line">Connections</p>
+    <h2 id="paths-h" class={`${H2} scroll-mt-28`}>Four ways to reach each other</h2>
+    <p class={LEDE}>Your devices use the best path there is and change over by themselves. There is no account to make, and no address or port to set up.</p>
+    <MaiAnPaths class="mt-12" />
+  </section>
+
+  <section class="reveal wrap mt-32" aria-labelledby="features-h">
+    <p class="eyebrow eyebrow-line">Features</p>
+    <h2 id="features-h" class={`${H2} scroll-mt-28`}>What it does with your music</h2>
+    <dl class="mt-12 grid gap-x-10 border-t border-rule md:grid-cols-2">
+      {FEATURES.map((f) => (
+        <div class="border-b border-rule py-6">
+          <dt class="flex flex-wrap items-center gap-x-3 gap-y-1 font-serif text-2xl tracking-tight">{f.name}{ahead && f.next && <span class="grade">New in {NEXT}</span>}</dt>
+          <dd class="mt-2 max-w-prose text-sm leading-relaxed text-ink-2">{f.text}{f.see && <>{' '}<a class="link whitespace-nowrap" href={f.see.href}>{f.see.label}</a></>}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="reveal wrap mt-32" aria-labelledby="start-h">
+    <p class="eyebrow eyebrow-line">Get started</p>
+    <h2 id="start-h" class={`${H2} scroll-mt-28`}>Start with the phone</h2>
+    <p class={LEDE}>The app works on its own. Add a computer when you want a bigger screen, and a server when you want your music always within reach.</p>
+    <ol class="mt-12 grid gap-4 lg:grid-cols-3">
+      {START.map((s, i) => (
+        <li class="card flex min-w-0 flex-col p-6">
+          <span class="font-mono text-xs text-ink-3">{i ? 'Optional' : 'First'}</span>
+          <h3 class="mt-2 text-2xl tracking-tight">{s.name}</h3>
+          <p class="mt-1 text-xs text-ink-3">{s.needs}</p>
+          <ul class="mt-4 list-disc space-y-2 pl-4 text-sm leading-relaxed text-ink-2">{s.steps.map((x) => <li>{x}</li>)}</ul>
+          {s.command && (
+            <div class="mt-4 rounded-lg bg-paper-2 p-3">
+              <code class="block font-mono text-xs leading-relaxed break-all text-ink">{s.command}</code>
+              <button type="button" class="pill mt-3" data-copy={s.command} hidden>Copy</button>
+            </div>
+          )}
+          <p class="mt-auto pt-5 text-sm"><a class="link" href={s.more.href}>{s.more.label} →</a></p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6 max-w-2xl text-sm text-ink-3">iPhone and iPad (iOS 17 or later) have a preview that you sideload; the <a class="link" href="/projects/mai-an/docs/overview/#iphone-and-ipad-developer-preview">docs</a> say how. Android and the Companion check for updates once a day and install nothing until you say so.</p>
   </section>
 
   <section class="reveal wrap relative z-10 mt-32" aria-labelledby="docs-h">
@@ -126,3 +179,14 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
   </section>
   </div>
 </Base>
+
+<script>
+  // The copy buttons show only where copying works.
+  if (navigator.clipboard) for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Copied'; } catch { b.textContent = 'Copying is blocked'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+</script>

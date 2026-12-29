@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { ACCENT, NOTE, badge, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
-import { Fit, chat, devices, face, hub, miniBar, orbit, player, queueSheet, span } from './maiAnScreens';
+import { Fit, chat, devices, face, hub, miniBar, orbit, player, span } from './maiAnScreens';
+import { QUEUE, ROAD_CUES, ROAD_MS, SHEET, driveAt, pressAt, queueSheet, roadAt } from './maiAnRoad';
 import type { Friend, Note } from './maiAnScreens';
 
 // The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
@@ -11,13 +12,14 @@ import type { Friend, Note } from './maiAnScreens';
 // page. Songs are shapes, not names. The copy is the site's own (it is tied to these drawings); facts are checked
 // against the app.
 // `still` is the frame shown for reduced motion, if the last one doesn't say the most.
+const LIST_MS = 3700; // the list, before its covers travel to the road
 type Beat = { id: string; line: string; sub: string; ms: number; still?: number };
 export const BEATS: Beat[] = [
   { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and Soulseek in one search. Songs you already own come first; each result shows its format and whether the sharer has a free slot.' },
   { id: 'keep', ms: 3600, line: 'Download', sub: 'Choose the quality for each download. It arrives tagged, with artwork, and joins the library on every device.' },
   { id: 'listen', ms: 3600, line: 'Analyse', sub: 'The phone measures tempo, key and timbre for every song and maps the library by how it sounds.' },
   { id: 'player', ms: 7000, still: 0.34, line: 'Now playing', sub: 'Everything sits on a dial around Play, in reach of one thumb. Swipe the cover to change song; timed lyrics light up as they are sung.' },
-  { id: 'road', ms: 12000, still: 0.62, line: 'Roadmap', sub: 'The queue is a road, and the song drives along it. Auto-Play keeps it going. Side roads lead elsewhere: look down one, take it, or stay on yours.' },
+  { id: 'road', ms: LIST_MS + ROAD_MS, still: 0.4, line: 'Roadmap', sub: 'The queue is a road, and the song drives along it. Side roads lead elsewhere: look down one, take it, and the view turns. Your own queue waits on the other side, where you left it.' },
   { id: 'devices', ms: 6500, line: 'Devices', sub: 'A song that isn’t on the phone streams from a computer that has it, over Wi-Fi or across the internet, and the link moves as the network does.' },
   { id: 'friends', ms: 11000, still: 0.48, line: 'Friends', sub: 'See who is playing and listen along, each on your own copy. Send messages and songs; the app says whether you already have them.' },
   { id: 'party', ms: 5000, line: 'Party', sub: 'Guests on the same Wi-Fi open a link, add songs to the queue and vote to skip.' },
@@ -226,21 +228,19 @@ export default function MaiAnReel() {
     })}</Fit>
   );
 
-  // ── Roadmap: Queue on the dial opens the list; its covers travel to the road; the left road is looked at and taken ──
-  const r = now(S.ROAD);
-  const looked = span(r, 0.5, 0.55), took = span(r, 0.73, 0.79);
+  // ── Roadmap: Queue on the dial opens the list, its covers travel to the road, and the road is driven ──
+  const r = now(S.ROAD) * (LIST_MS + ROAD_MS), rm = r - LIST_MS, risen = span(r, 350, 750);
   const road = (
     <Fit init={[237, 480]}>{(w, h) => {
-      const sheet = h * 0.89;
+      const sheet = h * 0.935, k = w / SHEET;
       return (
         <>
-          {player({ w, h, hue: HUES[1], at: 0.34 + r * 0.1, press: between(r, 0.02, 0.07) ? 'Queue' : undefined })}
-          <div class="absolute inset-0 bg-black" style={{ opacity: span(r, 0.06, 0.11) * 0.55 }} />
-          <div class="absolute inset-x-0 bottom-0" style={{ height: `${sheet}px`, transform: `translateY(${(1 - span(r, 0.06, 0.11)) * 102}%)` }}>
+          {player({ w, h, hue: HUES[1], at: driveAt(rm), press: r < 350 ? 'Queue' : undefined })}
+          <div class="absolute inset-0 bg-black" style={{ opacity: risen * 0.55 }} />
+          <div class="absolute left-0 top-0" style={{ width: `${SHEET}px`, height: `${sheet / k}px`, transformOrigin: '0 0', transform: `translateY(${h - sheet + (1 - risen) * sheet}px) scale(${k})` }}>
             {queueSheet({
-              w, h: sheet, now: HUES[1], t: r, found: Math.floor((r - 0.12) * 50), road: span(r, 0.28, 0.33), look: looked, took,
-              drive: 0.04 + clamp((r - 0.33) / 0.4) * 0.34 + span(r, 0.79, 0.99) * 0.56,
-              press: between(r, 0.23, 0.28) ? 'Roadmap' : between(r, 0.45, 0.5) ? 'Jazz' : between(r, 0.67, 0.73) ? 'Take' : undefined,
+              h: sheet / k, rows: QUEUE.songs, own: 3, added: Math.floor((r - 900) / 220), fly: clamp((rm + 520) / 520),
+              road: roadAt(HUES[1], QUEUE, ROAD_CUES, rm), drive: driveAt(rm), press: between(r, 2700, 3150) ? 'Roadmap' : pressAt(rm),
             })}
           </div>
         </>
@@ -253,8 +253,12 @@ export default function MaiAnReel() {
   const d = now(S.DEVICES);
   const devicesHub = (
     <Fit init={[237, 480]}>{(w, h) => hub({
-      w, h, view: 'Devices', t: d, mini: miniBar(HUES[4], 0.2 + d * 0.2),
-      stage: (sw, sh) => devices(sw, sh, d < 0.36 ? 0 : d < 0.7 ? 1 : 2, span(d, 0.3, 0.42), (d * 5) % 1),
+      w, h, view: 'Devices', t: d, sync: true, mini: miniBar(HUES[4], 0.2 + d * 0.2),
+      card: <>
+        <span class="grid size-6 flex-none place-items-center rounded-full" style={{ background: '#463f12', border: `1px solid ${ACCENT}` }}>{levels(d * 3, [4, 8, 6])}</span>
+        <span class="flex-1 text-[8px] leading-tight text-[#8e8e93]"><span class="mb-1 block w-16">{bar(100, 'bg-white/85', 'h-[5px]')}</span>Server → This phone · FLAC</span>
+      </>,
+      stage: (sw, sh) => devices(sw, sh, d < 0.36 ? 0 : d < 0.7 ? 1 : 2, span(d, 0.3, 0.42), (d * 5) % 1, d > 0.5 && d < 0.66 ? 3 : 0),
     })}</Fit>
   );
 
@@ -354,7 +358,7 @@ export default function MaiAnReel() {
                 onClick={() => choose(i)}>
                 <span class={`block font-serif text-3xl tracking-tight transition-colors duration-500 md:text-4xl ${i === beat ? 'text-ink' : 'text-ink-3/50 group-hover:text-ink-3'}`}>{b.line}</span>
                 {b.sub && (
-                  <span class={`block max-w-md overflow-hidden text-sm text-ink-2 transition-all duration-500 md:text-base ${i === beat ? 'mt-1 max-h-24 opacity-100' : 'max-h-0 opacity-0'}`}>{b.sub}</span>
+                  <span class={`block max-w-md overflow-hidden text-sm text-ink-2 transition-all duration-500 md:text-base ${i === beat ? 'mt-1 max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>{b.sub}</span>
                 )}
               </button>
             </li>
