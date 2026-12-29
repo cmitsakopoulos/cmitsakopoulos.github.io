@@ -4,6 +4,7 @@
 import { render } from 'astro:content';
 import { BEATS as REEL } from '../components/MaiAnReel';
 import { BEATS as HOUSEHOLD } from '../components/MaiAnHousehold';
+import { BEATS as MATCH } from '../components/MaiAnMatch';
 import { SHOTS } from '../data/maianShots';
 import { maianDocs } from './maianDocs';
 import { maianReleases } from './maianReleases';
@@ -35,7 +36,7 @@ function sections(md: string) {
 export async function searchItems(): Promise<Item[]> {
   const items: Item[] = [];
   const see = (id: string) => `/projects/mai-an/#see-${id}`;
-  for (const b of [...REEL, ...HOUSEHOLD]) items.push({ k: 'app', t: b.line, c: 'Illustration', u: see(b.id), x: b.sub });
+  for (const b of [...REEL, ...MATCH, ...HOUSEHOLD]) items.push({ k: 'app', t: b.line, c: 'Illustration', u: see(b.id), x: b.sub });
 
   for (const d of await maianDocs()) {
     const url = `/projects/mai-an/docs/${d.slug}/`, { headings } = await render(d);

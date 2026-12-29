@@ -5,11 +5,12 @@ import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
+import MaiAnMatch from '../../components/MaiAnMatch';
 import MaiAnPaths from '../../components/MaiAnPaths.astro';
 import MaiAnSearch from '../../components/MaiAnSearch';
 import { maianDocs } from '../../lib/maianDocs';
 import { SHOTS, SHOT_SIZE, shotSrc } from '../../data/maianShots';
-import { FEATURES, START, NEXT } from '../../data/maianFeatures';
+import { FEATURES, METADATA, START, NEXT } from '../../data/maianFeatures';
 import { repoInfo } from '../../lib/data';
 import { fmtDate } from '../../lib/util';
 import m from '../../data/mirror/mai-an.json';
@@ -61,8 +62,23 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
 
   <section class="wrap mt-16 fade-up" style="--i:2" aria-label="What the app does">
     <MaiAnReel client:visible />
-    <dl class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+    <dl class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-3">
       {FEATURES.map((f) => (
+        <div>
+          <dt class="font-serif text-2xl tracking-tight">{f.name}</dt>
+          <dd class="mt-2 text-sm leading-relaxed text-ink-2">{f.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="reveal wrap mt-32" aria-labelledby="meta-h">
+    <p class="eyebrow eyebrow-line">Metadata</p>
+    <h2 id="meta-h" class={`${H2} scroll-mt-28`}>Gaps filled, never guessed</h2>
+    <p class={LEDE}>Missing years, genres, track numbers, covers and artist pictures are looked up for you. Each answer is weighed by title, artist, length, album and ISRC, and a year, genre or track number goes in only when independent sources agree.</p>
+    <div class="mt-12"><MaiAnMatch client:visible /></div>
+    <dl class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+      {METADATA.map((f) => (
         <div>
           <dt class="font-serif text-2xl tracking-tight">{f.name}</dt>
           <dd class="mt-2 text-sm leading-relaxed text-ink-2">{f.text}</dd>

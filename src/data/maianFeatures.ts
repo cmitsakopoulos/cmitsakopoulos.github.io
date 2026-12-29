@@ -8,8 +8,14 @@ export const NEXT = { version: '5.3', text: 'Side roads on the Roadmap, friends,
 export const FEATURES = [
   { name: 'Playlists', text: 'Made by hand, by rules, or by following the sound from one song. M3U files go in and out.' },
   { name: 'Sound', text: 'A 10-band equaliser with your own presets, and Punch, an experimental effect that makes drums hit harder.' },
-  { name: 'Details', text: 'One editor for songs, albums and artists. If you agree, gaps are looked up, filled only when sources agree, and easy to undo.' },
-  { name: 'Jarvis', text: 'An optional assistant for your library, with your own Google Gemini key or a local model through Ollama or LM Studio.' },
+  { name: 'Editing', text: 'Hold a song, album, artist or playlist to edit it where you see it. Your own edits always win over what was looked up.' },
+];
+
+/** What the metadata look-up holds to, beside its drawing. */
+export const METADATA = [
+  { name: 'Only gaps', text: 'What a song already says is never changed, and a field you emptied stays empty.' },
+  { name: 'Easy to undo', text: 'What is found stays in the library and syncs to your devices. It is never written into your music files, and all of it can be undone.' },
+  { name: 'Off until you agree', text: 'After the first 20 songs it stops and shows you what it found. The services it asks are sent only what identifies the song.' },
 ];
 
 export const START: { name: string; needs: string; steps: string[]; command?: string; more: Link }[] = [
