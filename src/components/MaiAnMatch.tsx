@@ -203,7 +203,7 @@ export default function MaiAnMatch() {
           </li>
         ))}
       </ol>
-      <p key={s.id} class="swap mt-4 min-h-[7.5em] max-w-3xl text-sm leading-relaxed text-ink-2 sm:min-h-[3.5em] md:text-base">{s.sub}</p>
+      <p key={s.id} class="swap mt-4 min-h-[7.5em] max-w-3xl text-sm leading-relaxed text-ink-2 sm:min-h-[5em] lg:min-h-[3.5em] md:text-base">{s.sub}</p>
     </div>
   );
 }
