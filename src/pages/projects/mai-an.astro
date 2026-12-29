@@ -3,9 +3,9 @@ import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProjectHeader from '../../components/ProjectHeader.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
-import SiteSearch from '../../components/SiteSearch.astro';
 import MaiAnHousehold from '../../components/MaiAnHousehold';
 import MaiAnReel from '../../components/MaiAnReel';
+import MaiAnSearch from '../../components/MaiAnSearch';
 import { maianDocs } from '../../lib/maianDocs';
 import { SHOTS, SHOT_SIZE, shotSrc } from '../../data/maianShots';
 import { repoInfo } from '../../lib/data';
@@ -41,20 +41,15 @@ const repoUrl = r?.url ?? `https://github.com/${m.source.repo}`;
 const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
 ---
 <Base title="Mai An" description={p.data.tagline} image={p.data.image?.src}>
-  <div data-pagefind-body>
+  <div>
   <ProjectHeader p={p} />
   <div class="wrap mt-8 flex flex-wrap gap-2 fade-up" style="--i:0">
     <a class="btn btn-primary" href={`${repoUrl}/releases/latest`} rel="noopener">Download{r?.latestRelease ? ` ${ver(r.latestRelease.tag)}` : ''}</a>
-    {docs.length > 0 && <a class="btn" href="/projects/mai-an/docs/">Docs</a>}
+    {docs.length > 0 && <a class="btn" href="#docs-h">Docs</a>}
     <a class="btn" href="/projects/mai-an/changelog/">Release notes</a>
     <a class="btn" href={repoUrl} rel="noopener">Source on GitHub</a>
   </div>
   <div class="wrap mt-6 fade-up" style="--i:1"><p class="max-w-2xl text-sm text-ink-3">I'm a bioinformatician by training, not a professional software engineer. Mai An is a passion project; advice and contributions are welcome.</p></div>
-  {docs.length > 0 && (
-    <div class="wrap mt-8 fade-up" style="--i:1">
-      <SiteSearch class="max-w-2xl" placeholder="Search the docs and release notes" />
-    </div>
-  )}
 
   <section class="wrap mt-16 fade-up" style="--i:2" aria-label="What the app does">
     <MaiAnReel client:visible />
@@ -66,6 +61,23 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
     <p class={LEDE}>The Companion runs the library from a Mac or Linux screen. Pair once with a 4-digit PIN; every device then knows every song, wherever its file lives. Add an optional server and your music stays reachable with the laptop shut.</p>
     <div class="mt-12"><MaiAnHousehold client:visible /></div>
     <p class="mt-4 text-sm text-ink-3">Every other device is optional: on its own, the phone plays, analyses and searches by itself.</p>
+  </section>
+
+  <section class="reveal wrap relative z-10 mt-32" aria-labelledby="docs-h">
+    <p class="eyebrow eyebrow-line">Documentation</p>
+    <h2 id="docs-h" class={`${H2} scroll-mt-28`}>Find how anything works</h2>
+    <p class={LEDE}>One search over the docs, {releases.length} releases and everything drawn above. Each result opens at the section that answers it.</p>
+    <MaiAnSearch client:idle large class="mt-10 max-w-3xl" />
+    {docs.length > 0 && (
+      <ul class="mt-12 grid gap-x-10 border-t border-rule sm:grid-cols-2">
+        {docs.map((d) => (
+          <li class="border-b border-rule"><a href={`/projects/mai-an/docs/${d.slug}/`} class="group block py-5">
+            <span class="font-serif text-2xl tracking-tight">{d.data.title} <span class="arr text-accent">→</span></span>
+            {d.data.summary && <span class="mt-1 block text-sm leading-relaxed text-ink-2">{d.data.summary}</span>}
+          </a></li>
+        ))}
+      </ul>
+    )}
   </section>
 
   <section class="reveal wrap mt-24" aria-labelledby="shots-h">

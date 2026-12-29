@@ -1,18 +1,18 @@
 ---
 // Real screenshots of the Companion. Site-owned, so the docs mirror never overwrites it.
 import Base from '../../../../layouts/Base.astro';
-import SiteSearch from '../../../../components/SiteSearch.astro';
+import MaiAnSearch from '../../../../components/MaiAnSearch';
 import { SHOTS, SHOT_SIZE, shotSrc } from '../../../../data/maianShots';
 ---
 <Base title="Mai An screenshots" description="Real screenshots of the Mai An Companion: home, hub, library, metadata tools, Jarvis, sound and settings." image={shotSrc('home')}>
-  <div data-pagefind-body>
+  <div>
     <header class="wrap pt-16 md:pt-24">
       <a href="/projects/mai-an/docs/" class="text-sm text-ink-3 hover:text-ink">← Mai An docs</a>
       <p class="eyebrow eyebrow-line mt-8">Documentation</p>
       <h1 class="mt-3 text-4xl tracking-tight md:text-6xl">Screenshots</h1>
       <p class="mt-4 max-w-2xl text-ink-2">The Companion as it runs, with a real library. Select a picture to see it full size.</p>
-      <SiteSearch class="mt-8 max-w-2xl" />
-      <ul class="mt-8 flex flex-wrap gap-2" data-pagefind-ignore>
+      <MaiAnSearch client:idle class="mt-8 max-w-2xl" />
+      <ul class="mt-8 flex flex-wrap gap-2">
         {SHOTS.map((s) => <li><a href={`#${s.id}`} class="pill hover:!border-accent">{s.title}</a></li>)}
       </ul>
     </header>

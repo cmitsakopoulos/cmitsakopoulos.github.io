@@ -1,55 +1,36 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { ACCENT, GLYPH, NOTE, ON_ACCENT, PATHS, badge, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
+import { ACCENT, NOTE, badge, bar, clamp, cover, icon, levels, sheetHandle, tabs } from './maiAnKit';
+import { Fit, chat, devices, face, hub, miniBar, orbit, player, queueSheet, span } from './maiAnScreens';
+import type { Friend, Note } from './maiAnScreens';
 
 // The reel: what using the phone app looks like, beat by beat, on a loop. The phone is drawn in the app's own look
-// (dark, the yellow accent, format badges, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with the Soulseek chip
-// inside the bar and "In your library" first; the Select Quality sheet; the Library's "Analysing library" pill; Now Playing with the
-// queue sheet's List and Roadmap; the Hub tab's Network card and "Playing now"; the Party page. Songs are shapes,
-// not names. The copy is the site's own (it is tied to these drawings); facts are checked against the app.
-type Beat = { id: string; line: string; sub: string; ms: number };
-const BEATS: Beat[] = [
+// (dark, the yellow accent, format badges, glass bars) from its screens in Mai-An-Lab/mai_an_flutter: Search with the
+// Soulseek chip inside the bar and "In your library" first; the Select Quality sheet; the Library's "Analysing library"
+// pill; the player with its dial; the queue as a road; the Hub's stage for devices and friends, and a chat; the Party
+// page. Songs are shapes, not names. The copy is the site's own (it is tied to these drawings); facts are checked
+// against the app.
+// `still` is the frame shown for reduced motion, if the last one doesn't say the most.
+type Beat = { id: string; line: string; sub: string; ms: number; still?: number };
+export const BEATS: Beat[] = [
   { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and Soulseek in one search. Songs you already own come first; each result shows its format and whether the sharer has a free slot.' },
   { id: 'keep', ms: 3600, line: 'Download', sub: 'Choose the quality for each download. It arrives tagged, with artwork, and joins the library on every device.' },
   { id: 'listen', ms: 3600, line: 'Analyse', sub: 'The phone measures tempo, key and timbre for every song and maps the library by how it sounds.' },
-  { id: 'auto', ms: 6400, line: 'Auto-play', sub: 'Start from any song and auto-play continues within its genre. Your own picks stay first, and the Roadmap shows the path ahead.' },
-  { id: 'devices', ms: 5400, line: 'Devices', sub: 'A song that isn’t on the phone streams from a computer that has it, over Wi-Fi or across the internet, and the link moves as the network does.' },
-  { id: 'friends', ms: 5000, line: 'Friends', sub: 'See what friends are playing and listen along, each on your own copy. Send them songs and playlists.' },
+  { id: 'player', ms: 7000, still: 0.34, line: 'Now playing', sub: 'Everything sits on a dial around Play, in reach of one thumb. Swipe the cover to change song; timed lyrics light up as they are sung.' },
+  { id: 'road', ms: 12000, still: 0.62, line: 'Roadmap', sub: 'The queue is a road, and the song drives along it. Auto-Play keeps it going. Side roads lead elsewhere: look down one, take it, or stay on yours.' },
+  { id: 'devices', ms: 6500, line: 'Devices', sub: 'A song that isn’t on the phone streams from a computer that has it, over Wi-Fi or across the internet, and the link moves as the network does.' },
+  { id: 'friends', ms: 11000, still: 0.48, line: 'Friends', sub: 'See who is playing and listen along, each on your own copy. Send messages and songs; the app says whether you already have them.' },
   { id: 'party', ms: 5000, line: 'Party', sub: 'Guests on the same Wi-Fi open a link, add songs to the queue and vote to skip.' },
 ];
 
 const QUERY = 'late night';
-const S = { SEARCH: 0, KEEP: 1, LISTEN: 2, AUTO: 3, DEVICES: 4, FRIENDS: 5, PARTY: 6 };
+const S = { SEARCH: 0, KEEP: 1, LISTEN: 2, PLAYER: 3, ROAD: 4, DEVICES: 5, FRIENDS: 6, PARTY: 7 };
 
 const HUES = [150, 210, 330, 30, 265, 180];
 
 const SLSK = '#9DDABB'; // the app's Soulseek source colour
 // Soulseek's track rows: the file's format and whether the person sharing it has a free slot.
 const FOUND: [string, boolean][] = [['FLAC', true], ['FLAC', true], ['MP3', false], ['FLAC', true]];
-
-// The mini player that rests above the dock, its progress a hairline along the top edge.
-const mini = (hue: number, at: number) => (
-  <div class="absolute inset-x-2.5 bottom-[3.1rem] overflow-hidden rounded-[1.1rem] border border-white/10 bg-[#1c1c1e]/95 backdrop-blur">
-    <span class="absolute inset-x-3 top-0 h-px bg-white/10"><span class="block h-full" style={{ width: `${at * 100}%`, background: `hsl(${hue} 80% 70%)` }} /></span>
-    <div class="flex items-center gap-2 p-1.5">
-      <span class="size-8 flex-none rounded-lg" style={cover(hue)} />
-      <span class="min-w-0 flex-1 space-y-1">{bar(64, 'bg-white/80')}{bar(40)}</span>
-      {icon(GLYPH.prev, 'size-3 text-white/80', true)}
-      <span class="flex" style={{ color: `hsl(${hue} 80% 76%)` }}>{icon(GLYPH.pause, 'size-4', true)}</span>
-      {icon(GLYPH.next, 'size-3 text-white/80', true)}
-    </div>
-  </div>
-);
-
-// The library map: four genre pockets of songs, placed once. The walk stays inside the playing song's pocket.
-const POCKETS = [
-  { x: 118, y: 92, h: 200, n: 26 }, { x: 46, y: 50, h: 330, n: 16 }, { x: 50, y: 132, h: 30, n: 14 }, { x: 170, y: 36, h: 265, n: 12 },
-];
-const DOTS = POCKETS.flatMap((p, k) => Array.from({ length: p.n }, (_, i) => {
-  const a = i * 2.39996 + k, r = 5 + ((i * 37 + k * 11) % 27);
-  return { x: p.x + Math.cos(a) * r * 1.3, y: p.y + Math.sin(a) * r * 0.9, h: p.h };
-}));
-const WALK = [[100, 96], [118, 80], [136, 95], [152, 81], [166, 102]];
 
 const DOWN = 'M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10';
 const GET = 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM8 4.8v6M5.6 8.6 8 11l2.4-2.4'; // a row's download button
@@ -63,30 +44,47 @@ export default function MaiAnReel() {
   const [t, setT] = useState(0.999); // 0..1 progress through the current beat
   const [live, setLive] = useState(false);
   const [held, setHeld] = useState(false);
-  const stop = useRef(false); // set by a click, before the next frame can move the reel on
-  const fresh = useRef(true); // the first run starts from the top
+  const [run, setRun] = useState(0); // counts the clicks, so that a click starts the clock again
+  const still = useRef(false); // reduced motion: one frame of each beat
+  const next = useRef<number | null>(0); // the beat to start from its beginning, else the clock carries on
 
-  // Runs only while on screen, and never for reduced motion; a click on a line holds that beat.
+  // Runs only while on screen, and never for reduced motion; a click on a line plays that beat once and holds it.
   useEffect(() => {
-    if (!root.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    still.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!root.current || still.current) return;
     const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.4 });
     io.observe(root.current);
     return () => io.disconnect();
   }, []);
   useEffect(() => {
-    if (!live || held) return;
-    stop.current = false;
-    let b = beat, start = performance.now() - t * beats[b].ms, raf = 0;
-    if (fresh.current || t >= 0.999) { b = fresh.current ? 0 : (beat + 1) % beats.length; fresh.current = false; start = performance.now(); setBeat(b); }
+    if (!live) return;
+    let b = next.current ?? beat, start = performance.now() - (next.current === null ? t * beats[b].ms : 0), raf = 0;
+    next.current = null;
+    setBeat(b);
     const tick = (now: number) => {
-      if (stop.current) return;
-      let p = (now - start) / beats[b].ms;
-      if (p >= 1) { b = (b + 1) % beats.length; setBeat(b); start = now; p = 0; }
+      let p = Math.max(0, (now - start) / beats[b].ms);
+      if (p >= 1) {
+        if (held) { setT(0.999); return; }
+        b = (b + 1) % beats.length; setBeat(b); start = now; p = 0;
+      }
       setT(p); raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [live, held]);
+  }, [live, run]);
+  const choose = (i: number) => {
+    setHeld(true); setBeat(i);
+    if (still.current) return setT(beats[i].still ?? 0.999);
+    next.current = i; setT(0); setRun((n) => n + 1);
+  };
+  const resume = () => { next.current = (beat + 1) % beats.length; setHeld(false); setRun((n) => n + 1); };
+  // #see-friends plays that beat: the search leads here.
+  useEffect(() => {
+    const go = () => { const i = BEATS.findIndex((b) => location.hash === `#see-${b.id}`); if (i < 0) return; choose(i); const el = root.current!; el.scrollIntoView({ block: el.offsetHeight < innerHeight - 80 ? 'center' : 'end' }); };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, []);
 
   // ── Search: the query types itself beside the Soulseek chip, your own copy shows first, then Soulseek's files ──
   const typed = beat === S.SEARCH ? QUERY.slice(0, Math.round(clamp(t * 2.2) * QUERY.length)) : QUERY;
@@ -141,7 +139,7 @@ export default function MaiAnReel() {
           </li>
         ))}
       </ul>
-      {mini(HUES[0], 0.4 + t * 0.04)}
+      {miniBar(HUES[0], 0.4 + t * 0.04)}
       {tabs('Search')}
     </div>
   );
@@ -210,185 +208,84 @@ export default function MaiAnReel() {
         </div>
         <span class="block h-0.5" style={{ width: `${(done / 1280) * 100}%`, background: ACCENT }} />
       </div>
-      {mini(HUES[4], 0.3 + t * 0.04)}
+      {miniBar(HUES[4], 0.3 + t * 0.04)}
       {tabs('Library')}
     </div>
   );
 
-  // ── Auto-play: Now Playing switches auto-play on, then the queue sheet rises: List, then Roadmap ──
-  const auto = beat === S.AUTO && t > 0.06;
-  const sheet = beat === S.AUTO && t > 0.18;
-  const prog = 0.42 + t * 0.06;
+  // The moment within a beat: a beat that isn't on rests on its end, so a screen fades out as it was.
+  const now = (i: number) => (beat === i ? t : 1);
+  const between = (x: number, from: number, to: number) => x >= from && x < to;
+
+  // ── Now playing: the finger pulls in the next cover, then Lyrics on the dial turns the cover into the words ──
+  const a = now(S.PLAYER);
   const nowPlaying = (
-    <div class="absolute inset-0 px-4 pt-7" style={{ background: `linear-gradient(180deg, hsl(${HUES[1]} 45% 13%), #050608 75%)` }}>
-      <div class="flex items-center justify-between">
-        {icon('m3 6 5 5 5-5', 'size-3.5 text-white/60')}
-        <span class="flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold" style={{ borderColor: `${ACCENT}44`, background: `${ACCENT}14` }}>
-          <svg viewBox="0 0 16 16" class="size-2.5" fill="none" stroke={ACCENT} stroke-width="1.8"><path d="M2 4h9M2 8h9M2 12h6" /></svg>Queue
-        </span>
-      </div>
-      <div class="mx-auto mt-6 size-44 rounded-xl shadow-lg" style={cover(HUES[1])} />
-      <p class="mt-4 text-center text-[0.55rem] font-semibold tracking-wider" style={{ color: ACCENT }}>NOW PLAYING</p>
-      <div class="mx-auto mt-1.5 w-32 space-y-1.5">{bar(100, 'bg-white/90', 'h-2')}<span class="mx-auto block w-3/4">{bar(100)}</span></div>
-      <div class="relative mt-4 h-1 rounded-full bg-white/15">
-        <span class="absolute inset-y-0 left-0 rounded-full bg-white/60" style={{ width: `${prog * 100}%` }} />
-        <span class="absolute -top-1 size-3 -translate-x-1/2 rounded-full bg-white" style={{ left: `${prog * 100}%` }} />
-      </div>
-      <p class="mt-4 text-[0.45rem] font-semibold tracking-wider text-white/50">{auto ? 'AUTO-PLAY' : 'IN ORDER'}</p>
-      <div class="relative mt-1 flex w-20 rounded-full bg-white/10 p-0.5">
-        <span class={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-300 ${auto ? 'translate-x-full' : ''}`} style={{ background: ACCENT }} />
-        <span class="relative grid flex-1 place-items-center py-1" style={{ color: auto ? '#8e8e93' : ON_ACCENT }}>{icon(GLYPH.shuffle, 'size-3')}</span>
-        <span class="relative grid flex-1 place-items-center py-1" style={{ color: auto ? ON_ACCENT : '#8e8e93' }}>{icon(GLYPH.sparkle, 'size-3', true)}</span>
-      </div>
-      <div class="mt-4 flex items-center justify-center gap-7">
-        {icon('M12 3v10L5 8zM3 3h1.6v10H3z', 'size-4 text-white', true)}
-        <span class="grid size-12 place-items-center rounded-full bg-white/20">{icon('M4 3h3v10H4zM9 3h3v10H9z', 'size-4 text-white', true)}</span>
-        {icon('M4 3v10l7-5zM11.4 3H13v10h-1.6z', 'size-4 text-white', true)}
-      </div>
-    </div>
+    <Fit init={[237, 480]}>{(w, h) => player({
+      w, h, hue: HUES[4], at: a < 0.24 ? 0.62 + a * 0.1 : (a - 0.24) * 0.5, swipe: { hue: HUES[1], f: span(a, 0.12, 0.26) },
+      press: between(a, 0.38, 0.45) ? 'Lyrics' : undefined, lyrics: span(a, 0.44, 0.52), sung: Math.floor(clamp((a - 0.5) / 0.48) * 13),
+    })}</Fit>
   );
 
-  // ── The queue sheet: List (playing, your picks, then auto-play), then Roadmap ──
-  const map = t > 0.58;
-  const next = Math.max(0, Math.min(4, Math.floor((t - 0.26) * 16)));
-  const walk = map ? clamp((t - 0.62) / 0.3) : 0;
-  const row = (h: number, w: number) => (
-    <div class="flex items-center gap-2 px-1.5">
-      <span class="size-6 flex-none rounded" style={cover(h)} />
-      <span class="flex-1 space-y-1">{bar(w, 'bg-white/80')}{bar(w - 26)}</span>
-    </div>
-  );
-  const queueSheet = (
-    <div class={`absolute inset-x-0 bottom-0 h-[78%] rounded-t-[1.5rem] border-t border-white/12 bg-[#141416]/95 px-3 pb-4 pt-2 backdrop-blur transition-transform duration-700 ${sheet ? 'translate-y-0' : 'translate-y-full'}`}>
-      {sheetHandle}
-      <p class="mt-2 text-[0.8rem] font-bold">{map ? 'Queue Roadmap' : 'Playing Next'}</p>
-      <p class="text-[0.5rem] text-white/45">5 tracks remaining</p>
-      <div class="mt-2 flex rounded-full border border-white/15 p-0.5 text-center text-[0.55rem]">
-        {['List', 'Roadmap'].map((l, i) => {
-          const on = (i === 1) === map;
-          return <span key={l} class={`flex-1 rounded-full py-1 ${on ? 'font-semibold' : 'text-white/50'}`} style={on ? { background: `${ACCENT}22`, color: ACCENT } : undefined}>{l}</span>;
-        })}
-      </div>
-      {!map ? (
-        <div class="mt-3 space-y-2">
-          <div class="flex items-center gap-2 rounded-lg bg-white/10 p-1.5">
-            <span class="size-6 flex-none rounded" style={cover(HUES[1])} />
-            <span class="flex-1 space-y-1">{bar(70, 'bg-white/90')}{bar(40)}</span>
-            {levels(t, [3, 7, 5, 9])}
+  // ── Roadmap: Queue on the dial opens the list; its covers travel to the road; the left road is looked at and taken ──
+  const r = now(S.ROAD);
+  const looked = span(r, 0.5, 0.55), took = span(r, 0.73, 0.79);
+  const road = (
+    <Fit init={[237, 480]}>{(w, h) => {
+      const sheet = h * 0.89;
+      return (
+        <>
+          {player({ w, h, hue: HUES[1], at: 0.34 + r * 0.1, press: between(r, 0.02, 0.07) ? 'Queue' : undefined })}
+          <div class="absolute inset-0 bg-black" style={{ opacity: span(r, 0.06, 0.11) * 0.55 }} />
+          <div class="absolute inset-x-0 bottom-0" style={{ height: `${sheet}px`, transform: `translateY(${(1 - span(r, 0.06, 0.11)) * 102}%)` }}>
+            {queueSheet({
+              w, h: sheet, now: HUES[1], t: r, found: Math.floor((r - 0.12) * 50), road: span(r, 0.28, 0.33), look: looked, took,
+              drive: 0.04 + clamp((r - 0.33) / 0.4) * 0.34 + span(r, 0.79, 0.99) * 0.56,
+              press: between(r, 0.23, 0.28) ? 'Roadmap' : between(r, 0.45, 0.5) ? 'Jazz' : between(r, 0.67, 0.73) ? 'Take' : undefined,
+            })}
           </div>
-          {row(HUES[3], 60)}
-          <p class="flex items-center gap-1 px-1.5 pt-1 text-[0.5rem]">
-            <span class="font-bold" style={{ color: ACCENT }}>∞ AUTO-PLAY</span>
-            <span class="text-white/45">{next > 0 ? 'from this song' : 'finding similar songs…'}</span>
-          </p>
-          {[200, 215, 190, 205].map((h, i) => (
-            <div key={i} class={`transition-all duration-500 ${i < next ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'}`}>{row(h, 64 - i * 6)}</div>
-          ))}
-        </div>
-      ) : (
-        <svg viewBox="0 0 200 170" class="mt-2 w-full">
-          {POCKETS.map((p, k) => <circle key={k} cx={p.x} cy={p.y} r={k ? 30 : 44} fill={`hsl(${p.h} 70% 55% / .08)`} />)}
-          {DOTS.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r="1.6" fill={`hsl(${d.h} 70% 62% / .55)`} />)}
-          <polyline points={WALK.map((p) => p.join(',')).join(' ')} fill="none" stroke={ACCENT} stroke-width="1.4"
-            stroke-linecap="round" stroke-linejoin="round" pathLength={1} stroke-dasharray="1" stroke-dashoffset={1 - walk} />
-          <circle cx={WALK[0][0]} cy={WALK[0][1]} r={6 + Math.sin(t * 9) * 1.2} fill="none" stroke={ACCENT} stroke-opacity=".5" />
-          <circle cx={WALK[0][0]} cy={WALK[0][1]} r="3.6" fill={ACCENT} />
-          {WALK.slice(1).map(([x, y], i) => (
-            <g key={i} opacity={walk >= (i + 1) / 4 - 0.02 ? 1 : 0} style={{ transition: 'opacity .3s' }}>
-              <circle cx={x} cy={y} r="5" fill="#141416" stroke={ACCENT} stroke-width="1" />
-              <text x={x} y={y + 2.2} text-anchor="middle" font-size="6" font-weight="700" fill="#fff">{i + 1}</text>
-            </g>
-          ))}
-        </svg>
-      )}
-    </div>
+        </>
+      );
+    }}</Fit>
   );
 
-  // ── Devices: the Hub's Network card. A song streams from the server; the phone leaves home and the same link
-  // moves from Wi-Fi to a direct route across the internet, then through a relay. Colours follow the app's legend. ──
-  const phase = beat === S.DEVICES ? (t < 0.36 ? 0 : t < 0.7 ? 1 : 2) : 0;
-  const ROUTE = [PATHS.wifi, PATHS.direct, PATHS.relay];
-  const P = ROUTE[phase];
-  const N = { server: [105, 24], mac: [178, 92], phone: [32, 92] } as const;
-  const along = (f: number) => [N.server[0] + (N.phone[0] - N.server[0]) * f, N.server[1] + (N.phone[1] - N.server[1]) * f];
-  const node = (x: number, y: number, name: string, sub: string, on: boolean, glyph: string) => (
-    <g>
-      <circle cx={x} cy={y} r="12" fill={on ? '#30D15822' : '#1c1c1e'} stroke={on ? '#30D158' : 'rgba(255,255,255,.3)'} stroke-width="1.2" />
-      <path d={glyph} transform={`translate(${x - 6} ${y - 6}) scale(.75)`} fill="none" stroke={on ? '#30D158' : 'rgba(255,255,255,.7)'} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-      <text x={x} y={y + 22} text-anchor="middle" font-size="7.5" font-weight="600" fill="#fff">{name}</text>
-      <text x={x} y={y + 31} text-anchor="middle" font-size="6" fill="rgba(255,255,255,.5)">{sub}</text>
-    </g>
-  );
-  const devices = (
-    <div class="px-3.5 pt-7">
-      <p class="text-xl font-bold tracking-tight">Hub</p>
-      <div class="mt-3 rounded-2xl border border-white/12 bg-white/[0.04] p-2.5">
-        <p class="flex items-center justify-between text-[0.62rem] font-semibold">Network<span class="text-[0.5rem] font-normal text-white/45">Devices &amp; Sync ›</span></p>
-        <svg viewBox="0 0 210 132" class="mt-1 w-full">
-          <line x1={N.server[0]} y1={N.server[1]} x2={N.mac[0]} y2={N.mac[1]} stroke="rgba(255,255,255,.22)" stroke-width="1.2" />
-          <line x1={N.phone[0]} y1={N.phone[1]} x2={N.mac[0]} y2={N.mac[1]} stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="2 3" />
-          <line x1={N.server[0]} y1={N.server[1]} x2={N.phone[0]} y2={N.phone[1]} stroke={P.c} stroke-width="2" stroke-dasharray={P.dash} stroke-linecap="round" style={{ transition: 'stroke .4s' }} />
-          {phase === 2 && <circle cx={(N.server[0] + N.phone[0]) / 2} cy={(N.server[1] + N.phone[1]) / 2} r="3.2" fill="#141416" stroke={P.c} stroke-width="1.2" />}
-          {[0, 1, 2].map((k) => { const [x, y] = along((t * 2.6 + k / 3) % 1); return <circle key={k} cx={x} cy={y} r="1.9" fill={ACCENT} />; })}
-          {node(N.server[0], N.server[1], 'Server', 'always on', false, 'M3 2h10v4H3zM3 10h10v4H3zM5 4h.01M5 12h.01')}
-          {node(N.mac[0], N.mac[1], 'Companion', 'Mac', false, 'M3 3h10v7H3zM1 13h14')}
-          {node(N.phone[0], N.phone[1], 'This phone', phase ? 'away' : 'home', true, 'M5 1h6v14H5zM7.5 12.5h1')}
-        </svg>
-        <p class="mt-1 flex items-center gap-1.5 text-[0.52rem] text-white/70">
-          <span class="size-1.5 flex-none rounded-full" style={{ background: P.c, transition: 'background .4s' }} />
-          Server · Online · {P.word} · {P.ms}
-        </p>
-      </div>
-      <p class="mt-2 text-[0.55rem] text-white/45">Original quality, from the server</p>
-      {mini(HUES[4], 0.2 + t * 0.2)}
-      {tabs('Hub')}
-    </div>
+  // ── Devices: the Hub's stage. A song streams from the server; the phone leaves home and the same link moves from
+  // Wi-Fi to a direct route across the internet, then through a relay. Each has its own line, as in the app. ──
+  const d = now(S.DEVICES);
+  const devicesHub = (
+    <Fit init={[237, 480]}>{(w, h) => hub({
+      w, h, view: 'Devices', t: d, mini: miniBar(HUES[4], 0.2 + d * 0.2),
+      stage: (sw, sh) => devices(sw, sh, d < 0.36 ? 0 : d < 0.7 ? 1 : 2, span(d, 0.3, 0.42), (d * 5) % 1),
+    })}</Fit>
   );
 
-  // ── Friends: the Hub's "Playing now"; Listen along is tapped and the row becomes "Listening along" ──
-  const along2 = beat === S.FRIENDS && t > 0.42;
-  const tapped = beat === S.FRIENDS && t > 0.34 && t < 0.46;
-  const card = beat === S.FRIENDS && t > 0.66;
-  const av = (l: string, h: number) => <span class="grid size-7 flex-none place-items-center rounded-full text-[0.6rem] font-bold" style={{ background: `hsl(${h} 60% 45% / .35)`, color: `hsl(${h} 80% 80%)` }}>{l}</span>;
+  // ── Friends: Leo starts a song, you listen along, then open the message that is waiting ──
+  const f = now(S.FRIENDS);
+  const joined = f > 0.31, inChat = f > 0.56, reply = 'Playing it now';
+  const people: Friend[] = [
+    { name: 'Leo', hue: 210, playing: f > 0.08, sub: f > 0.08 ? 'Playing' : undefined, ring: f < 0.3 ? (f - 0.08) / 0.11 : undefined },
+    { name: 'Ana', hue: 340, unread: 1 }, { name: 'Kim', hue: 160 }, { name: 'Sam', hue: 30 }, { name: 'Noor', hue: 190 },
+  ];
+  const typedReply = reply.slice(0, Math.round(clamp((f - 0.72) / 0.12) * reply.length));
+  const notes: Note[] = [
+    { text: 'Are you in on Saturday?', time: '21:02' }, { text: 'Yes, bring records', mine: true, time: '21:04', state: 2 },
+    ...(f > 0.63 ? [{ text: 'This one, first', song: HUES[2], time: '21:38' }] : []),
+    ...(f > 0.87 ? [{ text: reply, mine: true, time: '21:39', state: (f > 0.95 ? 2 : f > 0.91 ? 1 : 0) as 0 | 1 | 2 }] : []),
+  ];
   const friends = (
-    <div class="px-3.5 pt-7">
-      <p class="text-xl font-bold tracking-tight">Hub</p>
-      <p class="mt-3 text-[0.55rem] font-semibold text-white/55">Playing now</p>
-      <div class="mt-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-2">
-        <div class="flex items-center gap-2">
-          {av('S', 20)}
-          <span class="flex-1 leading-tight">
-            <span class="block text-[0.6rem] font-semibold">{along2 ? 'Listening along with Sam' : 'Sam is playing'}</span>
-            <span class="mt-1 block w-20">{bar(100, 'bg-white/60', 'h-1')}</span>
-          </span>
-          {along2 ? levels(t, [4, 8, 5]) : null}
-        </div>
-        <div class="mt-2 flex items-center justify-between">
-          <span class="rounded-full border border-emerald-300/40 px-1.5 py-px text-[0.45rem] font-semibold text-emerald-300">You have this</span>
-          <span class="rounded-full border px-2 py-0.5 text-[0.5rem] font-semibold transition-colors duration-200"
-            style={tapped ? { background: `${ACCENT}44`, borderColor: ACCENT } : { borderColor: `${ACCENT}55`, color: ACCENT }}>{along2 ? 'Leave' : 'Listen along'}</span>
-        </div>
-      </div>
-      <p class="mt-4 text-[0.55rem] font-semibold text-white/55">Messages</p>
-      <div class="mt-1.5 space-y-2.5">
-        <div class="flex items-center gap-2">
-          <span class="grid size-7 flex-none place-items-center rounded-full text-[0.6rem] font-bold" style={{ background: `${ACCENT}22`, color: ACCENT }}>J</span>
-          <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">Jarvis</span><span class="block text-[0.48rem] text-white/45">Your library assistant</span></span>
-        </div>
-        <div class="flex items-center gap-2">
-          {av('A', 300)}
-          <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">Alex</span>
-            <span class="block text-[0.48rem] text-white/45">{card ? 'Sent you a song' : 'You: that one’s great'}</span></span>
-          {card && <span class="size-1.5 rounded-full" style={{ background: ACCENT }} />}
-        </div>
-        <div class={`ml-9 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] p-1.5 transition-all duration-500 ${card ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'}`}>
-          <span class="size-6 flex-none rounded" style={cover(HUES[2])} />
-          <span class="flex-1 space-y-1">{bar(70, 'bg-white/80')}{bar(44)}</span>
-          {icon(NOTE, 'size-3 text-white/60', true)}
-        </div>
-      </div>
-      {tabs('Hub')}
-    </div>
+    <Fit init={[237, 480]}>{(w, h) => inChat
+      ? <div class="fade-in absolute inset-0">{chat({ w, h, who: 'Ana', hue: 340, notes, draft: f < 0.87 ? typedReply : '', send: between(f, 0.85, 0.87) })}</div>
+      : hub({
+        w, h, view: 'Friends', t: f, unread: 1, press: between(f, 0.26, 0.31) ? 'card' : between(f, 0.51, 0.56) ? 'Messages' : undefined,
+        mini: miniBar(joined ? HUES[5] : HUES[4], joined ? (f - 0.31) * 0.3 : 0.34, { playing: joined }),
+        stage: (sw, sh) => orbit(sw, sh, people, joined ? { i: 0, f: span(f, 0.31, 0.36), t: (f * 9) % 1 } : null),
+        card: f > 0.1 && (
+          <div class="fade-in flex flex-1 items-center gap-2">
+            {face('Leo', 210, 24)}
+            <span class="flex-1 text-[9px] font-semibold leading-tight">{joined ? 'Listening along' : 'Leo is playing'}<span class="mt-1 block w-16">{bar(100, 'bg-white/45', 'h-1')}</span></span>
+            <span class="text-[9px] font-bold" style={{ color: ACCENT }}>{joined ? 'Leave' : 'Listen along'}</span>
+          </div>
+        ),
+      })}</Fit>
   );
 
   // ── Party: the Party page while it is on; guests join and add songs ──
@@ -415,7 +312,7 @@ export default function MaiAnReel() {
       <div class="mt-1.5 space-y-2">
         {[['M', 40, 'Mia', 'Added 2 songs'], ['L', 190, 'Leo', 'Added 1 song']].map(([l, h, n, sub], i) => (
           <div key={i} class={`flex items-center gap-2 transition-all duration-500 ${i < guests ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'}`}>
-            {av(l as string, h as number)}
+            {face(l as string, h as number, 28)}
             <span class="flex-1 leading-tight"><span class="block text-[0.6rem] font-semibold">{n}</span><span class="block text-[0.48rem] text-white/45">{sub}</span></span>
           </div>
         ))}
@@ -436,24 +333,25 @@ export default function MaiAnReel() {
   const scenes: Record<string, JSX.Element> = {
     search: <>{search}{keep}</>,
     listen,
-    auto: <>{nowPlaying}{queueSheet}</>,
-    devices,
+    player: nowPlaying,
+    road,
+    devices: devicesHub,
     friends,
     party,
   };
 
   return (
-    <div ref={root} class="card tile grid items-center gap-10 overflow-hidden p-6 md:grid-cols-[1fr_auto] md:p-12">
+    <div ref={root} class="card tile scroll-mt-20 scroll-mb-4 grid items-center gap-10 overflow-hidden p-6 md:grid-cols-[1fr_auto] md:p-12">
       <div>
         <p class="mb-6 flex flex-wrap items-center gap-3">
           <span class="demo-tag">Illustration</span>
-          {held && <button type="button" class="pill cursor-pointer" onClick={() => setHeld(false)}>Play again</button>}
+          {held && <button type="button" class="pill cursor-pointer" onClick={resume}>Play all</button>}
         </p>
         <ol class="space-y-3">
           {beats.map((b, i) => (
-            <li key={i}>
+            <li key={i} id={`see-${b.id}`}>
               <button type="button" class="group block text-left" aria-current={i === beat}
-                onClick={() => { stop.current = true; setBeat(i); setT(0.999); setHeld(true); }}>
+                onClick={() => choose(i)}>
                 <span class={`block font-serif text-3xl tracking-tight transition-colors duration-500 md:text-4xl ${i === beat ? 'text-ink' : 'text-ink-3/50 group-hover:text-ink-3'}`}>{b.line}</span>
                 {b.sub && (
                   <span class={`block max-w-md overflow-hidden text-sm text-ink-2 transition-all duration-500 md:text-base ${i === beat ? 'mt-1 max-h-24 opacity-100' : 'max-h-0 opacity-0'}`}>{b.sub}</span>

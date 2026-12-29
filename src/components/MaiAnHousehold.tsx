@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACCENT, GLYPH, ON_ACCENT, PATHS, badge, bar, clamp, cover, icon, sheetHandle, tabs } from './maiAnKit';
+import { Fit, bubbles, chat, count, hub, miniBar, orbit, player, tint } from './maiAnScreens';
+import type { Friend, Note } from './maiAnScreens';
 
 // The household, drawn from the two apps' own screens. The phone (mai_an_flutter): format badges, grey rows with a
-// cloud-download icon, the grey song's sheet, Now Playing, the activity pill, the mini player over the dock. The
-// Companion (mai_an_mac): the header chip that names the route to the phone, the Tracks table with its Where column,
-// the floating player, the Metadata editor. The link between them sits underneath, and in the last beat an optional
-// server joins. Five beats: one catalogue; a grey song streaming and being kept; a send that stays up while the phone
-// leaves home; two edits to one song merging field by field; the server, so the music still plays with the laptop
-// shut. Clicking a beat plays it once and holds. Songs are shapes, not names.
+// cloud-download icon, the grey song's sheet, the player, the activity pill, the mini player over the dock, the Hub and
+// a chat. The Companion (mai_an_mac): the header chip that names the route to the phone, the Tracks table with its
+// Where column, the floating player, the Metadata editor, the Hub's Messages. The link between them sits underneath,
+// and in the last beat an optional server joins. Six beats: one catalogue; a grey song streaming and being kept; a send
+// that stays up while the phone leaves home; two edits to one song merging field by field; a friend's message read and
+// answered on the computer, with the phone following; the server, so the music still plays with the laptop shut.
+// Clicking a beat plays it once and holds. Songs are shapes, not names.
 // An illustration of the behaviour, not live data.
 const SONGS = [
   { hue: 150, w: [72, 44], f: 'FLAC', time: '4:12', phone: true, mac: true },
@@ -22,11 +25,12 @@ const SONGS = [
 const EDITED = 0, FAR = 1, SENT = 2, STREAMED = 3, RESTING = 6; // FAR streams from the server; RESTING sits paused
 
 // `still` is the frame shown for reduced motion: the moment that says most about the beat.
-const BEATS = [
+export const BEATS = [
   { id: 'same', ms: 6000, still: 1, line: 'One catalogue', sub: 'The phone and the computer hold the same SQLite catalogue: every song, playlist and play. A file that lives only on the other one shows grey.' },
   { id: 'stream', ms: 11000, still: 0.4, line: 'Stream what’s grey', sub: 'Tap a grey song and play it: it streams from the computer that holds it, in its original quality. Keep on this phone makes it a real file.' },
   { id: 'leave', ms: 10000, still: 0.5, line: 'Leave the house', sub: 'A send starts on Wi-Fi. Walk out and the same session moves to a direct route across the internet, or through a relay, and carries on.' },
   { id: 'edit', ms: 9500, still: 1, line: 'Edit anywhere', sub: 'Change the year on the computer and the genre on the phone. Edits merge field by field, newest wins, so both survive on each.' },
+  { id: 'messages', ms: 13500, still: 0.95, line: 'Answer anywhere', sub: 'A friend’s message reaches one of your devices and syncs to the rest. Read it on the computer and the phone’s badge clears; answer there, and your reply is in the same chat on the phone.' },
   { id: 'server', ms: 12500, still: 0.9, line: 'Add a server', sub: 'Optional, headless and always on. It takes the same catalogue, holds your library and keeps serving it with the laptop shut. It never plays anything itself.' },
 ];
 const RAIL = 30; // depth of the link's horizontal run, in px
@@ -84,6 +88,13 @@ export default function MaiAnHousehold() {
     setClock((c) => (still.current ? { beat: i, at: BEATS[i].still, j: BEATS[i].id === 'server' ? 1 : 0 } : { beat: i, at: 0, j: c.j }));
   };
   const resume = () => { hold.current = false; setHeld(false); };
+  // #see-friends plays that beat: the search leads here.
+  useEffect(() => {
+    const go = () => { const i = BEATS.findIndex((b) => location.hash === `#see-${b.id}`); if (i < 0) return; pick(i); const el = root.current!; el.scrollIntoView({ block: el.offsetHeight < innerHeight - 80 ? 'center' : 'start' }); };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, []);
 
   const id = BEATS[beat].id;
   const p = Math.min(1, at / 0.93); // each beat rests on its end state for a moment
@@ -170,19 +181,18 @@ export default function MaiAnHousehold() {
     </>
   );
 
-  // The mini player rests above the dock, its progress a hairline along the top edge.
+  // The mini player rests above the dock, its progress along the bottom edge.
   const mini = SONGS[current];
   const miniAt = fromServer ? clamp((p - 0.74) / 0.26) * 0.3 : playing ? clamp((p - 0.3) / 0.7) * 0.3 : 0.35;
   const miniPlayer = (
     <div class="absolute inset-x-1 bottom-[1.75rem] overflow-hidden rounded-xl border border-white/10 bg-[#1c1c1e]/95 sm:inset-x-2.5 sm:bottom-[2.9rem] sm:rounded-[1.1rem]">
-      <span class="absolute inset-x-2 top-0 h-px bg-white/10"><span class="block h-full" style={{ width: `${miniAt * 100}%`, background: `hsl(${mini.hue} 80% 70%)` }} /></span>
-      <div class="flex items-center gap-1 p-1 sm:gap-2 sm:p-1.5">
+      <div class="flex items-center gap-1 p-1 sm:gap-2 sm:p-1.5 sm:pb-2">
         <span class="size-4 flex-none rounded sm:size-8 sm:rounded-lg" style={cover(mini.hue)} />
         {songBars(current)}
-        <span class="hidden lg:flex">{icon(GLYPH.prev, 'size-3 text-white/80', true)}</span>
-        <span class="flex" style={{ color: `hsl(${mini.hue} 80% 76%)` }}>{icon(playing ? GLYPH.pause : GLYPH.play, 'size-2.5 sm:size-4', true)}</span>
-        <span class="hidden lg:flex">{icon(GLYPH.next, 'size-3 text-white/80', true)}</span>
+        <span class="flex" style={{ color: ACCENT }}>{icon(playing ? GLYPH.pause : GLYPH.play, 'size-2.5 sm:size-4', true)}</span>
+        <span class="mr-0.5 hidden lg:flex">{icon(GLYPH.next, 'size-3.5 text-white/90', true)}</span>
       </div>
+      <span class="absolute inset-x-1.5 bottom-px h-px overflow-hidden rounded-full bg-white/10 sm:inset-x-3 sm:bottom-0.5 sm:h-[2px]"><span class="block h-full rounded-full" style={{ width: `${miniAt * 100}%`, background: ACCENT }} /></span>
     </div>
   );
 
@@ -229,36 +239,38 @@ export default function MaiAnHousehold() {
     </div>
   );
 
-  // Now Playing fades in and rises a little over the art's own colour.
+  // The player fades in and rises a little; under the cover it says what plays and from where.
   const art = SONGS[lastSong.current.np];
   const played = is('server') ? clamp((p - 0.74) / 0.26) : clamp((p - 0.3) / 0.7);
+  const [m, s] = art.time.split(':').map(Number);
   const nowPlaying = (
-    <div class={`absolute inset-0 z-10 px-1.5 pb-2 pt-5 transition-all duration-300 ease-[cubic-bezier(.33,1,.68,1)] sm:px-3.5 sm:pt-7 ${np ? 'translate-y-0 opacity-100' : 'translate-y-[8%] opacity-0'}`}
-      style={{ background: `radial-gradient(130% 65% at 50% 25%, hsl(${art.hue} 55% 24%), transparent 75%), #000` }}>
-      {sheetHandle}
-      <div class="mt-1.5 flex items-center justify-between">
-        {icon(GLYPH.down, 'size-2.5 text-white/70 sm:size-3.5')}
-        {icon('M2 4h9M2 8h9M2 12h6', 'size-2.5 text-white/70 sm:size-3.5')}
-      </div>
-      <div class="mx-auto mt-2 aspect-square w-[88%] max-w-44 rounded-lg sm:mt-4 sm:w-full sm:rounded-[1.1rem]" style={{ ...cover(art.hue), boxShadow: '0 14px 32px rgb(0 0 0 / .55)' }} />
-      <div class="mx-auto mt-2 w-3/5 space-y-1.5 sm:mt-4">{bar(100, 'bg-white/90')}<span class="mx-auto block w-3/4">{bar(100)}</span></div>
-      <div class="relative mt-2.5 h-0.5 rounded-full bg-white/15 sm:mt-4 sm:h-1">
-        <span class="absolute inset-y-0 left-0 rounded-full bg-white/70" style={{ width: `${3 + played * 30}%` }} />
-        <span class="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white sm:size-2.5" style={{ left: `${3 + played * 30}%` }} />
-      </div>
-      <p class="mt-1 hidden justify-between text-[0.45rem] tabular-nums text-white/50 sm:flex"><span>0:{String(Math.floor(3 + played * 40)).padStart(2, '0')}</span><span>{art.time}</span></p>
-      <div class="mt-2 flex items-center justify-center gap-1.5 sm:gap-3 lg:gap-6">
-        {icon(GLYPH.prev, 'size-3 text-white sm:size-4', true)}
-        <span class="grid size-7 flex-none place-items-center rounded-full bg-white/20 sm:size-11">{icon(GLYPH.pause, 'size-3 text-white sm:size-4', true)}</span>
-        {icon(GLYPH.next, 'size-3 text-white sm:size-4', true)}
-      </div>
-      <div class="mt-2.5 flex items-center justify-between sm:mt-4">
-        {icon(GLYPH.lyrics, 'size-2.5 text-white/60 sm:size-3.5')}
-        <span class="flex items-center gap-0.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.06] px-1 py-0.5 text-[0.4rem] sm:gap-1 font-semibold sm:px-2 sm:text-[0.55rem]">
-          {icon(GLYPH.cloudDown, 'size-2 sm:size-3')}{art.f}<span class="hidden lg:inline">· {is('server') ? 'Server' : 'Companion'}</span>
-        </span>
-        {icon(GLYPH.computer, 'size-2.5 text-white/60 sm:size-3.5')}
-      </div>
+    <div class={`absolute inset-0 z-10 transition-all duration-300 ease-[cubic-bezier(.33,1,.68,1)] ${np ? 'translate-y-0 opacity-100' : 'translate-y-[8%] opacity-0'}`}>
+      <Fit init={[205, 432]}>{(w, h) => player({ w, h, hue: art.hue, at: 0.03 + played * 0.3, secs: m * 60 + s, quality: `${art.f} · from ${is('server') ? 'Server' : 'Companion'}` })}</Fit>
+    </div>
+  );
+
+  // ── Messages: Ana writes; the phone gets it first and passes it on. It is read on the computer, which clears the
+  // phone's badge, and answered there; by then the phone has the same chat open. ──
+  const talking = is('messages');
+  const wrote = talking && p >= 0.12, reached = talking && p >= 0.27, opened = talking && p >= 0.4, cleared = talking && p >= 0.53;
+  const REPLY = 'Yes! See you at eight';
+  const reply = typed(REPLY, (p - 0.55) / 0.15), answered = talking && p >= 0.73, replied = talking && p >= 0.85;
+  const chatOpen = talking && p >= 0.66;
+  const hers: Note = { text: 'Record night on Saturday?', time: '18:20' };
+  const mine: Note = { text: REPLY, mine: true, time: '18:21', state: p < 0.77 ? 0 : p < 0.92 ? 1 : 2 };
+  const before: Note[] = [{ text: 'That song is on repeat here', time: '17:52' }, { text: 'Told you so', mine: true, time: '17:55', state: 2 }];
+  const FRIENDS: Friend[] = [
+    { name: 'Leo', hue: 210, playing: true, sub: 'Playing' }, { name: 'Ana', hue: 340, unread: wrote && !cleared ? 1 : 0, ring: wrote ? (p - 0.12) / 0.1 : undefined },
+    { name: 'Kim', hue: 160 }, { name: 'Sam', hue: 30 },
+  ];
+  const together = talking && (
+    <div class="fade-in absolute inset-0 z-10 bg-black">
+      <Fit init={[205, 432]}>{(w, h) => chatOpen
+        ? <div class="fade-in absolute inset-0">{chat({ w, h, who: 'Ana', hue: 340, notes: [...before, hers, ...(replied ? [mine] : [])] })}</div>
+        : hub({
+          w, h, view: 'Friends', t: p, unread: wrote && !cleared ? 1 : 0, press: within(0.61, 0.66) ? 'Messages' : undefined,
+          mini: miniBar(SONGS[RESTING].hue, 0.35, { playing: false }), stage: (sw, sh) => orbit(sw, sh, FRIENDS, null),
+        })}</Fit>
     </div>
   );
 
@@ -327,6 +339,7 @@ export default function MaiAnHousehold() {
         {miniPlayer}
         {tabs('Library', 'hidden lg:inline', 'inset-x-1 bottom-0.5 sm:inset-x-2.5 sm:bottom-2')}
         {nowPlaying}
+        {together}
         <div class={`absolute inset-0 z-[15] bg-black transition-opacity duration-300 ${greyUp || (is('leave') && within(0.08, 0.18)) || (editing && p > 0.04) ? 'opacity-55' : 'pointer-events-none opacity-0'}`} />
         {greySheet}
         {sendMenu}
@@ -357,18 +370,18 @@ export default function MaiAnHousehold() {
       </span>
     </span>
   );
-  const tab = editing ? 'Tools' : 'Library';
+  const tab = editing ? 'Tools' : talking ? 'Hub' : 'Library';
   const header = (
     <div class="flex items-center gap-1 px-1.5 sm:gap-2 sm:px-3">
       <span class="flex size-3.5 flex-none items-center justify-center gap-px rounded-[4px] sm:size-6 sm:rounded-lg" style={{ background: ACCENT }}>
         {[5, 9, 7, 4].map((h) => <span key={h} class="w-px rounded-full bg-[#111] sm:w-0.5" style={{ height: `${h * 9}%` }} />)}
       </span>
-      <span class="text-[0.55rem] font-bold tracking-tight sm:text-sm">{editing ? 'Metadata' : 'Library'}</span>
+      <span class="text-[0.55rem] font-bold tracking-tight sm:text-sm">{editing ? 'Metadata' : talking ? 'Messages' : 'Library'}</span>
       {chip}
       <span class="ml-auto hidden items-center gap-px text-[0.5rem] lg:flex">
         {['Home', 'Library', 'Hub', 'Tools', 'Sound'].map((l) => (
           <span key={l} class={`rounded-full px-1.5 py-1 transition-colors duration-150 ${l === tab ? 'font-semibold' : 'text-[#8e8e93]'}`}
-            style={l === tab ? { background: `${ACCENT}1f`, boxShadow: `inset 0 0 0 1px ${ACCENT}6b` } : undefined}>{l}</span>
+            style={l === tab ? { background: `${ACCENT}1f`, boxShadow: `inset 0 0 0 1px ${ACCENT}6b` } : undefined}>{l}{l === 'Hub' && reached && !opened && <span class="ml-1 inline-block align-middle">{count(1)}</span>}</span>
         ))}
       </span>
     </div>
@@ -462,8 +475,54 @@ export default function MaiAnHousehold() {
     </>
   );
 
+  // Hub → Messages: the chats on the left, Jarvis pinned first, and the open chat beside them.
+  const who = (name: string, hue: number) => <span class="grid size-3.5 flex-none place-items-center rounded-full text-[0.4rem] font-bold sm:size-7 sm:text-[0.7rem]" style={tint(hue)}>{name[0]}</span>;
+  const CHATS: [string, number, string, string][] = [
+    ['Jarvis', 50, 'Your library assistant', ''],
+    ['Ana', 340, answered ? `You: ${REPLY}` : reached ? hers.text! : `You: ${before[1].text}`, answered ? '18:21' : reached ? '18:20' : '17:55'],
+    ['Leo', 210, 'Sent a song', '16:08'], ['Kim', 160, 'You: thanks!', 'Mon'],
+  ];
+  const openChat = opened ? 'Ana' : 'Leo';
+  const messages = (
+    <div class="mt-1.5 grid h-[8.5rem] grid-cols-[36%_minmax(0,1fr)] gap-1 px-1 sm:mt-3 sm:h-[19.7rem] sm:gap-2 sm:px-3">
+      <ul class="space-y-px sm:space-y-0.5">
+        {CHATS.map(([name, hue, last, time]) => {
+          const fresh = name === 'Ana' && reached && !opened;
+          return (
+            <li key={name} class="relative flex h-6 items-center gap-1 rounded-md px-1 transition-colors duration-300 sm:h-11 sm:gap-2 sm:rounded-xl sm:px-2"
+              style={name === openChat ? { background: `${ACCENT}1f`, boxShadow: `inset 0 0 0 1px ${ACCENT}44` } : fresh ? { background: `${ACCENT}12` } : undefined}>
+              {name === 'Jarvis' ? <span class="grid size-3.5 flex-none place-items-center rounded-full sm:size-7" style={{ background: `${ACCENT}22`, color: ACCENT }}>{icon(GLYPH.sparkle, 'size-2 sm:size-3.5', true)}</span> : who(name, hue)}
+              <span class="min-w-0 flex-1 leading-tight">
+                <span class="block truncate text-[0.42rem] font-semibold sm:text-[0.62rem]">{name}</span>
+                <span class={`hidden truncate text-[0.5rem] sm:block ${fresh ? 'font-semibold text-white' : 'text-[#8e8e93]'}`}>{last}</span>
+              </span>
+              <span class="flex flex-none flex-col items-end gap-0.5">
+                <span class="hidden text-[0.42rem] tabular-nums md:block" style={{ color: fresh ? ACCENT : '#8e8e93' }}>{time}</span>
+                {fresh && <span class="fade-in">{count(1)}</span>}
+              </span>
+              {name === 'Ana' && talking && within(0.35, 0.4) && <span class="absolute right-1/3 size-5 animate-ping rounded-full" style={{ background: `${ACCENT}88` }} />}
+            </li>
+          );
+        })}
+      </ul>
+      <div class="flex min-w-0 flex-col overflow-hidden rounded-lg border border-white/10 bg-[#0e0e10] sm:rounded-2xl">
+        <p class="flex items-center gap-1 border-b border-white/10 px-1.5 py-0.5 text-[0.45rem] font-semibold sm:gap-2 sm:px-3 sm:py-1.5 sm:text-[0.7rem]">
+          {who(openChat, opened ? 340 : 210)}{openChat}<span class="ml-auto flex">{icon('M8 3.5h.01M8 8h.01M8 12.5h.01', 'size-2 text-white/60 sm:size-3.5')}</span>
+        </p>
+        <div key={openChat} class="fade-in flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-hidden p-1 text-[0.4rem] sm:gap-1.5 sm:p-2.5 sm:text-[0.62rem]">
+          {bubbles(opened ? [...before, hers, ...(answered ? [mine] : [])] : [{ text: 'You will like this one', song: SONGS[SENT].hue, time: '16:08' }])}
+        </div>
+        <p class="m-1 mt-0 flex h-3.5 items-center rounded-full border bg-[#1c1c1e] pl-1.5 pr-0.5 text-[0.4rem] sm:m-2 sm:mt-0 sm:h-7 sm:pl-3 sm:pr-1 sm:text-[0.6rem]" style={{ borderColor: opened && reply && !answered ? `${ACCENT}88` : '#38383a' }}>
+          <span class={`truncate ${opened && reply && !answered ? '' : 'text-[#8e8e93]'}`}>{opened && !answered && reply ? reply : `Message ${openChat}`}</span>
+          {opened && reply && !answered && <span class="ml-px h-2/5 w-px animate-pulse" style={{ background: ACCENT }} />}
+          <span class="ml-auto grid size-2.5 flex-none place-items-center rounded-full sm:size-5" style={opened && reply && !answered ? { background: ACCENT, color: ON_ACCENT } : { background: '#2c2c2e', color: '#8e8e93' }}>{icon('M8 13V3M4 7l4-4 4 4', 'size-2 sm:size-3')}</span>
+        </p>
+      </div>
+    </div>
+  );
+
   // The floating player: auto-play's switch, the transport with its scrubber, then the labelled buttons.
-  const player = (
+  const macPlayer = (
     <div class="absolute inset-x-1.5 bottom-1.5 flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#1c1c1e] p-1 sm:inset-x-3 sm:bottom-2.5 sm:gap-3 sm:rounded-[1.1rem] sm:p-1.5">
       <span class="size-5 flex-none rounded opacity-75 sm:size-9 sm:rounded-lg" style={cover(SONGS[RESTING].hue)} />
       <span class="flex w-[22%]">{songBars(RESTING)}</span>
@@ -497,8 +556,8 @@ export default function MaiAnHousehold() {
           style={{ transformOrigin: '50% 100%', transform: shut ? 'scaleY(.022)' : 'none' }}>
           <div class={`relative h-[13rem] overflow-hidden rounded-[4px] bg-black pt-1.5 text-white transition-opacity duration-700 sm:h-[27rem] sm:rounded-lg sm:pt-2.5 ${shut ? 'opacity-0' : ''}`}>
             {header}
-            <div key={tab} class="fade-in">{editing ? editor : table}</div>
-            {player}
+            <div key={tab} class="fade-in">{editing ? editor : talking ? messages : table}</div>
+            {macPlayer}
           </div>
         </div>
       </div>
@@ -557,6 +616,13 @@ export default function MaiAnHousehold() {
       { xy: lane(along(X.phone, X.mac, travel), 11), chip: ['genre ', 'Trip hop'], key: 'g' },
     ];
     else label = { x: near, c: 'var(--color-accent)', text: 'merged, field by field', short: 'merged' };
+  } else if (wrote) {
+    link = { a: X.phone, b: X.mac, c: 'var(--color-accent)' };
+    const go = (key: string, chip: string, a: number, b: number, from: number, to: number) => { if (within(from, to)) marks.push({ xy: along(a, b, (p - from) / (to - from)), chip: ['', chip], key }); };
+    go('m', 'message', X.phone, X.mac, 0.14, 0.27);
+    go('r', 'read', X.mac, X.phone, 0.42, 0.53);
+    go('a', 'reply', X.mac, X.phone, 0.74, 0.85);
+    if (p >= 0.87) label = { x: near, c: 'var(--color-accent)', text: 'one chat, every device', short: 'synced' };
   } else if (syncing) {
     link = { a: X.mac, b: X.server, c: 'var(--color-accent)' };
     marks = dots(X.mac, X.server, 'var(--color-accent)');
@@ -575,7 +641,7 @@ export default function MaiAnHousehold() {
   );
 
   return (
-    <div ref={root} class="card tile no-spot overflow-hidden p-3 sm:p-6 md:p-10">
+    <div ref={root} class="card tile scroll-mt-20 scroll-mb-4 no-spot overflow-hidden p-3 sm:p-6 md:p-10">
       <div aria-hidden="true">
         <div class="grid items-end" style={template}>
           <div class="min-w-0 px-1 sm:px-3">{phone}</div>
@@ -619,14 +685,14 @@ export default function MaiAnHousehold() {
         <span class="demo-tag">Illustration</span>
         {held && <button type="button" class="pill cursor-pointer" onClick={resume}>Play all</button>}
       </div>
-      <ol class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
+      <ol class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
         {BEATS.map((b, i) => (
-          <li key={b.id} class="last:col-span-2 sm:last:col-span-1">
+          <li key={b.id} id={`see-${b.id}`}>
             <button type="button" class="group block h-full w-full text-left" aria-current={i === beat} onClick={() => pick(i)}>
               <span class="block h-0.5 overflow-hidden rounded-full bg-rule">
                 <span class="block h-full bg-accent" style={{ width: i === beat ? `${at * 100}%` : '0%' }} />
               </span>
-              <span class={`mt-2 block font-serif text-lg leading-tight tracking-tight transition-colors duration-500 md:text-2xl ${i === beat ? 'text-ink' : 'text-ink-3/60 group-hover:text-ink-3'}`}>{b.line}</span>
+              <span class={`mt-2 block font-serif text-lg leading-tight tracking-tight transition-colors duration-500 md:text-xl ${i === beat ? 'text-ink' : 'text-ink-3/60 group-hover:text-ink-3'}`}>{b.line}</span>
             </button>
           </li>
         ))}

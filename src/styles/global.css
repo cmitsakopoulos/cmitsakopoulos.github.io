@@ -218,21 +218,14 @@ a.tile:hover { border-color: var(--color-ink-3); }
 /* Pinned project screenshot stays anchored inside its card frame on hover. */
 .pinned-shot { transform: none; }
 
-/* Pagefind search box, in the site's tokens. */
-.site-search {
-  --pagefind-ui-primary: var(--color-accent);
-  --pagefind-ui-text: var(--color-ink);
-  --pagefind-ui-background: var(--color-paper);
-  --pagefind-ui-border: var(--color-rule);
-  --pagefind-ui-tag: var(--color-paper-2);
-  --pagefind-ui-border-width: 1px;
-  --pagefind-ui-border-radius: 0.75rem;
-  --pagefind-ui-font: var(--font-sans);
-  --pagefind-ui-scale: 0.9;
-}
-.site-search .pagefind-ui__result-link { color: var(--color-ink); }
-.site-search .pagefind-ui__result-excerpt, .site-search .pagefind-ui__message { color: var(--color-ink-2); }
-.site-search mark { background: var(--color-accent-soft); color: var(--color-ink); }
+/* The Mai An search, and where its results land. */
+.search-box { transition: border-color .15s, box-shadow .15s; }
+.search-box:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.site-search input:focus-visible { outline: none; }
+.site-search mark { background: var(--color-accent-soft); color: inherit; border-radius: 2px; }
+::target-text { background: var(--color-accent-soft); color: var(--color-ink); }
+.prose-docs :target { animation: landed 2.4s ease-out; }
+@keyframes landed { from { background: var(--color-accent-soft); box-shadow: 0 0 0 .4rem var(--color-accent-soft); } }
 
 /* Mirrored docs: GitHub-flavoured Markdown in the site's prose. */
 .prose-docs { overflow-wrap: anywhere; }
@@ -248,7 +241,6 @@ a.tile:hover { border-color: var(--color-ink-3); }
 .prose-docs th, .prose-docs td { border-bottom: 1px solid var(--color-rule); padding: 0.5em 0.8em 0.5em 0; text-align: left; vertical-align: top; color: var(--color-ink-2); }
 .prose-docs th { color: var(--color-ink); font-weight: 600; }
 
-.site-search .pagefind-ui .pagefind-ui__search-input::placeholder, .site-search .pagefind-ui__search-input::placeholder { color: var(--color-ink-3); opacity: 1; }
 
 /* Demos: one label in one place, and soft transitions between states. */
 .demo-tag { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }

@@ -2,7 +2,7 @@
 // One mirrored Mai An doc, with the other docs and this doc's sections alongside.
 import { render } from 'astro:content';
 import Base from '../../../../layouts/Base.astro';
-import SiteSearch from '../../../../components/SiteSearch.astro';
+import MaiAnSearch from '../../../../components/MaiAnSearch';
 import { maianDocs } from '../../../../lib/maianDocs';
 
 export async function getStaticPaths() {
@@ -37,11 +37,11 @@ const toc = headings.filter((h) => h.depth === 2);
         )}
       </div>
     </aside>
-    <article class="min-w-0" data-pagefind-body>
+    <article class="min-w-0">
       <p class="eyebrow eyebrow-line">Documentation</p>
       <h1 class="mt-3 text-4xl tracking-tight md:text-5xl">{doc.data.title}</h1>
       <p class="mt-3 font-mono text-xs text-ink-3">Mirrored from <a class="link" href={doc.data.source} rel="noopener">{doc.data.path}</a></p>
-      <SiteSearch class="mt-6 max-w-2xl"/>
+      <MaiAnSearch client:idle class="mt-6 max-w-2xl" />
       <div class="prose-site prose-docs mt-8 max-w-3xl"><Content /></div>
     </article>
   </div>
