@@ -15,9 +15,9 @@ import type { Friend, Note } from './maiAnScreens';
 const LIST_MS = 3700; // the list, before its covers travel to the road
 type Beat = { id: string; line: string; sub: string; ms: number; still?: number };
 export const BEATS: Beat[] = [
-  { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and Soulseek in one search. Songs you already own come first; each result shows its format and whether the sharer has a free slot.' },
+  { id: 'search', ms: 3600, line: 'Search', sub: 'Your library and Soulseek in one search. Songs you already own come first. Soulseek is optional, and connects only through a VPN.' },
   { id: 'keep', ms: 3600, line: 'Download', sub: 'Choose the quality for each download. It arrives tagged, with artwork, and joins the library on every device.' },
-  { id: 'listen', ms: 3600, line: 'Analyse', sub: 'The phone measures tempo, key and timbre for every song and maps the library by how it sounds.' },
+  { id: 'listen', ms: 3600, line: 'Analyse', sub: 'The phone measures tempo, key and timbre for every song and maps the library by how it sounds. Auto-Play and stations follow that map.' },
   { id: 'player', ms: 7000, still: 0.34, line: 'Now playing', sub: 'Everything sits on a dial around Play, in reach of one thumb. Swipe the cover to change song; timed lyrics light up as they are sung.' },
   { id: 'road', ms: LIST_MS + ROAD_MS, still: 0.4, line: 'Roadmap', sub: 'The queue is a road, and the song drives along it. Side roads lead elsewhere: look down one, take it, and the view turns. Your own queue waits on the other side, where you left it.' },
   { id: 'devices', ms: 6500, line: 'Devices', sub: 'A song that isn’t on the phone streams from a computer that has it, over Wi-Fi or across the internet, and the link moves as the network does.' },

@@ -21,8 +21,8 @@ const ver = (tag: string) => tag.replace(/^v\.?/, '');
 // The newest main release: what the Download button gets. Platform builds such as v5.2.2-ios.41 are left out.
 const stable = releases.filter((x) => /^v?\d+(\.\d+)*$/.test(x.tag)).at(-1);
 const num = (v: string) => v.split('.').reduce((n, x, i) => n + Number(x) / 1000 ** i, 0);
-// The drawings and texts are ahead of the release until this version is out.
-const ahead = !!stable && num(ver(stable.tag)) < num(NEXT);
+// The version in testing is named in the release history until it is out.
+const ahead = !!stable && num(ver(stable.tag)) < num(NEXT.version);
 const t0 = releases.length ? Date.parse(releases[0].date) : 0;
 const t1 = releases.length ? Date.parse(releases[releases.length - 1].date) : 1;
 const majorOf = (tag: string) => ver(tag).split('.')[0];
@@ -61,7 +61,14 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
 
   <section class="wrap mt-16 fade-up" style="--i:2" aria-label="What the app does">
     <MaiAnReel client:visible />
-    {ahead && <p class="mt-6 max-w-2xl text-sm text-ink-3">Drawn from the app’s own screens, as they look in version {NEXT}, which is still being tested. The current release is {ver(stable!.tag)}; what is new in {NEXT} is marked below.</p>}
+    <dl class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+      {FEATURES.map((f) => (
+        <div>
+          <dt class="font-serif text-2xl tracking-tight">{f.name}</dt>
+          <dd class="mt-2 text-sm leading-relaxed text-ink-2">{f.text}</dd>
+        </div>
+      ))}
+    </dl>
   </section>
 
   <section class="reveal wrap mt-32" aria-labelledby="home-h">
@@ -70,26 +77,8 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
     <p class={LEDE}>The Companion runs the library from a Mac or Linux screen. Pair once with a 4-digit PIN; every device then knows every song, wherever its file lives. Add an optional server and your music stays reachable with the laptop shut.</p>
     <div class="mt-12"><MaiAnHousehold client:visible /></div>
     <p class="mt-4 text-sm text-ink-3">Every other device is optional: on its own, the phone plays, analyses and searches by itself.</p>
-  </section>
-
-  <section class="reveal wrap mt-32" aria-labelledby="paths-h">
-    <p class="eyebrow eyebrow-line">Connections</p>
-    <h2 id="paths-h" class={`${H2} scroll-mt-28`}>Four ways to reach each other</h2>
-    <p class={LEDE}>Your devices use the best path there is and change over by themselves. There is no account to make, and no address or port to set up.</p>
-    <MaiAnPaths class="mt-12" />
-  </section>
-
-  <section class="reveal wrap mt-32" aria-labelledby="features-h">
-    <p class="eyebrow eyebrow-line">Features</p>
-    <h2 id="features-h" class={`${H2} scroll-mt-28`}>What it does with your music</h2>
-    <dl class="mt-12 grid gap-x-10 border-t border-rule md:grid-cols-2">
-      {FEATURES.map((f) => (
-        <div class="border-b border-rule py-6">
-          <dt class="flex flex-wrap items-center gap-x-3 gap-y-1 font-serif text-2xl tracking-tight">{f.name}{ahead && f.next && <span class="grade">New in {NEXT}</span>}</dt>
-          <dd class="mt-2 max-w-prose text-sm leading-relaxed text-ink-2">{f.text}{f.see && <>{' '}<a class="link whitespace-nowrap" href={f.see.href}>{f.see.label}</a></>}</dd>
-        </div>
-      ))}
-    </dl>
+    <p class="mt-16 max-w-2xl text-ink-2 md:text-lg">Your devices use the best path there is and change over by themselves. There is no account to make, and no address or port to set up.</p>
+    <MaiAnPaths class="mt-10" />
   </section>
 
   <section class="reveal wrap mt-32" aria-labelledby="start-h">
@@ -153,6 +142,7 @@ const notice = m.notice.replace(/Qobuz and Deezer[^;.]*[;.]\s*/, '');
       <p class="eyebrow eyebrow-line">Release history</p>
       <h2 class="mt-3 text-3xl tracking-tight md:text-5xl">{releases.length} releases in {Math.max(1, Math.round((t1 - t0) / 2.63e9))} months</h2>
       <p class="mt-3 max-w-2xl text-ink-2">{m.historyNote}</p>
+      {ahead && <p class="mt-3 max-w-2xl text-ink-2"><strong class="font-medium text-ink">In testing: {NEXT.version}.</strong> {NEXT.text}</p>}
       <ol class="mt-10 divide-y divide-rule border-y border-rule">
         {majors.map((g) => (
           <li class="grid grid-cols-[3rem_1fr] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[3rem_14rem_1fr]">
