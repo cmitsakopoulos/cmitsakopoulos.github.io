@@ -1,6 +1,6 @@
 ---
 title: Mai An
-tagline: A cross-platform music player and library sync system, maintained as a long-term engineering project.
+tagline: Your music on all your devices, with no account and no subscription. A cross-platform player and library sync system, maintained as a long-term engineering project.
 tier: flagship
 order: 1
 repo: Mai-An-Lab
@@ -16,7 +16,7 @@ highlights:
   - { text: "Auto-play walks outward from an anchor track inside its genre umbrella; an earlier Python version used Louvain communities and PageRank-style walks.", lens: research }
   - { text: "Ported from Python to Dart bit for bit, down to numpy's float32 summation order, with golden tests against the original.", lens: engineering }
 collaborators: ["Raul Duran de Alba (iOS integration, CI)"]
-image: { src: /img/mai-an/home.jpg, alt: "Mai An Companion for the Mac: the home page, with the phone connected" }
+image: { src: /img/mai-an/home.jpg, alt: "Mai An Companion: the home page, with the phone connected" }
 status: v5.2.2 · 5.3 in testing, iOS preview
 customPage: true
 source: _context/PROJECT_MANIFEST.json (Mai-An-Lab)

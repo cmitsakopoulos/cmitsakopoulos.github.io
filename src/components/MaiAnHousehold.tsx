@@ -426,7 +426,7 @@ export default function MaiAnHousehold() {
       </span>
     </span>
   );
-  const tab = editing ? 'Tools' : talking ? 'Hub' : 'Library';
+  const tab = talking ? 'Hub' : 'Library';
   const header = (
     <div class="flex items-center gap-1 px-1.5 sm:gap-2 sm:px-3">
       <span class="flex size-3.5 flex-none items-center justify-center gap-px rounded-[4px] sm:size-6 sm:rounded-lg" style={{ background: ACCENT }}>
@@ -435,16 +435,16 @@ export default function MaiAnHousehold() {
       <span class="text-[0.55rem] font-bold tracking-tight sm:text-sm">{editing ? 'Metadata' : talking ? 'Messages' : 'Library'}</span>
       {chip}
       <span class="ml-auto hidden items-center gap-px text-[0.5rem] lg:flex">
-        {['Home', 'Library', 'Hub', 'Tools', 'Sound'].map((l) => (
+        {['Home', 'Search', 'Library', 'Hub'].map((l) => (
           <span key={l} class={`rounded-full px-1.5 py-1 transition-colors duration-150 ${l === tab ? 'font-semibold' : 'text-[#8e8e93]'}`}
             style={l === tab ? { background: `${ACCENT}1f`, boxShadow: `inset 0 0 0 1px ${ACCENT}6b` } : undefined}>{l}{l === 'Hub' && reached && !opened && <span class="ml-1 inline-block align-middle">{count(1)}</span>}</span>
         ))}
       </span>
     </div>
   );
-  const subTabs = (items: string[]) => (
+  const subTabs = (items: string[], at = 0) => (
     <p class="mx-3 mt-2 hidden rounded-full border border-white/10 bg-[#1c1c1e] p-0.5 text-center text-[0.48rem] sm:flex">
-      {items.map((l, i) => <span key={l} class={`flex-1 rounded-full py-0.5 ${i ? 'text-[#8e8e93]' : 'font-semibold'}`} style={i ? undefined : { background: `${ACCENT}38` }}>{l}</span>)}
+      {items.map((l, i) => <span key={l} class={`flex-1 rounded-full py-0.5 ${i !== at ? 'text-[#8e8e93]' : 'font-semibold'}`} style={i !== at ? undefined : { background: `${ACCENT}38` }}>{l}</span>)}
     </p>
   );
 
@@ -457,7 +457,7 @@ export default function MaiAnHousehold() {
   const cols = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 sm:grid-cols-[0.8rem_minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:gap-2 md:grid-cols-[0.8rem_minmax(0,1.4fr)_minmax(0,1fr)_6.6rem_1.6rem]';
   const table = (
     <>
-      {subTabs(['Tracks', 'Genres', 'Albums', 'Artists', 'Playlists'])}
+      {subTabs(['Albums', 'Artists', 'Tracks', 'Genres', 'Playlists'], 2)}
       <p class={`${cols} mx-1 mt-2 hidden border-b border-white/10 px-1 pb-1 text-[0.42rem] font-semibold uppercase tracking-wider text-[#8e8e93] sm:mx-2 sm:!grid`}>
         <span>#</span><span>Title</span><span>Artist</span><span>Where</span><span class="hidden md:block">Time</span>
       </p>
@@ -488,11 +488,11 @@ export default function MaiAnHousehold() {
     </>
   );
 
-  // Tools → Metadata: the albums on the left, the editor card that stays beside them.
+  // Library → Metadata: the albums on the left, the editor card that stays beside them.
   const macYear = p < 0.14 ? '1997' : year;
   const editor = (
     <>
-      {subTabs(['Metadata', 'To review', 'Jarvis', 'Transfers', 'Updates'])}
+      {subTabs(['Albums & Tracks', 'Lyrics'])}
       <div class="mt-1.5 grid grid-cols-[minmax(0,1fr)_55%] gap-1.5 px-1 sm:mt-2 sm:grid-cols-[minmax(0,1fr)_48%] sm:gap-2 sm:px-2">
         <ul class="space-y-px">
           {SONGS.map((s, i) => {
@@ -595,9 +595,9 @@ export default function MaiAnHousehold() {
         </span>
         <span class="block h-0.5 w-full overflow-hidden rounded-full bg-white/15"><span class="block h-full w-[35%] bg-white/60" /></span>
       </span>
-      <span class="hidden items-center gap-2 pr-1 text-[0.36rem] font-semibold uppercase tracking-wider text-[#8e8e93] lg:flex">
+      <span class="hidden items-center gap-2 pr-1 text-[#8e8e93] lg:flex">
         {([['Lyrics', GLYPH.lyrics], ['Quality', 'M2 12V9M6 12V5M10 12V7M14 12V3'], ['Phone', GLYPH.phone]] as const).map(([l, g]) => (
-          <span key={l} class="flex flex-col items-center gap-0.5">{icon(g, 'size-2.5')}{l}</span>
+          <span key={l}>{icon(g, 'size-2.5')}</span>
         ))}
       </span>
     </div>

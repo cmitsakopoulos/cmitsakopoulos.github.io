@@ -2,7 +2,7 @@
 type Link = { label: string; href: string };
 
 /** The version in testing, for the release history. */
-export const NEXT = { version: '5.3', text: 'Side roads on the Roadmap, friends, missing details that fill themselves in, and a server you set up from the phone.' };
+export const NEXT = { version: '5.3', text: 'A simpler Companion in its own window, Auto-Play for songs you stream, side roads on the Roadmap, friends, missing details that fill themselves in, and a server you set up from the phone.' };
 
 /** What the drawings above it don't show. */
 export const FEATURES = [
@@ -32,7 +32,7 @@ export const START: { name: string; needs: string; steps: string[]; command?: st
   },
   {
     name: 'Server', needs: 'Any computer that runs the Companion and stays on',
-    steps: ['Install the Companion on it. A Linux machine without a screen is a server straight away; elsewhere, choose it under Settings → This computer is.', 'The phone finds it nearby. Type its PIN and choose what it keeps.'],
+    steps: ['Install the Companion on it. A Linux machine without a screen is a server straight away; elsewhere, choose it under Settings → Devices & Sync.', 'The phone finds it nearby. Type its PIN and choose what it keeps.'],
     more: { label: 'What a server does', href: '#see-server' },
   },
 ];
